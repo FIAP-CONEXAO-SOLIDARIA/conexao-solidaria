@@ -4,6 +4,18 @@
 > O quadro de negócio está em português; o que vira código está em inglês (ver `CONTEXTO.md`, seção 9).
 > As decisões e os motivos de cada regra estão em `CONTEXTO.md`, seção 6.
 
+**Quadro interativo no Qlerify:** [abrir o workflow `solidario`](https://app.qlerify.com/workflow/06c6cdfd-1fbd-4e59-84e7-981e6d9e91cd/78d764ff-f6d8-4ca2-9b4e-54f5308b4807?selectedTab=0)
+
+## Quadro
+
+[![Quadro de Event Storming](img/event-storming-board.svg)](img/event-storming-board.svg)
+
+Clique na imagem para ampliar. Versão PNG (para slides e para o vídeo): [`img/event-storming-board.png`](img/event-storming-board.png).
+
+Cada raia é um ator; o tempo corre da esquerda para a direita. Em cada passo: 🟩 read model (o que o ator vê antes de agir) → 🟦 comando → 🟧 evento, com a etiqueta 🟨 do agregado e do bounded context. 🟪 losangos são decisões, 🟥 marca hotspots já resolvidos e ⬜ cinza é fora do MVP.
+
+O quadro é gerado por [`tools/event-storming-board.py`](../../tools/event-storming-board.py) com as posições do Qlerify. Ao mudar o quadro lá, atualize os dados no script e rode `python3 tools/event-storming-board.py`.
+
 ## 1. Visão geral
 
 **Raias (atores):**
