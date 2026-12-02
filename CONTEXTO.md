@@ -170,9 +170,10 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [x] Bounded contexts e agregados no Qlerify
   - [x] Comandos por evento
-  - [ ] Read models por passo (o que o ator vê antes de agir)
+  - [x] Read models por passo (o que o ator vê antes de agir)
   - [ ] Mapa de contextos + export para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** read models por passo: `GetCampaignDetails` (editar, mudar status, doar), `ListManagerCampaigns` (lista de gestão, inclusive inativas), `ListExpiredActiveCampaigns` (agendador da conclusão por prazo), `GetCampaignDonationStatus` (Worker confere a campanha antes de cobrar), `ListPaidDonationsByCampaign` (estorno), além de `ListTransparencyPanelCampaigns` (também antes de doar) e `MyDonations`. Login, cadastro e criação de campanha não têm read model (formulário vazio). Process Level concluído no Qlerify.
 - **Atualização (mesmo dia):** modelo convertido para o padrão híbrido (contextos `Identity`, `Campaigns`, `Donations`; entidades `User`, `Campaign`, `Donation`) e **21 comandos** criados, um por evento (ex.: `RegisterDonationIntent` → "Intenção de Doação Registrada"). Validação: 6 avisos *minor* intencionais (campos só de entrada: `password` fica no Keycloak; `changeReason` vai para o histórico; `note` é fora do MVP). Próximo: read models por passo.
 - **Atualização (mesmo dia):** bounded contexts e agregados criados no Qlerify (`Usuario`, `Campanha`, `Doacao`), com 21 eventos ligados ao seu agregado; read models ligados às entidades; validação do modelo sem pendências. Próximo: comandos.
 - **Atualização (mesmo dia):** revisão geral: critérios em "Doador Cadastrado" (RF3) e "Doação Rejeitada"; decididos meta 100% aberta, Pix 30 min e `Pausada` como status; evento "Minhas Doações Consultadas" com read model "Minhas Doações". Big Picture fechado; próximo: bounded contexts e agregados, depois comandos e read models.
@@ -233,4 +234,4 @@
 | Comandos de Identidade | `ProvisionInitialManager`, `InviteManager`, `RegisterDonor`, `AuthenticateUser` |
 | Comandos de Campanhas | `CreateCampaign`, `EditCampaign`, `ActivateCampaign`, `DeactivateCampaign`, `PauseCampaign`, `ResumeCampaign`, `UpdateTotalRaised`, `CloseExpiredCampaign`, `CompleteCampaign`, `CancelCampaign`, `PublishUpdateNote` (fora do MVP) |
 | Comandos de Doações | `RegisterDonationIntent`, `RequestPayment`, `ConfirmPayment`, `DeclinePayment`, `RejectDonation`, `RefundDonation` |
-| Read models | `ListTransparencyPanelCampaigns`, `MyDonations` |
+| Read models | `ListTransparencyPanelCampaigns`, `MyDonations`, `GetCampaignDetails`, `ListManagerCampaigns`, `ListExpiredActiveCampaigns`, `GetCampaignDonationStatus`, `ListPaidDonationsByCampaign` |
