@@ -85,7 +85,7 @@
 - **Arquitetura:** draw.io.
 
 **Processos a mapear de ponta a ponta:**
-1. **Doação** (principal, aparece no vídeo): Registrar Intenção → `DoacaoRecebida` → broker → Worker → `DoacaoProcessada` → `ValorArrecadadoAtualizado` → Painel atualizado.
+1. **Doação** (principal, aparece no vídeo): `IntencaoDoacaoRegistrada` → broker → Worker → `PagamentoSolicitado` → `DoacaoRecebida` (pagamento aprovado) → `ValorArrecadadoAtualizado` → Painel atualizado.
 2. **Ciclo de vida da campanha:** `CampanhaCriada` → `CampanhaEditada` → `CampanhaConcluida` / `CampanhaCancelada`.
 3. **Cadastro e acesso:** `DoadorCadastrado` → `UsuarioAutenticado` (JWT com a role).
 4. **Painel de transparência:** modelo de leitura (projeção) atualizado a cada `ValorArrecadadoAtualizado`.
@@ -123,12 +123,13 @@
 | 2026-12-02 | Identidade e acesso no **Keycloak** (pod no cluster). A API de Identidade expõe `POST /doadores`, valida CPF (dígito verificador) e e-mail e cria o usuário pela Admin API; o Keycloak guarda a senha com hash (Argon2 por padrão; extensão BCrypt opcional) e emite o JWT com as roles `GestorONG`/`Doador`. Login social (Google etc.) via identity brokering | Arquitetura mais robusta e login externo; Auth0 descartado por ser SaaS e não rodar no cluster local |
 | 2026-12-02 | Primeiro GestorONG vem no JSON de import do realm (ConfigMap, senha via Secret), com senha temporária (`UPDATE_PASSWORD` no primeiro login) | Cadastro público só cria `Doador`; dispensa código de seed |
 | 2026-12-02 | Novos GestorONG são convidados por e-mail (`execute-actions-email`); local com Mailpit como SMTP | Gestor define a própria senha; fluxo demonstrável no vídeo |
-| 2026-12-02 | ~~Pagamento real fora do escopo~~ → **Pagamento no escopo** com **gateway simulado** (Pix e Cartão). A intenção leva `MetodoPagamento`; fluxo: Doação Recebida → ◆ campanha ativa? → Pagamento Solicitado → ◆ Pagamento aprovado? → Sim: Doação Processada / Não ou Pix expirado: Pagamento Recusado. Só pagamento aprovado soma no total. Nunca guardar número de cartão/CVV (só token e id da transação) | Decisão do grupo: deixar o fluxo mais realista. Extensão do enunciado (RF5 fala só em intenção) |
+| 2026-12-02 | ~~Pagamento real fora do escopo~~ → **Pagamento no escopo** com **gateway simulado** (Pix e Cartão). A intenção leva `MetodoPagamento`; fluxo: Intenção de Doação Registrada → ◆ campanha ativa? → Pagamento Solicitado → ◆ Pagamento aprovado? → Sim: Doação Recebida / Não ou Pix expirado: Pagamento Recusado. Só pagamento aprovado soma no total. Nunca guardar número de cartão/CVV (só token e id da transação) | Decisão do grupo: deixar o fluxo mais realista. Extensão do enunciado (RF5 fala só em intenção) |
 | 2026-12-02 | Edição de campanha (Example Mapping): **R1** sem doações processadas (Ativa ou Inativa) = edição livre; **R2** com doações, `Titulo`/`Descricao` editáveis com histórico (quem, quando, antes, depois) e motivo obrigatório; **R3** com doações, `MetaFinanceira` só aumenta (nunca abaixo do arrecadado), `DataFim` só prorroga, `DataInicio` fixa após o início; **R4** status não muda por edição | Doação é sensível: corrigir texto sem quebrar o "contrato" com o doador. Campanha toda errada e com doações → cancelar e criar outra |
 | 2026-12-02 | **Inativação** (`CampanhaInativada`) só para campanha `Ativa` **sem doações processadas**: some do painel e não aceita doação. Com doações, a campanha não pode ser inativada: só pausar, concluir ou cancelar | Inativa = "não publicada"; não faz sentido esconder campanha que já recebeu dinheiro |
 | 2026-12-02 | **Pausa** (`CampanhaPausada` / `CampanhaRetomada`), diferente de inativar: campanha `Ativa` (com ou sem doações) deixa de aceitar doação, mas **continua no painel** com indicação "pausada" e o total mantido; fila → `DoacaoRejeitada`; R2/R3 continuam valendo; pode ser concluída/cancelada pausada; retomar exige `DataFim` no futuro (a pausa não prorroga sozinha) | Interromper a arrecadação sem perder a transparência |
-| 2026-12-02 | O **Worker** chama o gateway de pagamento depois de consumir `DoacaoRecebidaEvent`; o webhook do Pix entra pela **API**, que publica `PagamentoConfirmado` no broker | API continua leve e só publica eventos; processamento e integração ficam no Worker |
+| 2026-12-02 | O **Worker** chama o gateway de pagamento depois de consumir o evento da intenção (`IntencaoDoacaoRegistrada`); o webhook do Pix entra pela **API**, que publica `PagamentoConfirmado` no broker | API continua leve e só publica eventos; processamento e integração ficam no Worker |
 | 2026-12-02 | Campanha cancelada → **estorno automático** de todas as doações pagas (evento `DoacaoEstornada`, uma única vez por doação) | Justo com o doador; simples com gateway simulado |
+| 2026-12-02 | "Doação Recebida" = pagamento aprovado. A API publica no broker o evento da **intenção** (`IntencaoDoacaoRegistradaEvent`), não um `DoacaoRecebidaEvent` | Linguagem ubíqua: só é "recebida" quando o dinheiro entra. O `DoacaoRecebidaEvent` do enunciado é só exemplo ("ex."); explicar no vídeo/ADR |
 | 2026-12-02 | O quadro do Qlerify guarda só **regras de negócio**. Detalhes técnicos (retry, DLQ, como garantir idempotência) ficam nesta seção e nos ADRs; no quadro, idempotência aparece como regra de negócio ("cada doação soma uma única vez") | Pedido do grupo: separar negócio de implementação |
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
@@ -159,6 +160,7 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** linguagem ubíqua: "Doação Recebida" passa a significar doação com **pagamento aprovado** (antigo "Doação Processada"). O evento intermediário foi removido: o que a API publica no broker é a **Intenção de Doação Registrada**. Fluxo: Intenção de Doação Registrada → ◆ Campanha ainda está ativa? → Pagamento Solicitado → ◆ Pagamento aprovado? → Doação Recebida → Valor Arrecadado Atualizado.
 - **Atualização (mesmo dia):** estorno automático no cancelamento (evento "Doação Estornada"); cartões técnicos de DLQ e idempotência removidos do quadro (idempotência virou Given-When-Then de negócio em "Doação Processada"); hotspot "Campanha ainda está ativa?" resolvido. Todos os hotspots fechados.
 - **Atualização (mesmo dia):** pagamento entra no escopo: raia "Gateway de Pagamento (simulado)", eventos "Pagamento Solicitado" e "Pagamento Recusado", decisão "Pagamento aprovado?"; intenção com mínimo de R$ 1,00 e `MetodoPagamento`. Dois hotspots novos em aberto (quem chama o gateway; estorno no cancelamento).
 - **Atualização (mesmo dia):** pausa separada da inativação: eventos "Campanha Pausada" e "Campanha Retomada"; "Campanha Inativada" restrita a campanhas sem doações.
@@ -177,12 +179,11 @@
 | Campanha | Ação de arrecadação com meta financeira e período definido |
 | Meta Financeira | Valor-alvo da campanha (> 0) |
 | Intenção de Doação | Pedido de doação enviado pelo doador; ainda não soma no total |
-| Doação Processada | Doação consumida pelo Worker e somada ao total arrecadado |
+| Doação Recebida | Doação com pagamento **aprovado**, somada ao total arrecadado. Equivale à "doação processada" do RF4 |
 | Valor Total Arrecadado | Soma das doações processadas de uma campanha |
 | GestorONG | Usuário da ONG que gerencia campanhas |
 | Doador | Usuário público que se cadastra e faz doações |
 | Visitante | Pessoa não autenticada que consulta o Painel de Transparência; não é uma role |
-| Doação Recebida | Evento publicado pela API no broker (`DoacaoRecebidaEvent`) após aceitar a intenção |
 | Campanha Inativa | Campanha criada mas ainda não publicada: fora do painel e sem aceitar doações |
 | Campanha Pausada | Campanha ativa que temporariamente não aceita doações, mas continua visível no painel |
 | Método de Pagamento | Forma escolhida pelo doador na intenção: `Pix` ou `Cartao` |
