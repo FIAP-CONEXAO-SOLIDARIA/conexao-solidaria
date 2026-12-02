@@ -107,7 +107,7 @@
 - [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → import do realm no Keycloak (ver decisões)
 - [x] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar. → **revisto: pagamento entra no escopo** (gateway simulado, Pix e Cartão)
 - [x] Quem chama o gateway de pagamento: a API ou o Worker? Como o webhook do Pix vira evento no broker? → Worker chama; webhook entra pela API e publica `PagamentoConfirmado`
-- [ ] Campanha cancelada com doações já pagas: estorno automático, a pedido ou o valor fica com a ONG?
+- [x] Campanha cancelada com doações já pagas: estorno automático, a pedido ou o valor fica com a ONG? → **estorno automático**
 
 ### Decisões tomadas
 | Data | Decisão | Motivo |
@@ -128,6 +128,8 @@
 | 2026-12-02 | **Inativação** (`CampanhaInativada`) só para campanha `Ativa` **sem doações processadas**: some do painel e não aceita doação. Com doações, a campanha não pode ser inativada: só pausar, concluir ou cancelar | Inativa = "não publicada"; não faz sentido esconder campanha que já recebeu dinheiro |
 | 2026-12-02 | **Pausa** (`CampanhaPausada` / `CampanhaRetomada`), diferente de inativar: campanha `Ativa` (com ou sem doações) deixa de aceitar doação, mas **continua no painel** com indicação "pausada" e o total mantido; fila → `DoacaoRejeitada`; R2/R3 continuam valendo; pode ser concluída/cancelada pausada; retomar exige `DataFim` no futuro (a pausa não prorroga sozinha) | Interromper a arrecadação sem perder a transparência |
 | 2026-12-02 | O **Worker** chama o gateway de pagamento depois de consumir `DoacaoRecebidaEvent`; o webhook do Pix entra pela **API**, que publica `PagamentoConfirmado` no broker | API continua leve e só publica eventos; processamento e integração ficam no Worker |
+| 2026-12-02 | Campanha cancelada → **estorno automático** de todas as doações pagas (evento `DoacaoEstornada`, uma única vez por doação) | Justo com o doador; simples com gateway simulado |
+| 2026-12-02 | O quadro do Qlerify guarda só **regras de negócio**. Detalhes técnicos (retry, DLQ, como garantir idempotência) ficam nesta seção e nos ADRs; no quadro, idempotência aparece como regra de negócio ("cada doação soma uma única vez") | Pedido do grupo: separar negócio de implementação |
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
 
@@ -157,6 +159,7 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** estorno automático no cancelamento (evento "Doação Estornada"); cartões técnicos de DLQ e idempotência removidos do quadro (idempotência virou Given-When-Then de negócio em "Doação Processada"); hotspot "Campanha ainda está ativa?" resolvido. Todos os hotspots fechados.
 - **Atualização (mesmo dia):** pagamento entra no escopo: raia "Gateway de Pagamento (simulado)", eventos "Pagamento Solicitado" e "Pagamento Recusado", decisão "Pagamento aprovado?"; intenção com mínimo de R$ 1,00 e `MetodoPagamento`. Dois hotspots novos em aberto (quem chama o gateway; estorno no cancelamento).
 - **Atualização (mesmo dia):** pausa separada da inativação: eventos "Campanha Pausada" e "Campanha Retomada"; "Campanha Inativada" restrita a campanhas sem doações.
 - **Atualização (mesmo dia):** evento "Campanha Inativada" com 6 critérios; R1 ajustada para depender só de haver doações processadas.
@@ -184,6 +187,7 @@
 | Campanha Pausada | Campanha ativa que temporariamente não aceita doações, mas continua visível no painel |
 | Método de Pagamento | Forma escolhida pelo doador na intenção: `Pix` ou `Cartao` |
 | Gateway de Pagamento | Serviço externo (simulado no MVP) que cobra Pix/Cartão e informa aprovado ou recusado |
+| Doação Estornada | Doação paga devolvida ao doador porque a campanha foi cancelada |
 | Doação Rejeitada | Doação descartada pelo Worker porque a campanha não está mais ativa |
 | Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
 | Realm | Espaço de configuração no Keycloak com usuários, roles e clients do sistema |
