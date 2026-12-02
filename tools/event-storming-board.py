@@ -18,7 +18,7 @@ LANES = [  # (nome, linha inicial, linha final, tipo)
     ("[Externo] Gateway de Pagamento (simulado)", 8, 8, "externo"),
 ]
 GROUPS = [("1. Acesso", 0, 3), ("2. Campanha", 4, 8), ("3. Doação", 9, 14),
-          ("4. Transparência", 15, 16), ("5. Encerramento", 17, 19)]
+          ("4. Transparência", 15, 16), ("5. Encerramento", 17, 20)]
 CONTEXTS = {"I": ("Identity", "User"), "C": ("Campaigns", "Campaign"), "D": ("Donations", "Donation")}
 
 # id: (tipo, texto, col, linha, contexto, comando, [read models], hotspots resolvidos, fora do MVP)
@@ -49,7 +49,8 @@ N = {
     "PZ": ("E", "Prazo da Campanha Encerrado", 18, 5, "C", "CloseExpiredCampaign", ["ListExpiredActiveCampaigns"], 0, False),
     "CN": ("E", "Campanha Cancelada", 18, 3, "C", "CancelCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 1, False),
     "CO": ("E", "Campanha Concluída", 19, 2, "C", "CompleteCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 0, False),
-    "ES": ("E", "Doação Estornada", 19, 6, "D", "RefundDonation", ["ListPaidDonationsByCampaign"], 0, False),
+    "RS": ("E", "Estorno Solicitado", 19, 8, "D", "RequestRefund", ["ListPaidDonationsByCampaign"], 0, False),
+    "ES": ("E", "Doação Estornada", 20, 6, "D", "ConfirmRefund", ["ListPaidDonationsByCampaign"], 0, False),
 }
 EDGES = [
     ("GP", "GC", ""), ("GC", "DC", ""), ("DC", "UA", ""), ("UA", "CC", ""),
@@ -58,12 +59,12 @@ EDGES = [
     ("PS", "Q2", ""), ("Q2", "RC", "Sim"), ("Q2", "PR", "Não / Pix exp."), ("RC", "VA", ""),
     ("RC", "MD", ""), ("VA", "PA", ""), ("PA", "PC", ""), ("PC", "Q3", ""),
     ("Q3", "CO", "Objetivo cumprido"), ("Q3", "PZ", "DataFim atingida"), ("Q3", "CN", "Cancelamento"),
-    ("PZ", "CO", ""), ("CN", "ES", ""),
+    ("PZ", "CO", ""), ("CN", "RS", ""), ("RS", "ES", ""),
 ]
 
 # --------------------------------------------------------------- layout ----
 LABEL_W, HEAD_H, CW, RH = 190, 96, 210, 190
-COLS = 20
+COLS = 21
 ROWS = 9
 W, H = LABEL_W + COLS * CW + 20, HEAD_H + ROWS * RH + 110
 EV_W, EV_H, NOTE_H = 160, 64, 22

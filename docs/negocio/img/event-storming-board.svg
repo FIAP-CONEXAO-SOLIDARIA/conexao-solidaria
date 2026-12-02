@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="4410" height="1916" viewBox="0 0 4410 1916" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="4620" height="1916" viewBox="0 0 4620 1916" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.5" flood-opacity="0.25"/></filter></defs>
-<rect width="4410" height="1916" fill="#FFFFFF"/>
+<rect width="4620" height="1916" fill="#FFFFFF"/>
 <text x="20" y="34" font-size="24" font-weight="bold" fill="#212529" text-anchor="start">Conexão Solidária: Event Storming (Big Picture + Process Level)</text>
 <text x="20" y="58" font-size="13" font-weight="normal" fill="#495057" text-anchor="start">Exportado do Qlerify, workflow &quot;solidario&quot; (2026-12-02). Fluxo da esquerda para a direita; cada raia é um ator.</text>
 <rect x="192" y="66" width="836" height="26" rx="6" fill="#FFE8CC"/>
@@ -11,26 +11,26 @@
 <text x="2710" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">3. Doação</text>
 <rect x="3342" y="66" width="416" height="26" rx="6" fill="#E5DBFF"/>
 <text x="3550" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">4. Transparência</text>
-<rect x="3762" y="66" width="626" height="26" rx="6" fill="#FFDEEB"/>
-<text x="4075" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">5. Encerramento</text>
-<rect x="10" y="98" width="4390" height="186" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
+<rect x="3762" y="66" width="836" height="26" rx="6" fill="#FFDEEB"/>
+<text x="4180" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">5. Encerramento</text>
+<rect x="10" y="98" width="4600" height="186" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
 <rect x="10" y="98" width="176" height="186" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
 <text x="98" y="196" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Visitante (anônimo)</text>
-<rect x="10" y="288" width="4390" height="186" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
+<rect x="10" y="288" width="4600" height="186" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
 <rect x="10" y="288" width="176" height="186" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
 <text x="98" y="386" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Doador</text>
-<rect x="10" y="478" width="4390" height="566" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
+<rect x="10" y="478" width="4600" height="566" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
 <rect x="10" y="478" width="176" height="566" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
 <text x="98" y="766" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Gestor ONG</text>
-<rect x="10" y="1048" width="4390" height="186" rx="8" fill="#E7F5FF" stroke="#CED4DA"/>
+<rect x="10" y="1048" width="4600" height="186" rx="8" fill="#E7F5FF" stroke="#CED4DA"/>
 <rect x="10" y="1048" width="176" height="186" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
 <text x="98" y="1137" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">[Sistema] Plataforma</text>
 <text x="98" y="1155" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">(API)</text>
-<rect x="10" y="1238" width="4390" height="376" rx="8" fill="#E7F5FF" stroke="#CED4DA"/>
+<rect x="10" y="1238" width="4600" height="376" rx="8" fill="#E7F5FF" stroke="#CED4DA"/>
 <rect x="10" y="1238" width="176" height="376" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
 <text x="98" y="1422" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">[Sistema] Worker de</text>
 <text x="98" y="1440" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Doações</text>
-<rect x="10" y="1618" width="4390" height="186" rx="8" fill="#F3F0FF" stroke="#CED4DA"/>
+<rect x="10" y="1618" width="4600" height="186" rx="8" fill="#F3F0FF" stroke="#CED4DA"/>
 <rect x="10" y="1618" width="176" height="186" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
 <text x="98" y="1707" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">[Externo] Gateway de</text>
 <text x="98" y="1725" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Pagamento (simulado)</text>
@@ -74,7 +74,8 @@
 <rect x="3891" y="784" width="96" height="19" rx="9" fill="#FFFFFF" stroke="#6741D9"/>
 <text x="3939" y="798" font-size="11" font-weight="bold" fill="#6741D9" text-anchor="middle">Cancelamento</text>
 <path d="M4155,1186 C4195,1186 4165,616 4203,616" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
-<path d="M4155,806 C4195,806 4165,1376 4203,1376" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M4155,806 C4195,806 4165,1756 4203,1756" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M4365,1756 C4405,1756 4375,1376 4413,1376" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
 <rect x="221.0" y="1122" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
 <text x="295" y="1137" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ProvisionInitialManager</text>
 <rect x="215.0" y="1154" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
@@ -286,14 +287,22 @@
 <text x="4285" y="618" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Concluída</text>
 <rect x="4217" y="651" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
 <text x="4285" y="662" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
-<rect x="4211.0" y="1286" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
-<text x="4285" y="1301" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">ListPaidDonationsByCampaign</text>
-<rect x="4211.0" y="1312" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
-<text x="4285" y="1327" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">RefundDonation</text>
-<rect x="4205.0" y="1344" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
-<text x="4285" y="1378" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Doação Estornada</text>
-<rect x="4217" y="1411" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
-<text x="4285" y="1422" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="4211.0" y="1666" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4285" y="1681" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">ListPaidDonationsByCampaign</text>
+<rect x="4211.0" y="1692" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="4285" y="1707" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">RequestRefund</text>
+<rect x="4205.0" y="1724" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="4285" y="1758" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Estorno Solicitado</text>
+<rect x="4217" y="1791" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="4285" y="1802" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="4421.0" y="1286" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4495" y="1301" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">ListPaidDonationsByCampaign</text>
+<rect x="4421.0" y="1312" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="4495" y="1327" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ConfirmRefund</text>
+<rect x="4415.0" y="1344" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="4495" y="1378" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Doação Estornada</text>
+<rect x="4427" y="1411" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="4495" y="1422" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
 <text x="20" y="1834" font-size="14" font-weight="bold" fill="#212529" text-anchor="start">Legenda</text>
 <rect x="20" y="1846" width="26" height="18" rx="3" fill="#FFA94D" stroke="#E8590C"/>
 <text x="54" y="1860" font-size="13" font-weight="normal" fill="#212529" text-anchor="start">Evento de domínio</text>

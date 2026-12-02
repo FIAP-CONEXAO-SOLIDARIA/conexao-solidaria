@@ -67,7 +67,7 @@ flowchart LR
     E0{Como a campanha<br/>termina?}
     E0 -- Objetivo cumprido --> E1[Campanha Concluída]
     E0 -- DataFim atingida --> E2[Prazo da Campanha Encerrado] --> E1
-    E0 -- Cancelamento --> E3[Campanha Cancelada] --> E4[Doação Estornada]
+    E0 -- Cancelamento --> E3[Campanha Cancelada] --> E5[Estorno Solicitado<br/>gateway] --> E4[Doação Estornada]
   end
   A4 --> C1
   C3 --> D1
@@ -114,7 +114,8 @@ flowchart LR
 | Doação Rejeitada | [Sistema] Worker | `RejectDonation` | — |
 | Doação Recebida | [Sistema] Worker | `ConfirmPayment` | — |
 | Minhas Doações Consultadas | Doador | — (consulta) | `MyDonations` |
-| Doação Estornada | [Sistema] Worker | `RefundDonation` | `ListPaidDonationsByCampaign` |
+| Estorno Solicitado | [Externo] Gateway | `RequestRefund` | `ListPaidDonationsByCampaign` |
+| Doação Estornada | [Sistema] Worker | `ConfirmRefund` | `ListPaidDonationsByCampaign` |
 
 ## 4. Entidades
 
@@ -140,7 +141,7 @@ flowchart LR
 - **Inativar:** só `Active` **sem** doações; some do painel.
 - **Pausar:** `Active` (com ou sem doações) → `Paused`; continua no painel com indicação, não aceita doação. **Retomar** exige `endDate` no futuro.
 - **Concluir:** pelo gestor a qualquer momento (com motivo, com qualquer percentual da meta) ou automaticamente ao atingir `endDate` (motivo "Data fim atingida").
-- **Cancelar:** `Active`, `Paused` ou `Inactive`, com motivo; todas as doações pagas são estornadas automaticamente, uma única vez.
+- **Cancelar:** `Active`, `Paused` ou `Inactive`, com motivo; o estorno de cada doação paga é solicitado automaticamente ao gateway; quando ele confirma, a doação fica `Refunded` (uma única vez).
 - `Completed` e `Cancelled` são estados finais.
 
 ### Doação
