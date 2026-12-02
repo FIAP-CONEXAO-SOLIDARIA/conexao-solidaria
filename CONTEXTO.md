@@ -104,7 +104,7 @@
 - [x] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta? → manual pelo GestorONG no MVP
 - [x] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação? → nasce `Ativa`, aceita doação só a partir da `DataInicio`
 - [ ] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações?
-- [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → seed
+- [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → import do realm no Keycloak (ver decisões)
 - [x] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar. → confirmado
 
 ### Decisões tomadas
@@ -116,7 +116,9 @@
 | 2026-12-02 | Falha no Worker: retry e depois dead-letter queue (DLQ) | Não perder doações e permitir reprocessar |
 | 2026-12-02 | `ValorDoacao > 0` (mínimo de R$ 1,00 a avaliar) | Regra básica de validação |
 | 2026-12-02 | Campanha nasce `Ativa`; aceita doação só entre `DataInicio` e `DataFim`; conclusão/cancelamento manual pelo GestorONG no MVP | Simplicidade do MVP |
-| 2026-12-02 | Primeiro GestorONG criado por seed | Cadastro público só cria `Doador` |
+| 2026-12-02 | Identidade e acesso no **Keycloak** (pod no cluster). A API de Identidade expõe `POST /doadores`, valida CPF (dígito verificador) e e-mail e cria o usuário pela Admin API; o Keycloak guarda a senha com hash (Argon2 por padrão; extensão BCrypt opcional) e emite o JWT com as roles `GestorONG`/`Doador`. Login social (Google etc.) via identity brokering | Arquitetura mais robusta e login externo; Auth0 descartado por ser SaaS e não rodar no cluster local |
+| 2026-12-02 | Primeiro GestorONG vem no JSON de import do realm (ConfigMap, senha via Secret), com senha temporária (`UPDATE_PASSWORD` no primeiro login) | Cadastro público só cria `Doador`; dispensa código de seed |
+| 2026-12-02 | Novos GestorONG são convidados por e-mail (`execute-actions-email`); local com Mailpit como SMTP | Gestor define a própria senha; fluxo demonstrável no vídeo |
 | 2026-12-02 | Pagamento real fora do escopo (apenas intenção de doação) | Escopo do enunciado |
 
 ## 7. Diário de bordo
@@ -144,6 +146,8 @@
   - [ ] Example Mapping do hotspot de edição de campanha
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
+  - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** decidido Keycloak para identidade. No Qlerify, o evento virou "Gestor ONG Provisionado (realm import)", o hotspot foi marcado como resolvido e entrou o evento "Gestor ONG Convidado".
 
 ## 8. Glossário (linguagem ubíqua)
 
@@ -161,3 +165,5 @@
 | Doação Recebida | Evento publicado pela API no broker (`DoacaoRecebidaEvent`) após aceitar a intenção |
 | Doação Rejeitada | Doação descartada pelo Worker porque a campanha não está mais ativa |
 | Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
+| Realm | Espaço de configuração no Keycloak com usuários, roles e clients do sistema |
+| Convite de Gestor | E-mail enviado pelo Keycloak para um novo GestorONG definir a senha |
