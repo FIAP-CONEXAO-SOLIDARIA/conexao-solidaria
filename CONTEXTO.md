@@ -136,7 +136,7 @@
   - [ ] Glossário (linguagem ubíqua) + mapa de bounded contexts
 
 ### 2026-12-02: Big Picture Event Storming no Qlerify
-- **Feito:** Big Picture modelado no Qlerify (projeto "Conexao Solidaria", workflow `solidario`). Raias: Doador, Plataforma (API), Gestor ONG, Worker de Doações, Público. Fases: 1. Acesso, 2. Campanha, 3. Doação, 4. Transparência, 5. Encerramento.
+- **Feito:** Big Picture modelado no Qlerify (projeto "Conexao Solidaria", workflow `solidario`). Raias: Doador, Plataforma (API), Gestor ONG, Worker de Doações, Visitante (anônimo). Fases: 1. Acesso, 2. Campanha, 3. Doação, 4. Transparência, 5. Encerramento.
 - **Linha do tempo:** Gestor ONG Provisionado → Doador Cadastrado → Usuário Autenticado → Campanha Criada → Campanha Editada → Intenção de Doação Registrada → Doação Recebida (publicada no broker) → ◆ Campanha ainda está ativa? → Sim: Doação Processada → Valor Arrecadado Atualizado → Painel de Transparência Atualizado / Não: Doação Rejeitada → ◆ Como a campanha termina? → Campanha Concluída / Campanha Cancelada.
 - **Hotspots:** registrados como cartões "Problem" nos eventos; respostas na seção 6.
 - **Artefatos:** workflow `solidario` no Qlerify (id `78d764ff-f6d8-4ca2-9b4e-54f5308b4807`).
@@ -147,6 +147,7 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** ator **Visitante (anônimo)** adicionado: consulta o painel público sem login (evento "Painel de Transparência Consultado" + read model "Listar Campanhas Ativas"). Não é uma role no Keycloak, é acesso anônimo (`[AllowAnonymous]`).
 - **Atualização (mesmo dia):** decidido Keycloak para identidade. No Qlerify, o evento virou "Gestor ONG Provisionado (realm import)", o hotspot foi marcado como resolvido e entrou o evento "Gestor ONG Convidado".
 
 ## 8. Glossário (linguagem ubíqua)
@@ -162,6 +163,7 @@
 | Valor Total Arrecadado | Soma das doações processadas de uma campanha |
 | GestorONG | Usuário da ONG que gerencia campanhas |
 | Doador | Usuário público que se cadastra e faz doações |
+| Visitante | Pessoa não autenticada que consulta o Painel de Transparência; não é uma role |
 | Doação Recebida | Evento publicado pela API no broker (`DoacaoRecebidaEvent`) após aceitar a intenção |
 | Doação Rejeitada | Doação descartada pelo Worker porque a campanha não está mais ativa |
 | Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
