@@ -90,7 +90,7 @@
 3. **Cadastro e acesso:** `DoadorCadastrado` → `UsuarioAutenticado` (JWT com a role).
 4. **Painel de transparência:** modelo de leitura (projeção) atualizado a cada `ValorArrecadadoAtualizado`.
 
-**Bounded contexts esperados:** Identidade e Acesso · Campanhas · Doações · Transparência.
+**Bounded contexts (decidido em 2026-12-02):** Identidade e Acesso (Generic) · Campanhas (Core, inclui o painel de transparência como read model) · Doações (Core).
 
 **O que deve sair da Fase 1:** export do Event Storming, BPMN da Doação e da Campanha, regras e premissas decididas, glossário e mapa de contextos. Tudo em `docs/negocio/`.
 
@@ -137,6 +137,8 @@
 | 2026-12-02 | Meta atingida (100%) **não** encerra a campanha: continua aceitando doações e o total pode passar da meta | ONG não recusa doação; encerramento é do gestor ou da `DataFim` |
 | 2026-12-02 | Pix expira em **30 minutos** → `PagamentoRecusado` (Pix expirado) | Prazo usual de mercado |
 | 2026-12-02 | Read model **"Minhas Doações"**: o doador vê só as próprias doações (campanha, valor, método, data, status Pendente/Recebida/Recusada/Rejeitada/Estornada); o id do doador vem do JWT | Transparência para o doador; demonstrável no vídeo |
+| 2026-12-02 | **3 bounded contexts:** Identidade e Acesso (Generic; agregado `Usuario`, credenciais no Keycloak), Campanhas (Core; agregado `Campanha` com `ValorTotalArrecadado` atualizado só por eventos) e Doações (Core; agregado `Doacao` com pagamento e estorno). **Transparência não é contexto próprio:** é o read model "Listar Campanhas do Painel" dentro de Campanhas | Agregado = fronteira de consistência: a Campanha não precisa das doações na mesma transação (o total é assíncrono por exigência do enunciado). Transparência não tem regras nem agregado |
+| 2026-12-02 | Mapeamento inicial para serviços: Keycloak (+ endpoint de cadastro) · API de Campanhas (+ painel) · Doações = API que recebe a intenção + **Worker** que processa | Atende ao mínimo de 2 serviços; detalhar na Fase 2 |
 | 2026-12-02 | O quadro do Qlerify guarda só **regras de negócio**. Detalhes técnicos (retry, DLQ, como garantir idempotência) ficam nesta seção e nos ADRs; no quadro, idempotência aparece como regra de negócio ("cada doação soma uma única vez") | Pedido do grupo: separar negócio de implementação |
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
@@ -165,8 +167,11 @@
   - [ ] Process Level da Doação (comando, agregado, evento, policy, read model)
   - [x] Example Mapping do hotspot de edição de campanha
   - [ ] BPMN da Doação e do Ciclo de Campanha
-  - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
+  - [x] Bounded contexts e agregados no Qlerify
+  - [ ] Comandos e read models por evento (Process Level)
+  - [ ] Mapa de contextos + export para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** bounded contexts e agregados criados no Qlerify (`Usuario`, `Campanha`, `Doacao`), com 21 eventos ligados ao seu agregado; read models ligados às entidades; validação do modelo sem pendências. Próximo: comandos.
 - **Atualização (mesmo dia):** revisão geral: critérios em "Doador Cadastrado" (RF3) e "Doação Rejeitada"; decididos meta 100% aberta, Pix 30 min e `Pausada` como status; evento "Minhas Doações Consultadas" com read model "Minhas Doações". Big Picture fechado; próximo: bounded contexts e agregados, depois comandos e read models.
 - **Atualização (mesmo dia):** terceiro caminho de término: "Prazo da Campanha Encerrado" (sistema) → "Campanha Concluída" com motivo "Data fim atingida".
 - **Atualização (mesmo dia):** imagem de capa opcional na campanha (critérios em "Campanha Criada" e "Campanha Editada"; campo `imagemUrl` no painel).
@@ -202,6 +207,7 @@
 | Doação Estornada | Doação paga devolvida ao doador porque a campanha foi cancelada |
 | Imagem de Capa | Foto opcional da campanha exibida no painel |
 | Doação Rejeitada | Doação descartada pelo Worker porque a campanha não está mais ativa |
+| Agregado | Fronteira de consistência: conjunto de dados que muda junto numa transação (`Usuario`, `Campanha`, `Doacao`) |
 | Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
 | Realm | Espaço de configuração no Keycloak com usuários, roles e clients do sistema |
 | Convite de Gestor | E-mail enviado pelo Keycloak para um novo GestorONG definir a senha |
