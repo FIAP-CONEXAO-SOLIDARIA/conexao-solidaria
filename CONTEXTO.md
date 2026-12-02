@@ -69,7 +69,7 @@
 
 | Fase | Foco | Status |
 |---|---|---|
-| **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | 🟡 Em andamento |
+| **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | 🟡 Em andamento (Big Picture pronto no Qlerify) |
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | ⚪ Pendente |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
@@ -97,20 +97,27 @@
 ## 6. Decisões e questões em aberto
 
 ### Questões em aberto (hotspots): decidir na Fase 1
-- [ ] A campanha pode ser encerrada **entre** a API aceitar a doação e o Worker processar. O Worker valida o status de novo?
-- [ ] **Idempotência:** como evitar que o Worker some a mesma doação duas vezes?
-- [ ] Falha no processamento: retry? Dead-letter queue (DLQ)?
-- [ ] Existe valor mínimo de doação? (zero e negativo, com certeza, não)
-- [ ] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta?
-- [ ] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação?
+- [x] A campanha pode ser encerrada **entre** a API aceitar a doação e o Worker processar. O Worker valida o status de novo? → **Sim** (ver decisões)
+- [x] **Idempotência:** como evitar que o Worker some a mesma doação duas vezes? → `IdDoacao` + registro de ids processados
+- [x] Falha no processamento: retry? Dead-letter queue (DLQ)? → retry + DLQ
+- [x] Existe valor mínimo de doação? (zero e negativo, com certeza, não) → `ValorDoacao > 0` (avaliar mínimo de R$ 1,00)
+- [x] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta? → manual pelo GestorONG no MVP
+- [x] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação? → nasce `Ativa`, aceita doação só a partir da `DataInicio`
 - [ ] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações?
-- [ ] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration)
-- [ ] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar.
+- [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → seed
+- [x] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar. → confirmado
 
 ### Decisões tomadas
 | Data | Decisão | Motivo |
 |---|---|---|
 | 2026-12-01 | Stack .NET (exigida pelo curso: `dotnet build` no CI) | Requisito do enunciado |
+| 2026-12-02 | Worker revalida o status da campanha antes de somar; se não estiver `Ativa`, gera `DoacaoRejeitada` | A campanha pode mudar entre a API aceitar e o Worker processar |
+| 2026-12-02 | Idempotência no Worker por `IdDoacao` (ids processados são registrados e repetidos ignorados) | Broker entrega "at least once"; evita somar duas vezes |
+| 2026-12-02 | Falha no Worker: retry e depois dead-letter queue (DLQ) | Não perder doações e permitir reprocessar |
+| 2026-12-02 | `ValorDoacao > 0` (mínimo de R$ 1,00 a avaliar) | Regra básica de validação |
+| 2026-12-02 | Campanha nasce `Ativa`; aceita doação só entre `DataInicio` e `DataFim`; conclusão/cancelamento manual pelo GestorONG no MVP | Simplicidade do MVP |
+| 2026-12-02 | Primeiro GestorONG criado por seed | Cadastro público só cria `Doador` |
+| 2026-12-02 | Pagamento real fora do escopo (apenas intenção de doação) | Escopo do enunciado |
 
 ## 7. Diário de bordo
 
@@ -126,6 +133,18 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Glossário (linguagem ubíqua) + mapa de bounded contexts
 
+### 2026-12-02: Big Picture Event Storming no Qlerify
+- **Feito:** Big Picture modelado no Qlerify (projeto "Conexao Solidaria", workflow `solidario`). Raias: Doador, Plataforma (API), Gestor ONG, Worker de Doações, Público. Fases: 1. Acesso, 2. Campanha, 3. Doação, 4. Transparência, 5. Encerramento.
+- **Linha do tempo:** Gestor ONG Provisionado → Doador Cadastrado → Usuário Autenticado → Campanha Criada → Campanha Editada → Intenção de Doação Registrada → Doação Recebida (publicada no broker) → ◆ Campanha ainda está ativa? → Sim: Doação Processada → Valor Arrecadado Atualizado → Painel de Transparência Atualizado / Não: Doação Rejeitada → ◆ Como a campanha termina? → Campanha Concluída / Campanha Cancelada.
+- **Hotspots:** registrados como cartões "Problem" nos eventos; respostas na seção 6.
+- **Artefatos:** workflow `solidario` no Qlerify (id `78d764ff-f6d8-4ca2-9b4e-54f5308b4807`).
+- **Próximos passos:**
+  - [x] Modelar o domínio no Qlerify (Big Picture)
+  - [ ] Process Level da Doação (comando, agregado, evento, policy, read model)
+  - [ ] Example Mapping do hotspot de edição de campanha
+  - [ ] BPMN da Doação e do Ciclo de Campanha
+  - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
+
 ## 8. Glossário (linguagem ubíqua)
 
 > Preencher durante o Event Storming. Usar exatamente estes termos no código.
@@ -139,3 +158,6 @@
 | Valor Total Arrecadado | Soma das doações processadas de uma campanha |
 | GestorONG | Usuário da ONG que gerencia campanhas |
 | Doador | Usuário público que se cadastra e faz doações |
+| Doação Recebida | Evento publicado pela API no broker (`DoacaoRecebidaEvent`) após aceitar a intenção |
+| Doação Rejeitada | Doação descartada pelo Worker porque a campanha não está mais ativa |
+| Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
