@@ -106,7 +106,7 @@
 - [x] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações? → regras R1 a R4 (ver decisões)
 - [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → import do realm no Keycloak (ver decisões)
 - [x] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar. → **revisto: pagamento entra no escopo** (gateway simulado, Pix e Cartão)
-- [ ] Quem chama o gateway de pagamento: a API ou o Worker? Como o webhook do Pix vira evento no broker? (sugestão: Worker chama; webhook entra pela API e publica `PagamentoConfirmado`)
+- [x] Quem chama o gateway de pagamento: a API ou o Worker? Como o webhook do Pix vira evento no broker? → Worker chama; webhook entra pela API e publica `PagamentoConfirmado`
 - [ ] Campanha cancelada com doações já pagas: estorno automático, a pedido ou o valor fica com a ONG?
 
 ### Decisões tomadas
@@ -127,6 +127,7 @@
 | 2026-12-02 | Edição de campanha (Example Mapping): **R1** sem doações processadas (Ativa ou Inativa) = edição livre; **R2** com doações, `Titulo`/`Descricao` editáveis com histórico (quem, quando, antes, depois) e motivo obrigatório; **R3** com doações, `MetaFinanceira` só aumenta (nunca abaixo do arrecadado), `DataFim` só prorroga, `DataInicio` fixa após o início; **R4** status não muda por edição | Doação é sensível: corrigir texto sem quebrar o "contrato" com o doador. Campanha toda errada e com doações → cancelar e criar outra |
 | 2026-12-02 | **Inativação** (`CampanhaInativada`) só para campanha `Ativa` **sem doações processadas**: some do painel e não aceita doação. Com doações, a campanha não pode ser inativada: só pausar, concluir ou cancelar | Inativa = "não publicada"; não faz sentido esconder campanha que já recebeu dinheiro |
 | 2026-12-02 | **Pausa** (`CampanhaPausada` / `CampanhaRetomada`), diferente de inativar: campanha `Ativa` (com ou sem doações) deixa de aceitar doação, mas **continua no painel** com indicação "pausada" e o total mantido; fila → `DoacaoRejeitada`; R2/R3 continuam valendo; pode ser concluída/cancelada pausada; retomar exige `DataFim` no futuro (a pausa não prorroga sozinha) | Interromper a arrecadação sem perder a transparência |
+| 2026-12-02 | O **Worker** chama o gateway de pagamento depois de consumir `DoacaoRecebidaEvent`; o webhook do Pix entra pela **API**, que publica `PagamentoConfirmado` no broker | API continua leve e só publica eventos; processamento e integração ficam no Worker |
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
 
