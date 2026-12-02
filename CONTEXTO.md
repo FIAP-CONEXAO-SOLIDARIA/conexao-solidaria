@@ -69,7 +69,7 @@
 
 | Fase | Foco | Status |
 |---|---|---|
-| **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | 🟡 Em andamento |
+| **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | 🟡 Em andamento (Big Picture pronto no Qlerify) |
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | ⚪ Pendente |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
@@ -85,32 +85,64 @@
 - **Arquitetura:** draw.io.
 
 **Processos a mapear de ponta a ponta:**
-1. **Doação** (principal, aparece no vídeo): Registrar Intenção → `DoacaoRecebida` → broker → Worker → `DoacaoProcessada` → `ValorArrecadadoAtualizado` → Painel atualizado.
+1. **Doação** (principal, aparece no vídeo): `IntencaoDoacaoRegistrada` → broker → Worker → `PagamentoSolicitado` → `DoacaoRecebida` (pagamento aprovado) → `ValorArrecadadoAtualizado` → Painel atualizado.
 2. **Ciclo de vida da campanha:** `CampanhaCriada` → `CampanhaEditada` → `CampanhaConcluida` / `CampanhaCancelada`.
 3. **Cadastro e acesso:** `DoadorCadastrado` → `UsuarioAutenticado` (JWT com a role).
 4. **Painel de transparência:** modelo de leitura (projeção) atualizado a cada `ValorArrecadadoAtualizado`.
 
-**Bounded contexts esperados:** Identidade e Acesso · Campanhas · Doações · Transparência.
+**Bounded contexts (decidido em 2026-12-02):** Identidade e Acesso (Generic) · Campanhas (Core, inclui o painel de transparência como read model) · Doações (Core).
 
 **O que deve sair da Fase 1:** export do Event Storming, BPMN da Doação e da Campanha, regras e premissas decididas, glossário e mapa de contextos. Tudo em `docs/negocio/`.
 
 ## 6. Decisões e questões em aberto
 
 ### Questões em aberto (hotspots): decidir na Fase 1
-- [ ] A campanha pode ser encerrada **entre** a API aceitar a doação e o Worker processar. O Worker valida o status de novo?
-- [ ] **Idempotência:** como evitar que o Worker some a mesma doação duas vezes?
-- [ ] Falha no processamento: retry? Dead-letter queue (DLQ)?
-- [ ] Existe valor mínimo de doação? (zero e negativo, com certeza, não)
-- [ ] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta?
-- [ ] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação?
-- [ ] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações?
-- [ ] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration)
-- [ ] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar.
+- [x] A campanha pode ser encerrada **entre** a API aceitar a doação e o Worker processar. O Worker valida o status de novo? → **Sim** (ver decisões)
+- [x] **Idempotência:** como evitar que o Worker some a mesma doação duas vezes? → `IdDoacao` + registro de ids processados
+- [x] Falha no processamento: retry? Dead-letter queue (DLQ)? → retry + DLQ
+- [x] Existe valor mínimo de doação? (zero e negativo, com certeza, não) → mínimo de **R$ 1,00**
+- [x] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta? → manual pelo GestorONG a qualquer momento, com motivo, **ou automático ao atingir a `DataFim`** (motivo "Data fim atingida")
+- [x] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação? → nasce `Ativa` por padrão, mas pode ser criada `Inativa`; aceita doação só a partir da `DataInicio`
+- [x] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações? → regras R1 a R4 (ver decisões)
+- [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → import do realm no Keycloak (ver decisões)
+- [x] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar. → **revisto: pagamento entra no escopo** (gateway simulado, Pix e Cartão)
+- [x] Quem chama o gateway de pagamento: a API ou o Worker? Como o webhook do Pix vira evento no broker? → Worker chama; webhook entra pela API e publica `PagamentoConfirmado`
+- [x] Campanha cancelada com doações já pagas: estorno automático, a pedido ou o valor fica com a ONG? → **estorno automático**
 
 ### Decisões tomadas
 | Data | Decisão | Motivo |
 |---|---|---|
 | 2026-12-01 | Stack .NET (exigida pelo curso: `dotnet build` no CI) | Requisito do enunciado |
+| 2026-12-02 | Worker revalida o status da campanha antes de somar; se não estiver `Ativa`, gera `DoacaoRejeitada` | A campanha pode mudar entre a API aceitar e o Worker processar |
+| 2026-12-02 | Idempotência no Worker por `IdDoacao` (ids processados são registrados e repetidos ignorados) | Broker entrega "at least once"; evita somar duas vezes |
+| 2026-12-02 | Falha no Worker: retry e depois dead-letter queue (DLQ) | Não perder doações e permitir reprocessar |
+| 2026-12-02 | `ValorDoacao` mínimo de **R$ 1,00**; só aceita doação para campanha `Ativa`, não pausada, dentro do período (Pausada, Inativa, Concluída e Cancelada recusam) | Decisão do grupo |
+| 2026-12-02 | Campanha nasce `Ativa` por padrão; aceita doação só entre `DataInicio` e `DataFim`; conclusão/cancelamento manual pelo GestorONG no MVP | Simplicidade do MVP |
+| 2026-12-02 | Novo status **`Inativa`** (além de `Ativa`/`Concluida`/`Cancelada` do enunciado): o gestor pode criar a campanha inativa; ela não aparece no painel nem aceita doação até o evento `CampanhaAtivada` | Requisito do grupo: preparar a campanha antes de publicar. Extensão do enunciado, justificar no vídeo/ADR |
+| 2026-12-02 | Hotspot resolvido não é apagado: o cartão fica marcado como concluído com a decisão; as regras viram Given-When-Then no evento e a decisão entra nesta tabela | Rastreabilidade das decisões |
+| 2026-12-02 | Identidade e acesso no **Keycloak** (pod no cluster). A API de Identidade expõe `POST /doadores`, valida CPF (dígito verificador) e e-mail e cria o usuário pela Admin API; o Keycloak guarda a senha com hash (Argon2 por padrão; extensão BCrypt opcional) e emite o JWT com as roles `GestorONG`/`Doador`. Login social (Google etc.) via identity brokering | Arquitetura mais robusta e login externo; Auth0 descartado por ser SaaS e não rodar no cluster local |
+| 2026-12-02 | Primeiro GestorONG vem no JSON de import do realm (ConfigMap, senha via Secret), com senha temporária (`UPDATE_PASSWORD` no primeiro login) | Cadastro público só cria `Doador`; dispensa código de seed |
+| 2026-12-02 | Novos GestorONG são convidados por e-mail (`execute-actions-email`); local com Mailpit como SMTP | Gestor define a própria senha; fluxo demonstrável no vídeo |
+| 2026-12-02 | ~~Pagamento real fora do escopo~~ → **Pagamento no escopo** com **gateway simulado** (Pix e Cartão). A intenção leva `MetodoPagamento`; fluxo: Intenção de Doação Registrada → ◆ campanha ativa? → Pagamento Solicitado → ◆ Pagamento aprovado? → Sim: Doação Recebida / Não ou Pix expirado: Pagamento Recusado. Só pagamento aprovado soma no total. Nunca guardar número de cartão/CVV (só token e id da transação) | Decisão do grupo: deixar o fluxo mais realista. Extensão do enunciado (RF5 fala só em intenção) |
+| 2026-12-02 | Edição de campanha (Example Mapping): **R1** sem doações processadas (Ativa ou Inativa) = edição livre; **R2** com doações, `Titulo`/`Descricao` editáveis com histórico (quem, quando, antes, depois) e motivo obrigatório; **R3** com doações, `MetaFinanceira` só aumenta (nunca abaixo do arrecadado), `DataFim` só prorroga, `DataInicio` fixa após o início; **R4** status não muda por edição | Doação é sensível: corrigir texto sem quebrar o "contrato" com o doador. Campanha toda errada e com doações → cancelar e criar outra |
+| 2026-12-02 | **Inativação** (`CampanhaInativada`) só para campanha `Ativa` **sem doações processadas**: some do painel e não aceita doação. Com doações, a campanha não pode ser inativada: só pausar, concluir ou cancelar | Inativa = "não publicada"; não faz sentido esconder campanha que já recebeu dinheiro |
+| 2026-12-02 | **Pausa** (`CampanhaPausada` / `CampanhaRetomada`), diferente de inativar: campanha `Ativa` (com ou sem doações) deixa de aceitar doação, mas **continua no painel** com indicação "pausada" e o total mantido; fila → `DoacaoRejeitada`; R2/R3 continuam valendo; pode ser concluída/cancelada pausada; retomar exige `DataFim` no futuro (a pausa não prorroga sozinha) | Interromper a arrecadação sem perder a transparência |
+| 2026-12-02 | O **Worker** chama o gateway de pagamento depois de consumir o evento da intenção (`IntencaoDoacaoRegistrada`); o webhook do Pix entra pela **API**, que publica `PagamentoConfirmado` no broker | API continua leve e só publica eventos; processamento e integração ficam no Worker |
+| 2026-12-02 | Campanha cancelada → **estorno automático** de todas as doações pagas (evento `DoacaoEstornada`, uma única vez por doação) | Justo com o doador; simples com gateway simulado |
+| 2026-12-02 | "Doação Recebida" = pagamento aprovado. A API publica no broker o evento da **intenção** (`IntencaoDoacaoRegistradaEvent`), não um `DoacaoRecebidaEvent` | Linguagem ubíqua: só é "recebida" quando o dinheiro entra. O `DoacaoRecebidaEvent` do enunciado é só exemplo ("ex."); explicar no vídeo/ADR |
+| 2026-12-02 | Painel de Transparência: **por padrão lista `Ativa` e `Pausada`** (pausada com indicação; desvio do RF4 a justificar no ADR) e tem **filtro opcional para encerradas** (Concluídas e Canceladas, com total final; nas canceladas, indicação de estorno). `Inativa` nunca aparece | Transparência: o histórico das campanhas precisa ser público |
+| 2026-12-02 | Campanha ganha **imagem de capa opcional** (JPG, PNG ou WebP, até 5 MB); sem imagem, o painel mostra uma imagem padrão. Trocar a imagem com doações segue a R2 (motivo + histórico). Onde armazenar (blob/MinIO) vai para ADR | Campanha mais atrativa no painel |
+| 2026-12-02 | **Conclusão automática por prazo:** ao atingir a `DataFim`, campanha `Ativa` (inclusive pausada) é concluída pelo sistema com motivo "Data fim atingida" (evento `PrazoDaCampanhaEncerrado` → `CampanhaConcluida`) | Evita campanha "ativa" vencida no painel; gestor não precisa lembrar de encerrar |
+| 2026-12-02 | **`Pausada` é um status novo** (não flag). Status finais do domínio: `Inativa`, `Ativa`, `Pausada`, `Concluida`, `Cancelada` | Decisão do grupo; extensão do enunciado (justificar no ADR) |
+| 2026-12-02 | Meta atingida (100%) **não** encerra a campanha: continua aceitando doações e o total pode passar da meta | ONG não recusa doação; encerramento é do gestor ou da `DataFim` |
+| 2026-12-02 | Pix expira em **30 minutos** → `PagamentoRecusado` (Pix expirado) | Prazo usual de mercado |
+| 2026-12-02 | Read model **"Minhas Doações"**: o doador vê só as próprias doações (campanha, valor, método, data, status Pendente/Recebida/Recusada/Rejeitada/Estornada); o id do doador vem do JWT | Transparência para o doador; demonstrável no vídeo |
+| 2026-12-02 | **3 bounded contexts:** Identidade e Acesso (Generic; agregado `Usuario`, credenciais no Keycloak), Campanhas (Core; agregado `Campanha` com `ValorTotalArrecadado` atualizado só por eventos) e Doações (Core; agregado `Doacao` com pagamento e estorno). **Transparência não é contexto próprio:** é o read model "Listar Campanhas do Painel" dentro de Campanhas | Agregado = fronteira de consistência: a Campanha não precisa das doações na mesma transação (o total é assíncrono por exigência do enunciado). Transparência não tem regras nem agregado |
+| 2026-12-02 | Mapeamento inicial para serviços: Keycloak (+ endpoint de cadastro) · API de Campanhas (+ painel) · Doações = API que recebe a intenção + **Worker** que processa | Atende ao mínimo de 2 serviços; detalhar na Fase 2 |
+| 2026-12-02 | **Idioma híbrido:** tudo que vira código (bounded contexts, entidades, campos, comandos, read models) em **inglês**; eventos, raias, fases, hotspots e Given-When-Then em **português**. Roles mantêm os nomes do enunciado (`GestorONG`, `Doador`). Mapeamento na seção 9 | Código em inglês sem retrabalho; quadro de negócio legível para a banca e o vídeo |
+| 2026-12-02 | O quadro do Qlerify guarda só **regras de negócio**. Detalhes técnicos (retry, DLQ, como garantir idempotência) ficam nesta seção e nos ADRs; no quadro, idempotência aparece como regra de negócio ("cada doação soma uma única vez") | Pedido do grupo: separar negócio de implementação |
+| 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
+| 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
 
 ## 7. Diário de bordo
 
@@ -126,6 +158,41 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Glossário (linguagem ubíqua) + mapa de bounded contexts
 
+### 2026-12-02: Big Picture Event Storming no Qlerify
+- **Feito:** Big Picture modelado no Qlerify (projeto "Conexao Solidaria", workflow `solidario`). Raias: Doador, Plataforma (API), Gestor ONG, Worker de Doações, Visitante (anônimo). Fases: 1. Acesso, 2. Campanha, 3. Doação, 4. Transparência, 5. Encerramento.
+- **Linha do tempo:** Gestor ONG Provisionado → Doador Cadastrado → Usuário Autenticado → Campanha Criada → Campanha Editada → Intenção de Doação Registrada → Doação Recebida (publicada no broker) → ◆ Campanha ainda está ativa? → Sim: Doação Processada → Valor Arrecadado Atualizado → Painel de Transparência Atualizado / Não: Doação Rejeitada → ◆ Como a campanha termina? → Campanha Concluída / Campanha Cancelada.
+- **Hotspots:** registrados como cartões "Problem" nos eventos; respostas na seção 6.
+- **Artefatos:** workflow `solidario` no Qlerify (id `78d764ff-f6d8-4ca2-9b4e-54f5308b4807`).
+- **Próximos passos:**
+  - [x] Modelar o domínio no Qlerify (Big Picture)
+  - [ ] Process Level da Doação (comando, agregado, evento, policy, read model)
+  - [x] Example Mapping do hotspot de edição de campanha
+  - [ ] BPMN da Doação e do Ciclo de Campanha
+  - [x] Bounded contexts e agregados no Qlerify
+  - [x] Comandos por evento
+  - [x] Read models por passo (o que o ator vê antes de agir)
+  - [x] Export para `docs/negocio/` (`docs/negocio/event-storming.md`)
+  - [ ] Mapa de contextos (diagrama)
+  - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** modelo do Qlerify exportado para [`docs/negocio/event-storming.md`](docs/negocio/event-storming.md): raias, fases, bounded contexts, fluxo em Mermaid, eventos com comando/read model, entidades, regras Given-When-Then e extensões ao enunciado. Mergeado na `main`.
+- **Atualização (mesmo dia):** eventos de consulta/projeção ligados a um contexto ("Painel de Transparência Atualizado" e "Consultado" → Campaigns; "Minhas Doações Consultadas" → Donations). Raias reorganizadas: atores humanos em cima (Visitante, Doador, Gestor ONG) e, embaixo, "[Sistema] Plataforma (API)", "[Sistema] Worker de Doações" e "[Externo] Gateway de Pagamento (simulado)" (o Qlerify não diferencia tipos de raia).
+- **Atualização (mesmo dia):** read models por passo: `GetCampaignDetails` (editar, mudar status, doar), `ListManagerCampaigns` (lista de gestão, inclusive inativas), `ListExpiredActiveCampaigns` (agendador da conclusão por prazo), `GetCampaignDonationStatus` (Worker confere a campanha antes de cobrar), `ListPaidDonationsByCampaign` (estorno), além de `ListTransparencyPanelCampaigns` (também antes de doar) e `MyDonations`. Login, cadastro e criação de campanha não têm read model (formulário vazio). Process Level concluído no Qlerify.
+- **Atualização (mesmo dia):** modelo convertido para o padrão híbrido (contextos `Identity`, `Campaigns`, `Donations`; entidades `User`, `Campaign`, `Donation`) e **21 comandos** criados, um por evento (ex.: `RegisterDonationIntent` → "Intenção de Doação Registrada"). Validação: 6 avisos *minor* intencionais (campos só de entrada: `password` fica no Keycloak; `changeReason` vai para o histórico; `note` é fora do MVP). Próximo: read models por passo.
+- **Atualização (mesmo dia):** bounded contexts e agregados criados no Qlerify (`Usuario`, `Campanha`, `Doacao`), com 21 eventos ligados ao seu agregado; read models ligados às entidades; validação do modelo sem pendências. Próximo: comandos.
+- **Atualização (mesmo dia):** revisão geral: critérios em "Doador Cadastrado" (RF3) e "Doação Rejeitada"; decididos meta 100% aberta, Pix 30 min e `Pausada` como status; evento "Minhas Doações Consultadas" com read model "Minhas Doações". Big Picture fechado; próximo: bounded contexts e agregados, depois comandos e read models.
+- **Atualização (mesmo dia):** terceiro caminho de término: "Prazo da Campanha Encerrado" (sistema) → "Campanha Concluída" com motivo "Data fim atingida".
+- **Atualização (mesmo dia):** imagem de capa opcional na campanha (critérios em "Campanha Criada" e "Campanha Editada"; campo `imagemUrl` no painel).
+- **Atualização (mesmo dia):** painel com filtro de encerradas; read model renomeado para "Listar Campanhas do Painel".
+- **Atualização (mesmo dia):** linguagem ubíqua: "Doação Recebida" passa a significar doação com **pagamento aprovado** (antigo "Doação Processada"). O evento intermediário foi removido: o que a API publica no broker é a **Intenção de Doação Registrada**. Fluxo: Intenção de Doação Registrada → ◆ Campanha ainda está ativa? → Pagamento Solicitado → ◆ Pagamento aprovado? → Doação Recebida → Valor Arrecadado Atualizado.
+- **Atualização (mesmo dia):** estorno automático no cancelamento (evento "Doação Estornada"); cartões técnicos de DLQ e idempotência removidos do quadro (idempotência virou Given-When-Then de negócio em "Doação Processada"); hotspot "Campanha ainda está ativa?" resolvido. Todos os hotspots fechados.
+- **Atualização (mesmo dia):** pagamento entra no escopo: raia "Gateway de Pagamento (simulado)", eventos "Pagamento Solicitado" e "Pagamento Recusado", decisão "Pagamento aprovado?"; intenção com mínimo de R$ 1,00 e `MetodoPagamento`. Dois hotspots novos em aberto (quem chama o gateway; estorno no cancelamento).
+- **Atualização (mesmo dia):** pausa separada da inativação: eventos "Campanha Pausada" e "Campanha Retomada"; "Campanha Inativada" restrita a campanhas sem doações.
+- **Atualização (mesmo dia):** evento "Campanha Inativada" com 6 critérios; R1 ajustada para depender só de haver doações processadas.
+- **Atualização (mesmo dia):** hotspots de edição e de encerramento resolvidos; Given-When-Then em "Campanha Editada" (R1 a R4), "Campanha Concluída" e "Campanha Cancelada"; evento cinza "Nota de Atualização Publicada (fora do MVP)". Hotspots resolvidos levam o prefixo "✅ HOTSPOT RESOLVIDO" (o Qlerify não exibe o "concluído" em cartões Problem).
+- **Atualização (mesmo dia):** campanha pode nascer `Inativa`; novo evento "Campanha Ativada"; critérios Given-When-Then em "Campanha Criada" e regras de acesso (200/401/403) em "Usuário Autenticado".
+- **Atualização (mesmo dia):** ator **Visitante (anônimo)** adicionado: consulta o painel público sem login (evento "Painel de Transparência Consultado" + read model "Listar Campanhas Ativas"). Não é uma role no Keycloak, é acesso anônimo (`[AllowAnonymous]`).
+- **Atualização (mesmo dia):** decidido Keycloak para identidade. No Qlerify, o evento virou "Gestor ONG Provisionado (realm import)", o hotspot foi marcado como resolvido e entrou o evento "Gestor ONG Convidado".
+
 ## 8. Glossário (linguagem ubíqua)
 
 > Preencher durante o Event Storming. Usar exatamente estes termos no código.
@@ -135,7 +202,39 @@
 | Campanha | Ação de arrecadação com meta financeira e período definido |
 | Meta Financeira | Valor-alvo da campanha (> 0) |
 | Intenção de Doação | Pedido de doação enviado pelo doador; ainda não soma no total |
-| Doação Processada | Doação consumida pelo Worker e somada ao total arrecadado |
+| Doação Recebida | Doação com pagamento **aprovado**, somada ao total arrecadado. Equivale à "doação processada" do RF4 |
 | Valor Total Arrecadado | Soma das doações processadas de uma campanha |
 | GestorONG | Usuário da ONG que gerencia campanhas |
 | Doador | Usuário público que se cadastra e faz doações |
+| Visitante | Pessoa não autenticada que consulta o Painel de Transparência; não é uma role |
+| Campanha Inativa | Campanha criada mas ainda não publicada: fora do painel e sem aceitar doações |
+| Campanha Pausada | Campanha ativa que temporariamente não aceita doações, mas continua visível no painel |
+| Método de Pagamento | Forma escolhida pelo doador na intenção: `Pix` ou `Cartao` |
+| Gateway de Pagamento | Serviço externo (simulado no MVP) que cobra Pix/Cartão e informa aprovado ou recusado |
+| Doação Estornada | Doação paga devolvida ao doador porque a campanha foi cancelada |
+| Imagem de Capa | Foto opcional da campanha exibida no painel |
+| Doação Rejeitada | Doação descartada pelo Worker porque a campanha não está mais ativa |
+| Agregado | Fronteira de consistência: conjunto de dados que muda junto numa transação (`Usuario`, `Campanha`, `Doacao`) |
+| Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
+| Realm | Espaço de configuração no Keycloak com usuários, roles e clients do sistema |
+| Convite de Gestor | E-mail enviado pelo Keycloak para um novo GestorONG definir a senha |
+
+## 9. Mapeamento PT → EN (código)
+
+> O quadro de negócio fica em português; o código usa os nomes em inglês abaixo.
+
+| Português (negócio) | Inglês (código) |
+|---|---|
+| Identidade e Acesso / Campanhas / Doações | `Identity` / `Campaigns` / `Donations` |
+| Usuário / Campanha / Doação | `User` / `Campaign` / `Donation` |
+| NomeCompleto, Email, CPF | `fullName`, `email`, `cpf` |
+| Titulo, Descricao, DataInicio, DataFim | `title`, `description`, `startDate`, `endDate` |
+| MetaFinanceira, ValorTotalArrecadado | `financialGoal`, `totalRaised` |
+| Imagem de Capa, Motivo de Encerramento | `coverImageUrl`, `closingReason` |
+| Status da campanha: Inativa, Ativa, Pausada, Concluída, Cancelada | `Inactive`, `Active`, `Paused`, `Completed`, `Cancelled` |
+| IdCampanha, IdDoador, ValorDoacao, MetodoPagamento (Pix, Cartão) | `campaignId`, `donorId`, `amount`, `paymentMethod` (`Pix`, `Card`) |
+| Status da doação: Pendente, Recebida, Recusada, Rejeitada, Estornada | `Pending`, `Received`, `Declined`, `Rejected`, `Refunded` |
+| Comandos de Identidade | `ProvisionInitialManager`, `InviteManager`, `RegisterDonor`, `AuthenticateUser` |
+| Comandos de Campanhas | `CreateCampaign`, `EditCampaign`, `ActivateCampaign`, `DeactivateCampaign`, `PauseCampaign`, `ResumeCampaign`, `UpdateTotalRaised`, `CloseExpiredCampaign`, `CompleteCampaign`, `CancelCampaign`, `PublishUpdateNote` (fora do MVP) |
+| Comandos de Doações | `RegisterDonationIntent`, `RequestPayment`, `ConfirmPayment`, `DeclinePayment`, `RejectDonation`, `RefundDonation` |
+| Read models | `ListTransparencyPanelCampaigns`, `MyDonations`, `GetCampaignDetails`, `ListManagerCampaigns`, `ListExpiredActiveCampaigns`, `GetCampaignDonationStatus`, `ListPaidDonationsByCampaign` |
