@@ -123,7 +123,8 @@
 | 2026-12-02 | Novos GestorONG são convidados por e-mail (`execute-actions-email`); local com Mailpit como SMTP | Gestor define a própria senha; fluxo demonstrável no vídeo |
 | 2026-12-02 | Pagamento real fora do escopo (apenas intenção de doação) | Escopo do enunciado |
 | 2026-12-02 | Edição de campanha (Example Mapping): **R1** sem doações processadas (Ativa ou Inativa) = edição livre; **R2** com doações, `Titulo`/`Descricao` editáveis com histórico (quem, quando, antes, depois) e motivo obrigatório; **R3** com doações, `MetaFinanceira` só aumenta (nunca abaixo do arrecadado), `DataFim` só prorroga, `DataInicio` fixa após o início; **R4** status não muda por edição | Doação é sensível: corrigir texto sem quebrar o "contrato" com o doador. Campanha toda errada e com doações → cancelar e criar outra |
-| 2026-12-02 | **Inativação** (`CampanhaInativada`): GestorONG pode pausar uma campanha `Ativa` com motivo, mesmo com doações; o total é mantido, ela some do painel e não aceita doação (fila → `DoacaoRejeitada`). Inativar não libera edição livre (R2/R3 continuam se houver doações). Reativar exige `DataFim` no futuro; a pausa não prorroga a `DataFim`. Concluída/Cancelada não podem ser inativadas | Permite pausar sem burlar as regras de edição |
+| 2026-12-02 | **Inativação** (`CampanhaInativada`) só para campanha `Ativa` **sem doações processadas**: some do painel e não aceita doação. Com doações, a campanha não pode ser inativada: só pausar, concluir ou cancelar | Inativa = "não publicada"; não faz sentido esconder campanha que já recebeu dinheiro |
+| 2026-12-02 | **Pausa** (`CampanhaPausada` / `CampanhaRetomada`), diferente de inativar: campanha `Ativa` (com ou sem doações) deixa de aceitar doação, mas **continua no painel** com indicação "pausada" e o total mantido; fila → `DoacaoRejeitada`; R2/R3 continuam valendo; pode ser concluída/cancelada pausada; retomar exige `DataFim` no futuro (a pausa não prorroga sozinha) | Interromper a arrecadação sem perder a transparência |
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
 
@@ -153,6 +154,7 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** pausa separada da inativação: eventos "Campanha Pausada" e "Campanha Retomada"; "Campanha Inativada" restrita a campanhas sem doações.
 - **Atualização (mesmo dia):** evento "Campanha Inativada" com 6 critérios; R1 ajustada para depender só de haver doações processadas.
 - **Atualização (mesmo dia):** hotspots de edição e de encerramento resolvidos; Given-When-Then em "Campanha Editada" (R1 a R4), "Campanha Concluída" e "Campanha Cancelada"; evento cinza "Nota de Atualização Publicada (fora do MVP)". Hotspots resolvidos levam o prefixo "✅ HOTSPOT RESOLVIDO" (o Qlerify não exibe o "concluído" em cartões Problem).
 - **Atualização (mesmo dia):** campanha pode nascer `Inativa`; novo evento "Campanha Ativada"; critérios Given-When-Then em "Campanha Criada" e regras de acesso (200/401/403) em "Usuário Autenticado".
@@ -175,6 +177,7 @@
 | Visitante | Pessoa não autenticada que consulta o Painel de Transparência; não é uma role |
 | Doação Recebida | Evento publicado pela API no broker (`DoacaoRecebidaEvent`) após aceitar a intenção |
 | Campanha Inativa | Campanha criada mas ainda não publicada: fora do painel e sem aceitar doações |
+| Campanha Pausada | Campanha ativa que temporariamente não aceita doações, mas continua visível no painel |
 | Doação Rejeitada | Doação descartada pelo Worker porque a campanha não está mais ativa |
 | Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
 | Realm | Espaço de configuração no Keycloak com usuários, roles e clients do sistema |
