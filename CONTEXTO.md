@@ -142,6 +142,7 @@
 | 2026-12-02 | **Idioma híbrido:** tudo que vira código (bounded contexts, entidades, campos, comandos, read models) em **inglês**; eventos, raias, fases, hotspots e Given-When-Then em **português**. Roles mantêm os nomes do enunciado (`GestorONG`, `Doador`). Mapeamento na seção 9 | Código em inglês sem retrabalho; quadro de negócio legível para a banca e o vídeo |
 | 2026-12-02 | O quadro do Qlerify guarda só **regras de negócio**. Detalhes técnicos (retry, DLQ, como garantir idempotência) ficam nesta seção e nos ADRs; no quadro, idempotência aparece como regra de negócio ("cada doação soma uma única vez") | Pedido do grupo: separar negócio de implementação |
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
+| 2026-12-02 | Eventos de pagamento e estorno (Pagamento Solicitado, ◆ Pagamento aprovado?, Pagamento Recusado, Estorno Solicitado) ficam na **raia do Gateway**; o read model nesses passos é a consulta que o Worker faz antes de chamar o gateway | Decisão do grupo: quem executa a regra do pagamento é o gateway; o Worker só faz a intermediação |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
 
 ## 7. Diário de bordo
