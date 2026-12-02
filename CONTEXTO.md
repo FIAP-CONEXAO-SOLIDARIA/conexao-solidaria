@@ -101,7 +101,7 @@
 - [x] **Idempotência:** como evitar que o Worker some a mesma doação duas vezes? → `IdDoacao` + registro de ids processados
 - [x] Falha no processamento: retry? Dead-letter queue (DLQ)? → retry + DLQ
 - [x] Existe valor mínimo de doação? (zero e negativo, com certeza, não) → mínimo de **R$ 1,00**
-- [x] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta? → manual pelo GestorONG, a qualquer momento (inclusive antes da `DataFim`), com motivo
+- [x] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta? → manual pelo GestorONG a qualquer momento, com motivo, **ou automático ao atingir a `DataFim`** (motivo "Data fim atingida")
 - [x] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação? → nasce `Ativa` por padrão, mas pode ser criada `Inativa`; aceita doação só a partir da `DataInicio`
 - [x] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações? → regras R1 a R4 (ver decisões)
 - [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → import do realm no Keycloak (ver decisões)
@@ -132,6 +132,7 @@
 | 2026-12-02 | "Doação Recebida" = pagamento aprovado. A API publica no broker o evento da **intenção** (`IntencaoDoacaoRegistradaEvent`), não um `DoacaoRecebidaEvent` | Linguagem ubíqua: só é "recebida" quando o dinheiro entra. O `DoacaoRecebidaEvent` do enunciado é só exemplo ("ex."); explicar no vídeo/ADR |
 | 2026-12-02 | Painel de Transparência: **por padrão lista só `Ativa`** (cumpre o RF4; pausadas aparecem com indicação) e tem **filtro opcional para encerradas** (Concluídas e Canceladas, com total final; nas canceladas, indicação de estorno). `Inativa` nunca aparece | Transparência: o histórico das campanhas precisa ser público |
 | 2026-12-02 | Campanha ganha **imagem de capa opcional** (JPG, PNG ou WebP, até 5 MB); sem imagem, o painel mostra uma imagem padrão. Trocar a imagem com doações segue a R2 (motivo + histórico). Onde armazenar (blob/MinIO) vai para ADR | Campanha mais atrativa no painel |
+| 2026-12-02 | **Conclusão automática por prazo:** ao atingir a `DataFim`, campanha `Ativa` (inclusive pausada) é concluída pelo sistema com motivo "Data fim atingida" (evento `PrazoDaCampanhaEncerrado` → `CampanhaConcluida`) | Evita campanha "ativa" vencida no painel; gestor não precisa lembrar de encerrar |
 | 2026-12-02 | O quadro do Qlerify guarda só **regras de negócio**. Detalhes técnicos (retry, DLQ, como garantir idempotência) ficam nesta seção e nos ADRs; no quadro, idempotência aparece como regra de negócio ("cada doação soma uma única vez") | Pedido do grupo: separar negócio de implementação |
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
@@ -162,6 +163,7 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** terceiro caminho de término: "Prazo da Campanha Encerrado" (sistema) → "Campanha Concluída" com motivo "Data fim atingida".
 - **Atualização (mesmo dia):** imagem de capa opcional na campanha (critérios em "Campanha Criada" e "Campanha Editada"; campo `imagemUrl` no painel).
 - **Atualização (mesmo dia):** painel com filtro de encerradas; read model renomeado para "Listar Campanhas do Painel".
 - **Atualização (mesmo dia):** linguagem ubíqua: "Doação Recebida" passa a significar doação com **pagamento aprovado** (antigo "Doação Processada"). O evento intermediário foi removido: o que a API publica no broker é a **Intenção de Doação Registrada**. Fluxo: Intenção de Doação Registrada → ◆ Campanha ainda está ativa? → Pagamento Solicitado → ◆ Pagamento aprovado? → Doação Recebida → Valor Arrecadado Atualizado.
