@@ -101,9 +101,9 @@
 - [x] **Idempotência:** como evitar que o Worker some a mesma doação duas vezes? → `IdDoacao` + registro de ids processados
 - [x] Falha no processamento: retry? Dead-letter queue (DLQ)? → retry + DLQ
 - [x] Existe valor mínimo de doação? (zero e negativo, com certeza, não) → `ValorDoacao > 0` (avaliar mínimo de R$ 1,00)
-- [x] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta? → manual pelo GestorONG no MVP
+- [x] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta? → manual pelo GestorONG, a qualquer momento (inclusive antes da `DataFim`), com motivo
 - [x] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação? → nasce `Ativa` por padrão, mas pode ser criada `Inativa`; aceita doação só a partir da `DataInicio`
-- [ ] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações?
+- [x] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações? → regras R1 a R4 (ver decisões)
 - [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → import do realm no Keycloak (ver decisões)
 - [x] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar. → confirmado
 
@@ -122,6 +122,9 @@
 | 2026-12-02 | Primeiro GestorONG vem no JSON de import do realm (ConfigMap, senha via Secret), com senha temporária (`UPDATE_PASSWORD` no primeiro login) | Cadastro público só cria `Doador`; dispensa código de seed |
 | 2026-12-02 | Novos GestorONG são convidados por e-mail (`execute-actions-email`); local com Mailpit como SMTP | Gestor define a própria senha; fluxo demonstrável no vídeo |
 | 2026-12-02 | Pagamento real fora do escopo (apenas intenção de doação) | Escopo do enunciado |
+| 2026-12-02 | Edição de campanha (Example Mapping): **R1** sem doações processadas (ou Inativa) = edição livre; **R2** com doações, `Titulo`/`Descricao` editáveis com histórico (quem, quando, antes, depois) e motivo obrigatório; **R3** com doações, `MetaFinanceira` só aumenta (nunca abaixo do arrecadado), `DataFim` só prorroga, `DataInicio` fixa após o início; **R4** status não muda por edição | Doação é sensível: corrigir texto sem quebrar o "contrato" com o doador. Campanha toda errada e com doações → cancelar e criar outra |
+| 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
+| 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
 
 ## 7. Diário de bordo
 
@@ -145,10 +148,11 @@
 - **Próximos passos:**
   - [x] Modelar o domínio no Qlerify (Big Picture)
   - [ ] Process Level da Doação (comando, agregado, evento, policy, read model)
-  - [ ] Example Mapping do hotspot de edição de campanha
+  - [x] Example Mapping do hotspot de edição de campanha
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** hotspots de edição e de encerramento resolvidos; Given-When-Then em "Campanha Editada" (R1 a R4), "Campanha Concluída" e "Campanha Cancelada"; evento cinza "Nota de Atualização Publicada (fora do MVP)". Hotspots resolvidos levam o prefixo "✅ HOTSPOT RESOLVIDO" (o Qlerify não exibe o "concluído" em cartões Problem).
 - **Atualização (mesmo dia):** campanha pode nascer `Inativa`; novo evento "Campanha Ativada"; critérios Given-When-Then em "Campanha Criada" e regras de acesso (200/401/403) em "Usuário Autenticado".
 - **Atualização (mesmo dia):** ator **Visitante (anônimo)** adicionado: consulta o painel público sem login (evento "Painel de Transparência Consultado" + read model "Listar Campanhas Ativas"). Não é uma role no Keycloak, é acesso anônimo (`[AllowAnonymous]`).
 - **Atualização (mesmo dia):** decidido Keycloak para identidade. No Qlerify, o evento virou "Gestor ONG Provisionado (realm import)", o hotspot foi marcado como resolvido e entrou o evento "Gestor ONG Convidado".
