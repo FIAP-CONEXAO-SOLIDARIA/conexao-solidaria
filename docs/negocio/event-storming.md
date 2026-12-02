@@ -1,0 +1,153 @@
+# Event Storming: Conexão Solidária
+
+> Exportado do Qlerify em 2026-12-02 (projeto "Conexao Solidaria", workflow `solidario`, id `78d764ff-f6d8-4ca2-9b4e-54f5308b4807`).
+> O quadro de negócio está em português; o que vira código está em inglês (ver `CONTEXTO.md`, seção 9).
+> As decisões e os motivos de cada regra estão em `CONTEXTO.md`, seção 6.
+
+## 1. Visão geral
+
+**Raias (atores):**
+
+| Raia | Tipo |
+|---|---|
+| Visitante (anônimo) | Pessoa sem login (não é role) |
+| Doador | Pessoa (role `Doador`) |
+| Gestor ONG | Pessoa (role `GestorONG`) |
+| [Sistema] Plataforma (API) | Sistema |
+| [Sistema] Worker de Doações | Sistema |
+| [Externo] Gateway de Pagamento (simulado) | Sistema externo |
+
+**Fases:** 1. Acesso · 2. Campanha · 3. Doação · 4. Transparência · 5. Encerramento.
+
+**Bounded contexts:**
+
+| Contexto (código) | Tipo | Agregado | Serviço previsto |
+|---|---|---|---|
+| Identidade e Acesso (`Identity`) | Generic | `User` | Keycloak + endpoint de cadastro |
+| Campanhas (`Campaigns`) | Core | `Campaign` (+ painel público como read model) | API de Campanhas |
+| Doações (`Donations`) | Core | `Donation` | API que recebe a intenção + Worker |
+
+## 2. Fluxo principal
+
+```mermaid
+flowchart LR
+  subgraph Acesso
+    A1[Gestor ONG Provisionado<br/>realm import] --> A2[Gestor ONG Convidado] --> A3[Doador Cadastrado] --> A4[Usuário Autenticado]
+  end
+  subgraph Campanha
+    C1[Campanha Criada] --> C2[Campanha Editada] --> C3[Campanha Ativada]
+    C2 -.-> C0[Nota de Atualização<br/>fora do MVP]
+    C3 --> C4[Campanha Inativada]
+    C3 --> C5[Campanha Pausada] --> C6[Campanha Retomada]
+  end
+  subgraph Doação
+    D1[Intenção de Doação Registrada] --> D2{Campanha ainda<br/>está ativa?}
+    D2 -- Não --> D3[Doação Rejeitada]
+    D2 -- Sim --> D4[Pagamento Solicitado] --> D5{Pagamento<br/>aprovado?}
+    D5 -- Não / Pix expirado --> D6[Pagamento Recusado]
+    D5 -- Sim --> D7[Doação Recebida] --> D8[Valor Arrecadado Atualizado]
+    D7 --> D9[Minhas Doações Consultadas]
+  end
+  subgraph Transparência
+    T1[Painel de Transparência Atualizado] --> T2[Painel de Transparência Consultado]
+  end
+  subgraph Encerramento
+    E0{Como a campanha<br/>termina?}
+    E0 -- Objetivo cumprido --> E1[Campanha Concluída]
+    E0 -- DataFim atingida --> E2[Prazo da Campanha Encerrado] --> E1
+    E0 -- Cancelamento --> E3[Campanha Cancelada] --> E4[Doação Estornada]
+  end
+  A4 --> C1
+  C3 --> D1
+  D8 --> T1
+  T2 --> E0
+```
+
+## 3. Eventos, comandos e read models
+
+### Identidade e Acesso (`Identity`, agregado `User`)
+
+| Evento | Raia | Comando | Read model |
+|---|---|---|---|
+| Gestor ONG Provisionado (realm import) | [Sistema] Plataforma | `ProvisionInitialManager` | — |
+| Gestor ONG Convidado | Gestor ONG | `InviteManager` | — |
+| Doador Cadastrado | Doador | `RegisterDonor` | — |
+| Usuário Autenticado | Doador | `AuthenticateUser` | — |
+
+### Campanhas (`Campaigns`, agregado `Campaign`)
+
+| Evento | Raia | Comando | Read model |
+|---|---|---|---|
+| Campanha Criada | Gestor ONG | `CreateCampaign` | — |
+| Campanha Editada | Gestor ONG | `EditCampaign` | `GetCampaignDetails` |
+| Campanha Ativada | Gestor ONG | `ActivateCampaign` | `GetCampaignDetails`, `ListManagerCampaigns` |
+| Campanha Inativada | Gestor ONG | `DeactivateCampaign` | `GetCampaignDetails`, `ListManagerCampaigns` |
+| Campanha Pausada | Gestor ONG | `PauseCampaign` | `GetCampaignDetails`, `ListManagerCampaigns` |
+| Campanha Retomada | Gestor ONG | `ResumeCampaign` | `GetCampaignDetails`, `ListManagerCampaigns` |
+| Nota de Atualização Publicada (fora do MVP) | Gestor ONG | `PublishUpdateNote` | — |
+| Valor Arrecadado Atualizado | [Sistema] Worker | `UpdateTotalRaised` | — |
+| Painel de Transparência Atualizado | [Sistema] Worker | — (projeção) | — |
+| Painel de Transparência Consultado | Visitante | — (consulta) | `ListTransparencyPanelCampaigns` |
+| Prazo da Campanha Encerrado | [Sistema] Plataforma | `CloseExpiredCampaign` | `ListExpiredActiveCampaigns` |
+| Campanha Concluída | Gestor ONG | `CompleteCampaign` | `GetCampaignDetails`, `ListManagerCampaigns` |
+| Campanha Cancelada | Gestor ONG | `CancelCampaign` | `GetCampaignDetails`, `ListManagerCampaigns` |
+
+### Doações (`Donations`, agregado `Donation`)
+
+| Evento | Raia | Comando | Read model |
+|---|---|---|---|
+| Intenção de Doação Registrada | Doador | `RegisterDonationIntent` | `ListTransparencyPanelCampaigns`, `GetCampaignDetails` |
+| Pagamento Solicitado | [Externo] Gateway | `RequestPayment` | `GetCampaignDonationStatus` |
+| Pagamento Recusado | [Externo] Gateway | `DeclinePayment` | — |
+| Doação Rejeitada | [Sistema] Worker | `RejectDonation` | — |
+| Doação Recebida | [Sistema] Worker | `ConfirmPayment` | — |
+| Minhas Doações Consultadas | Doador | — (consulta) | `MyDonations` |
+| Doação Estornada | [Sistema] Worker | `RefundDonation` | `ListPaidDonationsByCampaign` |
+
+## 4. Entidades
+
+| Entidade | Campos |
+|---|---|
+| `User` | `id`, `fullName`, `email` (único), `cpf` (validado), `role` (`Doador` \| `GestorONG`). Senha só no Keycloak |
+| `Campaign` | `id`, `title`, `description`, `startDate`, `endDate`, `financialGoal`, `status` (`Inactive`, `Active`, `Paused`, `Completed`, `Cancelled`), `totalRaised`, `coverImageUrl`, `closingReason` |
+| `Donation` | `id`, `campaignId`, `donorId`, `amount` (≥ R$ 1,00), `paymentMethod` (`Pix` \| `Card`), `status` (`Pending`, `Received`, `Declined`, `Rejected`, `Refunded`), `gatewayTransactionId`, `createdAt` |
+
+## 5. Regras de negócio (Given-When-Then)
+
+### Acesso
+- Cadastro de doador com nome, e-mail, CPF e senha válidos cria usuário com role `Doador`; a senha é guardada só como hash.
+- E-mail já cadastrado é recusado. CPF com formato ou dígito verificador inválido é recusado. O cadastro público nunca gera `GestorONG`.
+- O primeiro `GestorONG` vem no import do realm, com senha temporária. Novos gestores são convidados por e-mail.
+- Login válido gera JWT com a role. Visitante sem JWT acessa o painel (200); sem JWT, doar ou gerenciar retorna 401; `Doador` tentando gerenciar campanha recebe 403.
+
+### Campanha
+- Nasce `Active` por padrão; pode ser criada `Inactive`. `endDate` no passado é recusada; `financialGoal` ≤ 0 é recusada.
+- Imagem de capa opcional (JPG, PNG ou WebP, até 5 MB); sem imagem, o painel mostra uma imagem padrão.
+- **Edição:** R1 sem doações = livre. R2 com doações, título, descrição e imagem editáveis com motivo e histórico. R3 com doações, meta só aumenta (nunca abaixo do arrecadado), `endDate` só prorroga, `startDate` fixa depois do início. R4 status nunca muda pela edição.
+- **Ativar:** `Inactive` → `Active`, com `endDate` no futuro.
+- **Inativar:** só `Active` **sem** doações; some do painel.
+- **Pausar:** `Active` (com ou sem doações) → `Paused`; continua no painel com indicação, não aceita doação. **Retomar** exige `endDate` no futuro.
+- **Concluir:** pelo gestor a qualquer momento (com motivo, com qualquer percentual da meta) ou automaticamente ao atingir `endDate` (motivo "Data fim atingida").
+- **Cancelar:** `Active`, `Paused` ou `Inactive`, com motivo; todas as doações pagas são estornadas automaticamente, uma única vez.
+- `Completed` e `Cancelled` são estados finais.
+
+### Doação
+- Doador autenticado, campanha `Active` dentro do período, `amount` ≥ R$ 1,00 e `paymentMethod` `Pix` ou `Card` → intenção registrada, doação `Pending`.
+- Campanha `Paused`, `Inactive`, `Completed`, `Cancelled` ou fora do período → intenção recusada.
+- Antes de cobrar, a campanha é conferida de novo; se não aceita mais doação → `Rejected`, nada é cobrado.
+- Pix gera QR Code com validade de **30 minutos**; cartão é tokenizado. Nunca se guarda número de cartão nem CVV.
+- Cartão recusado ou Pix expirado → `Declined`, não soma.
+- Pagamento aprovado → `Received`, soma em `totalRaised`. Confirmação repetida não soma de novo. A campanha continua aceitando doações depois de 100% da meta.
+- O doador vê só as próprias doações em `MyDonations`.
+
+### Transparência
+- Sem filtro, o painel lista `Active` e `Paused`, com título, meta, total arrecadado e imagem.
+- Com filtro de encerradas, lista `Completed` e `Cancelled` com o total final (nas canceladas, indicando o estorno).
+- `Inactive` nunca aparece.
+
+## 6. Extensões ao enunciado (justificar no vídeo/ADR)
+
+- Status `Inactive` e `Paused`, além de `Active`, `Completed` e `Cancelled`.
+- O painel mostra `Paused` por padrão e tem filtro de encerradas (o RF4 fala só em `Ativa`).
+- Pagamento simulado (Pix e Cartão) com estorno; o RF5 fala só em intenção.
+- A API publica `IntencaoDoacaoRegistradaEvent` no broker; "Doação Recebida" significa pagamento aprovado (o enunciado cita `DoacaoRecebidaEvent` apenas como exemplo).
