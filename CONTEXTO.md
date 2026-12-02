@@ -102,7 +102,7 @@
 - [x] Falha no processamento: retry? Dead-letter queue (DLQ)? → retry + DLQ
 - [x] Existe valor mínimo de doação? (zero e negativo, com certeza, não) → `ValorDoacao > 0` (avaliar mínimo de R$ 1,00)
 - [x] Quem conclui a campanha: manual, automático ao passar a `DataFim` ou ao atingir a meta? → manual pelo GestorONG no MVP
-- [x] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação? → nasce `Ativa`, aceita doação só a partir da `DataInicio`
+- [x] A campanha nasce `Ativa`? Se a `DataInicio` estiver no futuro, ela já aceita doação? → nasce `Ativa` por padrão, mas pode ser criada `Inativa`; aceita doação só a partir da `DataInicio`
 - [ ] Pode editar a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações?
 - [x] Como é criado o primeiro **`GestorONG`**? (o cadastro público só cria `Doador`; provável seed/migration) → import do realm no Keycloak (ver decisões)
 - [x] Pagamento real fica **fora do escopo** (é só "intenção de doação"). Confirmar e documentar. → confirmado
@@ -115,7 +115,9 @@
 | 2026-12-02 | Idempotência no Worker por `IdDoacao` (ids processados são registrados e repetidos ignorados) | Broker entrega "at least once"; evita somar duas vezes |
 | 2026-12-02 | Falha no Worker: retry e depois dead-letter queue (DLQ) | Não perder doações e permitir reprocessar |
 | 2026-12-02 | `ValorDoacao > 0` (mínimo de R$ 1,00 a avaliar) | Regra básica de validação |
-| 2026-12-02 | Campanha nasce `Ativa`; aceita doação só entre `DataInicio` e `DataFim`; conclusão/cancelamento manual pelo GestorONG no MVP | Simplicidade do MVP |
+| 2026-12-02 | Campanha nasce `Ativa` por padrão; aceita doação só entre `DataInicio` e `DataFim`; conclusão/cancelamento manual pelo GestorONG no MVP | Simplicidade do MVP |
+| 2026-12-02 | Novo status **`Inativa`** (além de `Ativa`/`Concluida`/`Cancelada` do enunciado): o gestor pode criar a campanha inativa; ela não aparece no painel nem aceita doação até o evento `CampanhaAtivada` | Requisito do grupo: preparar a campanha antes de publicar. Extensão do enunciado, justificar no vídeo/ADR |
+| 2026-12-02 | Hotspot resolvido não é apagado: o cartão fica marcado como concluído com a decisão; as regras viram Given-When-Then no evento e a decisão entra nesta tabela | Rastreabilidade das decisões |
 | 2026-12-02 | Identidade e acesso no **Keycloak** (pod no cluster). A API de Identidade expõe `POST /doadores`, valida CPF (dígito verificador) e e-mail e cria o usuário pela Admin API; o Keycloak guarda a senha com hash (Argon2 por padrão; extensão BCrypt opcional) e emite o JWT com as roles `GestorONG`/`Doador`. Login social (Google etc.) via identity brokering | Arquitetura mais robusta e login externo; Auth0 descartado por ser SaaS e não rodar no cluster local |
 | 2026-12-02 | Primeiro GestorONG vem no JSON de import do realm (ConfigMap, senha via Secret), com senha temporária (`UPDATE_PASSWORD` no primeiro login) | Cadastro público só cria `Doador`; dispensa código de seed |
 | 2026-12-02 | Novos GestorONG são convidados por e-mail (`execute-actions-email`); local com Mailpit como SMTP | Gestor define a própria senha; fluxo demonstrável no vídeo |
@@ -147,6 +149,7 @@
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [ ] Bounded contexts no Qlerify + mapa de contextos; exportar para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** campanha pode nascer `Inativa`; novo evento "Campanha Ativada"; critérios Given-When-Then em "Campanha Criada" e regras de acesso (200/401/403) em "Usuário Autenticado".
 - **Atualização (mesmo dia):** ator **Visitante (anônimo)** adicionado: consulta o painel público sem login (evento "Painel de Transparência Consultado" + read model "Listar Campanhas Ativas"). Não é uma role no Keycloak, é acesso anônimo (`[AllowAnonymous]`).
 - **Atualização (mesmo dia):** decidido Keycloak para identidade. No Qlerify, o evento virou "Gestor ONG Provisionado (realm import)", o hotspot foi marcado como resolvido e entrou o evento "Gestor ONG Convidado".
 
@@ -165,6 +168,7 @@
 | Doador | Usuário público que se cadastra e faz doações |
 | Visitante | Pessoa não autenticada que consulta o Painel de Transparência; não é uma role |
 | Doação Recebida | Evento publicado pela API no broker (`DoacaoRecebidaEvent`) após aceitar a intenção |
+| Campanha Inativa | Campanha criada mas ainda não publicada: fora do painel e sem aceitar doações |
 | Doação Rejeitada | Doação descartada pelo Worker porque a campanha não está mais ativa |
 | Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
 | Realm | Espaço de configuração no Keycloak com usuários, roles e clients do sistema |
