@@ -139,6 +139,7 @@
 | 2026-12-02 | Read model **"Minhas Doações"**: o doador vê só as próprias doações (campanha, valor, método, data, status Pendente/Recebida/Recusada/Rejeitada/Estornada); o id do doador vem do JWT | Transparência para o doador; demonstrável no vídeo |
 | 2026-12-02 | **3 bounded contexts:** Identidade e Acesso (Generic; agregado `Usuario`, credenciais no Keycloak), Campanhas (Core; agregado `Campanha` com `ValorTotalArrecadado` atualizado só por eventos) e Doações (Core; agregado `Doacao` com pagamento e estorno). **Transparência não é contexto próprio:** é o read model "Listar Campanhas do Painel" dentro de Campanhas | Agregado = fronteira de consistência: a Campanha não precisa das doações na mesma transação (o total é assíncrono por exigência do enunciado). Transparência não tem regras nem agregado |
 | 2026-12-02 | Mapeamento inicial para serviços: Keycloak (+ endpoint de cadastro) · API de Campanhas (+ painel) · Doações = API que recebe a intenção + **Worker** que processa | Atende ao mínimo de 2 serviços; detalhar na Fase 2 |
+| 2026-12-02 | **Idioma híbrido:** tudo que vira código (bounded contexts, entidades, campos, comandos, read models) em **inglês**; eventos, raias, fases, hotspots e Given-When-Then em **português**. Roles mantêm os nomes do enunciado (`GestorONG`, `Doador`). Mapeamento na seção 9 | Código em inglês sem retrabalho; quadro de negócio legível para a banca e o vídeo |
 | 2026-12-02 | O quadro do Qlerify guarda só **regras de negócio**. Detalhes técnicos (retry, DLQ, como garantir idempotência) ficam nesta seção e nos ADRs; no quadro, idempotência aparece como regra de negócio ("cada doação soma uma única vez") | Pedido do grupo: separar negócio de implementação |
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
@@ -168,9 +169,11 @@
   - [x] Example Mapping do hotspot de edição de campanha
   - [ ] BPMN da Doação e do Ciclo de Campanha
   - [x] Bounded contexts e agregados no Qlerify
-  - [ ] Comandos e read models por evento (Process Level)
+  - [x] Comandos por evento
+  - [ ] Read models por passo (o que o ator vê antes de agir)
   - [ ] Mapa de contextos + export para `docs/negocio/`
   - [ ] ADR: Keycloak como provedor de identidade
+- **Atualização (mesmo dia):** modelo convertido para o padrão híbrido (contextos `Identity`, `Campaigns`, `Donations`; entidades `User`, `Campaign`, `Donation`) e **21 comandos** criados, um por evento (ex.: `RegisterDonationIntent` → "Intenção de Doação Registrada"). Validação: 6 avisos *minor* intencionais (campos só de entrada: `password` fica no Keycloak; `changeReason` vai para o histórico; `note` é fora do MVP). Próximo: read models por passo.
 - **Atualização (mesmo dia):** bounded contexts e agregados criados no Qlerify (`Usuario`, `Campanha`, `Doacao`), com 21 eventos ligados ao seu agregado; read models ligados às entidades; validação do modelo sem pendências. Próximo: comandos.
 - **Atualização (mesmo dia):** revisão geral: critérios em "Doador Cadastrado" (RF3) e "Doação Rejeitada"; decididos meta 100% aberta, Pix 30 min e `Pausada` como status; evento "Minhas Doações Consultadas" com read model "Minhas Doações". Big Picture fechado; próximo: bounded contexts e agregados, depois comandos e read models.
 - **Atualização (mesmo dia):** terceiro caminho de término: "Prazo da Campanha Encerrado" (sistema) → "Campanha Concluída" com motivo "Data fim atingida".
@@ -211,3 +214,23 @@
 | Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
 | Realm | Espaço de configuração no Keycloak com usuários, roles e clients do sistema |
 | Convite de Gestor | E-mail enviado pelo Keycloak para um novo GestorONG definir a senha |
+
+## 9. Mapeamento PT → EN (código)
+
+> O quadro de negócio fica em português; o código usa os nomes em inglês abaixo.
+
+| Português (negócio) | Inglês (código) |
+|---|---|
+| Identidade e Acesso / Campanhas / Doações | `Identity` / `Campaigns` / `Donations` |
+| Usuário / Campanha / Doação | `User` / `Campaign` / `Donation` |
+| NomeCompleto, Email, CPF | `fullName`, `email`, `cpf` |
+| Titulo, Descricao, DataInicio, DataFim | `title`, `description`, `startDate`, `endDate` |
+| MetaFinanceira, ValorTotalArrecadado | `financialGoal`, `totalRaised` |
+| Imagem de Capa, Motivo de Encerramento | `coverImageUrl`, `closingReason` |
+| Status da campanha: Inativa, Ativa, Pausada, Concluída, Cancelada | `Inactive`, `Active`, `Paused`, `Completed`, `Cancelled` |
+| IdCampanha, IdDoador, ValorDoacao, MetodoPagamento (Pix, Cartão) | `campaignId`, `donorId`, `amount`, `paymentMethod` (`Pix`, `Card`) |
+| Status da doação: Pendente, Recebida, Recusada, Rejeitada, Estornada | `Pending`, `Received`, `Declined`, `Rejected`, `Refunded` |
+| Comandos de Identidade | `ProvisionInitialManager`, `InviteManager`, `RegisterDonor`, `AuthenticateUser` |
+| Comandos de Campanhas | `CreateCampaign`, `EditCampaign`, `ActivateCampaign`, `DeactivateCampaign`, `PauseCampaign`, `ResumeCampaign`, `UpdateTotalRaised`, `CloseExpiredCampaign`, `CompleteCampaign`, `CancelCampaign`, `PublishUpdateNote` (fora do MVP) |
+| Comandos de Doações | `RegisterDonationIntent`, `RequestPayment`, `ConfirmPayment`, `DeclinePayment`, `RejectDonation`, `RefundDonation` |
+| Read models | `ListTransparencyPanelCampaigns`, `MyDonations` |
