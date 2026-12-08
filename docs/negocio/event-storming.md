@@ -4,6 +4,18 @@
 > O quadro de negócio está em português; o que vira código está em inglês (ver `CONTEXTO.md`, seção 9).
 > As decisões e os motivos de cada regra estão em `CONTEXTO.md`, seção 6.
 
+**Quadro interativo no Qlerify:** [abrir o workflow `solidario`](https://app.qlerify.com/workflow/06c6cdfd-1fbd-4e59-84e7-981e6d9e91cd/78d764ff-f6d8-4ca2-9b4e-54f5308b4807?selectedTab=0)
+
+## Quadro
+
+[![Quadro de Event Storming](img/event-storming-board.svg)](img/event-storming-board.svg)
+
+Clique na imagem para ampliar. Versão PNG (para slides e para o vídeo): [`img/event-storming-board.png`](img/event-storming-board.png).
+
+Cada raia é um ator; o tempo corre da esquerda para a direita. Em cada passo: 🟩 read model (o que o ator vê antes de agir) → 🟦 comando → 🟧 evento, com a etiqueta 🟨 do agregado e do bounded context. 🟪 losangos são decisões, 🟥 marca hotspots já resolvidos e ⬜ cinza é fora do MVP.
+
+O quadro é gerado por [`tools/event-storming-board.py`](../../tools/event-storming-board.py) com as posições do Qlerify. Ao mudar o quadro lá, atualize os dados no script e rode `python3 tools/event-storming-board.py`.
+
 ## 1. Visão geral
 
 **Raias (atores):**
@@ -55,7 +67,7 @@ flowchart LR
     E0{Como a campanha<br/>termina?}
     E0 -- Objetivo cumprido --> E1[Campanha Concluída]
     E0 -- DataFim atingida --> E2[Prazo da Campanha Encerrado] --> E1
-    E0 -- Cancelamento --> E3[Campanha Cancelada] --> E4[Doação Estornada]
+    E0 -- Cancelamento --> E3[Campanha Cancelada] --> E5[Estorno Solicitado<br/>gateway] --> E4[Doação Estornada]
   end
   A4 --> C1
   C3 --> D1
@@ -102,7 +114,8 @@ flowchart LR
 | Doação Rejeitada | [Sistema] Worker | `RejectDonation` | — |
 | Doação Recebida | [Sistema] Worker | `ConfirmPayment` | — |
 | Minhas Doações Consultadas | Doador | — (consulta) | `MyDonations` |
-| Doação Estornada | [Sistema] Worker | `RefundDonation` | `ListPaidDonationsByCampaign` |
+| Estorno Solicitado | [Externo] Gateway | `RequestRefund` | `ListPaidDonationsByCampaign` |
+| Doação Estornada | [Sistema] Worker | `ConfirmRefund` | `ListPaidDonationsByCampaign` |
 
 ## 4. Entidades
 
@@ -128,7 +141,7 @@ flowchart LR
 - **Inativar:** só `Active` **sem** doações; some do painel.
 - **Pausar:** `Active` (com ou sem doações) → `Paused`; continua no painel com indicação, não aceita doação. **Retomar** exige `endDate` no futuro.
 - **Concluir:** pelo gestor a qualquer momento (com motivo, com qualquer percentual da meta) ou automaticamente ao atingir `endDate` (motivo "Data fim atingida").
-- **Cancelar:** `Active`, `Paused` ou `Inactive`, com motivo; todas as doações pagas são estornadas automaticamente, uma única vez.
+- **Cancelar:** `Active`, `Paused` ou `Inactive`, com motivo; o estorno de cada doação paga é solicitado automaticamente ao gateway; quando ele confirma, a doação fica `Refunded` (uma única vez).
 - `Completed` e `Cancelled` são estados finais.
 
 ### Doação
