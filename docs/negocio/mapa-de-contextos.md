@@ -4,32 +4,21 @@
 
 ## Diagrama
 
-![Mapa de contextos](img/mapa-de-contextos.png)
+![Mapa de contextos](img/context-map.png)
 
-Fonte em Mermaid (o GitHub desenha sozinho):
+Notação clássica de DDD, gerada com o [Context Mapper](https://contextmapper.org) a partir de [`context-map/conexao-solidaria.cml`](context-map/conexao-solidaria.cml) (versão vetorial: [`img/context-map.svg`](img/context-map.svg)). Em cada ponta da linha: **U** = upstream (fornece), **D** = downstream (consome) e o padrão de integração daquele lado.
 
-```mermaid
-flowchart LR
-  subgraph EXT[Sistemas externos]
-    KC[(Keycloak)]
-    GW[Gateway de Pagamento<br/>simulado]
-  end
+| Sigla | Padrão | No nosso caso |
+|---|---|---|
+| OHS | Open Host Service | Interface estável oferecida a todos (o JWT de Identity; as APIs do Keycloak e do gateway) |
+| PL | Published Language | Formato público e documentado (claims do JWT: id e role) |
+| CF | Conformist | Campaigns e Donations aceitam o JWT como ele vem, sem traduzir |
+| ACL | Anticorruption Layer | Camada que traduz o modelo externo (Keycloak, gateway) para o nosso |
+| P | Partnership | Campaigns e Donations evoluem juntos, trocando eventos nos dois sentidos |
 
-  ID["<b>Identidade e Acesso</b><br/>Identity · Generic<br/>agregado User"]
-  CA["<b>Campanhas</b><br/>Campaigns · Core<br/>agregado Campaign<br/>+ Painel de Transparência"]
-  DO["<b>Doações</b><br/>Donations · Core<br/>agregado Donation<br/>+ Minhas Doações"]
+Para regerar a imagem (Java 17+ e Graphviz): `cm generate -i docs/negocio/context-map/conexao-solidaria.cml -g context-map -o docs/negocio/img` com o [Context Mapper CLI](https://github.com/ContextMapper/context-mapper-cli) e renomear a saída para `context-map.png`/`.svg`.
 
-  ID -- "U · OHS / PL<br/>JWT com roles GestorONG e Doador" --> CA
-  ID -- "U · OHS / PL<br/>JWT (id do doador)" --> DO
-  ID -. "ACL<br/>cadastro e convite" .-> KC
-
-  CA -- "U → D · eventos de status<br/>Ativada, Pausada, Retomada,<br/>Inativada, Concluída, Cancelada" --> DO
-  DO -- "U → D · eventos de doação<br/>Doação Recebida, Doação Estornada" --> CA
-
-  DO -. "ACL<br/>cobrança e estorno" .-> GW
-```
-
-Legenda: **U** = upstream (fornece), **D** = downstream (consome), **OHS** = Open Host Service, **PL** = Published Language, **ACL** = Anticorruption Layer. Linha tracejada = integração com sistema externo.
+Cada contexto por dentro (propósito, mensagens, linguagem e decisões) está nos [Bounded Context Canvas](bounded-context-canvas.md).
 
 ## Contextos
 

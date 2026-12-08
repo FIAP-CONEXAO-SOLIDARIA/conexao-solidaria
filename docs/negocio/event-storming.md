@@ -39,6 +39,8 @@ O quadro é gerado por [`tools/event-storming-board.py`](../../tools/event-storm
 | Campanhas (`Campaigns`) | Core | `Campaign` (+ painel público como read model) | API de Campanhas |
 | Doações (`Donations`) | Core | `Donation` | API que recebe a intenção + Worker |
 
+Relações entre os contextos: [mapa de contextos](mapa-de-contextos.md). Cada contexto por dentro: [Bounded Context Canvas](bounded-context-canvas.md).
+
 ## 2. Fluxo principal
 
 ```mermaid
