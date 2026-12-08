@@ -58,7 +58,6 @@
     <bpmn:intermediateThrowEvent id="event_intencaoDoacaoRegistrada" name="Intenção de Doação Registrada">
       <bpmn:incoming>flow_registrarDoacaoPendenteToIntencaoDoacaoRegistrada</bpmn:incoming>
       <bpmn:outgoing>flow_intencaoDoacaoRegistradaToSolicitarPagamento</bpmn:outgoing>
-      <bpmn:messageEventDefinition />
     </bpmn:intermediateThrowEvent>
     <bpmn:sendTask id="sendTask_solicitarPagamento" name="Solicitar pagamento">
       <bpmn:incoming>flow_intencaoDoacaoRegistradaToSolicitarPagamento</bpmn:incoming>
@@ -81,7 +80,6 @@
     <bpmn:intermediateThrowEvent id="event_doacaoRecebida" name="Doação Recebida">
       <bpmn:incoming>flow_marcarDoacaoRecebidaToDoacaoRecebida</bpmn:incoming>
       <bpmn:outgoing>flow_doacaoRecebidaToSomarValorArrecadado</bpmn:outgoing>
-      <bpmn:messageEventDefinition />
     </bpmn:intermediateThrowEvent>
     <bpmn:serviceTask id="serviceTask_somarValorArrecadado" name="Somar ao valor arrecadado">
       <bpmn:incoming>flow_doacaoRecebidaToSomarValorArrecadado</bpmn:incoming>
@@ -140,7 +138,7 @@
       <bpmn:outgoing>flow_pagamentoSolicitadoToCobrar</bpmn:outgoing>
       <bpmn:messageEventDefinition />
     </bpmn:startEvent>
-    <bpmn:serviceTask id="serviceTask_cobrar" name="Cobrar (Pix: QR Code válido por 30 min; Cartão: token)">
+    <bpmn:serviceTask id="serviceTask_cobrar" name="Cobrar (Pix com QR Code válido por 30 min, ou Cartão)">
       <bpmn:incoming>flow_pagamentoSolicitadoToCobrar</bpmn:incoming>
       <bpmn:outgoing>flow_cobrarToPagamentoAprovado</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -176,7 +174,7 @@
     <bpmn:sequenceFlow id="flow_estornarToEstornado" sourceRef="serviceTask_estornar" targetRef="endEvent_estornado" />
     <bpmn:sequenceFlow id="flow_estornoSolicitadoToEstornar" sourceRef="startEvent_estornoSolicitado" targetRef="serviceTask_estornar" />
     <bpmn:textAnnotation id="textAnnotation_cartao">
-      <bpmn:text>Nunca guardar número do cartão nem CVV, só o token e o id da transação</bpmn:text>
+      <bpmn:text>A ONG não guarda os dados do cartão do doador</bpmn:text>
     </bpmn:textAnnotation>
     <bpmn:association id="association_cartaoToCobrar" sourceRef="textAnnotation_cartao" targetRef="serviceTask_cobrar" />
   </bpmn:process>
