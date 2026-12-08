@@ -1,0 +1,1272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="definitions_doacao" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="collaboration_doacao">
+    <bpmn:participant id="participant_conexaoSolidaria" name="Doação" processRef="doacao" />
+    <bpmn:participant id="participant_gatewayPagamento" name="Gateway de Pagamento (simulado)" processRef="gatewayDePagamentoSimulado" />
+    <bpmn:participant id="participant_cicloCampanha" name="Ciclo de Vida da Campanha" processRef="cicloDeVidaDaCampanha" />
+    <bpmn:messageFlow id="messageFlow_cobranca" name="Cobrança" sourceRef="sendTask_solicitarPagamento" targetRef="startEvent_pagamentoSolicitado" />
+    <bpmn:messageFlow id="messageFlow_aprovado" sourceRef="endEvent_aprovado" targetRef="event_pagamentoAprovado" />
+    <bpmn:messageFlow id="messageFlow_recusado" sourceRef="endEvent_recusado" targetRef="event_pagamentoRecusado" />
+    <bpmn:messageFlow id="messageFlow_estorno" name="Estorno" sourceRef="sendTask_solicitarEstorno" targetRef="startEvent_estornoSolicitado" />
+    <bpmn:messageFlow id="messageFlow_estornoConfirmado" sourceRef="endEvent_estornado" targetRef="event_estornoConfirmado" />
+  </bpmn:collaboration>
+  <bpmn:process id="doacao" name="Doação" isExecutable="true">
+    <bpmn:laneSet id="laneSet_doacao">
+      <bpmn:lane id="lane_doador" name="Doador">
+        <bpmn:flowNodeRef>startEvent_doadorDecideDoar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>userTask_informarDoacao</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_apiDoacoes" name="Plataforma (Doações)">
+        <bpmn:flowNodeRef>serviceTask_validarIntencao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_intencaoValida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_registrarDoacaoPendente</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_intencaoDoacaoRegistrada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endEvent_intencaoRecusada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_conferirCampanha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_campanhaAindaAtiva</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sendTask_solicitarPagamento</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_aguardarResposta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_pagamentoAprovado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_marcarDoacaoRecebida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_doacaoRecebida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_somarValorArrecadado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_valorArrecadadoAtualizado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endEvent_painelAtualizado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_pagamentoRecusado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_marcarDoacaoRecusada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endEvent_pagamentoRecusado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_marcarDoacaoRejeitada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endEvent_doacaoRejeitada</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="startEvent_doadorDecideDoar" name="Doador decide doar">
+      <bpmn:outgoing>flow_doadorDecideDoarToInformarDoacao</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="userTask_informarDoacao" name="Escolher campanha, valor e método (Pix ou Cartão)">
+      <bpmn:incoming>flow_doadorDecideDoarToInformarDoacao</bpmn:incoming>
+      <bpmn:outgoing>flow_informarDoacaoToValidarIntencao</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="serviceTask_validarIntencao" name="Validar intenção de doação">
+      <bpmn:incoming>flow_informarDoacaoToValidarIntencao</bpmn:incoming>
+      <bpmn:outgoing>flow_validarIntencaoToIntencaoValida</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gateway_intencaoValida" name="Intenção válida?" default="flow_intencaoValidaToIntencaoRecusada">
+      <bpmn:incoming>flow_validarIntencaoToIntencaoValida</bpmn:incoming>
+      <bpmn:outgoing>flow_intencaoValidaToRegistrarDoacaoPendente</bpmn:outgoing>
+      <bpmn:outgoing>flow_intencaoValidaToIntencaoRecusada</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="serviceTask_registrarDoacaoPendente" name="Registrar doação como Pendente">
+      <bpmn:incoming>flow_intencaoValidaToRegistrarDoacaoPendente</bpmn:incoming>
+      <bpmn:outgoing>flow_registrarDoacaoPendenteToIntencaoDoacaoRegistrada</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="event_intencaoDoacaoRegistrada" name="Intenção de Doação Registrada">
+      <bpmn:incoming>flow_registrarDoacaoPendenteToIntencaoDoacaoRegistrada</bpmn:incoming>
+      <bpmn:outgoing>flow_intencaoDoacaoRegistradaToConferirCampanha</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:serviceTask id="serviceTask_conferirCampanha" name="Conferir campanha de novo">
+      <bpmn:incoming>flow_intencaoDoacaoRegistradaToConferirCampanha</bpmn:incoming>
+      <bpmn:outgoing>flow_conferirCampanhaToCampanhaAindaAtiva</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gateway_campanhaAindaAtiva" name="Campanha ainda está ativa?" default="flow_campanhaAindaAtivaToMarcarDoacaoRejeitada">
+      <bpmn:incoming>flow_conferirCampanhaToCampanhaAindaAtiva</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaAindaAtivaToSolicitarPagamento</bpmn:outgoing>
+      <bpmn:outgoing>flow_campanhaAindaAtivaToMarcarDoacaoRejeitada</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="sendTask_solicitarPagamento" name="Solicitar pagamento">
+      <bpmn:incoming>flow_campanhaAindaAtivaToSolicitarPagamento</bpmn:incoming>
+      <bpmn:outgoing>flow_solicitarPagamentoToAguardarResposta</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="gateway_aguardarResposta">
+      <bpmn:incoming>flow_solicitarPagamentoToAguardarResposta</bpmn:incoming>
+      <bpmn:outgoing>flow_aguardarRespostaToPagamentoAprovado</bpmn:outgoing>
+      <bpmn:outgoing>flow_aguardarRespostaToPagamentoRecusado</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="event_pagamentoAprovado" name="Pagamento aprovado">
+      <bpmn:incoming>flow_aguardarRespostaToPagamentoAprovado</bpmn:incoming>
+      <bpmn:outgoing>flow_pagamentoAprovadoToMarcarDoacaoRecebida</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="serviceTask_marcarDoacaoRecebida" name="Marcar doação como Recebida">
+      <bpmn:incoming>flow_pagamentoAprovadoToMarcarDoacaoRecebida</bpmn:incoming>
+      <bpmn:outgoing>flow_marcarDoacaoRecebidaToDoacaoRecebida</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="event_doacaoRecebida" name="Doação Recebida">
+      <bpmn:incoming>flow_marcarDoacaoRecebidaToDoacaoRecebida</bpmn:incoming>
+      <bpmn:outgoing>flow_doacaoRecebidaToSomarValorArrecadado</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:serviceTask id="serviceTask_somarValorArrecadado" name="Somar ao valor arrecadado">
+      <bpmn:incoming>flow_doacaoRecebidaToSomarValorArrecadado</bpmn:incoming>
+      <bpmn:outgoing>flow_somarValorArrecadadoToValorArrecadadoAtualizado</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="event_valorArrecadadoAtualizado" name="Valor Arrecadado Atualizado">
+      <bpmn:incoming>flow_somarValorArrecadadoToValorArrecadadoAtualizado</bpmn:incoming>
+      <bpmn:outgoing>flow_valorArrecadadoAtualizadoToPainelAtualizado</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="endEvent_painelAtualizado" name="Painel de Transparência Atualizado">
+      <bpmn:incoming>flow_valorArrecadadoAtualizadoToPainelAtualizado</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_valorArrecadadoAtualizadoToPainelAtualizado" sourceRef="event_valorArrecadadoAtualizado" targetRef="endEvent_painelAtualizado" />
+    <bpmn:sequenceFlow id="flow_somarValorArrecadadoToValorArrecadadoAtualizado" sourceRef="serviceTask_somarValorArrecadado" targetRef="event_valorArrecadadoAtualizado" />
+    <bpmn:sequenceFlow id="flow_doacaoRecebidaToSomarValorArrecadado" sourceRef="event_doacaoRecebida" targetRef="serviceTask_somarValorArrecadado" />
+    <bpmn:sequenceFlow id="flow_marcarDoacaoRecebidaToDoacaoRecebida" sourceRef="serviceTask_marcarDoacaoRecebida" targetRef="event_doacaoRecebida" />
+    <bpmn:sequenceFlow id="flow_pagamentoAprovadoToMarcarDoacaoRecebida" sourceRef="event_pagamentoAprovado" targetRef="serviceTask_marcarDoacaoRecebida" />
+    <bpmn:sequenceFlow id="flow_aguardarRespostaToPagamentoAprovado" sourceRef="gateway_aguardarResposta" targetRef="event_pagamentoAprovado" />
+    <bpmn:intermediateCatchEvent id="event_pagamentoRecusado" name="Pagamento recusado">
+      <bpmn:incoming>flow_aguardarRespostaToPagamentoRecusado</bpmn:incoming>
+      <bpmn:outgoing>flow_pagamentoRecusadoToMarcarDoacaoRecusada</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="serviceTask_marcarDoacaoRecusada" name="Marcar doação como Recusada">
+      <bpmn:incoming>flow_pagamentoRecusadoToMarcarDoacaoRecusada</bpmn:incoming>
+      <bpmn:outgoing>flow_marcarDoacaoRecusadaToPagamentoRecusado</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="endEvent_pagamentoRecusado" name="Pagamento Recusado">
+      <bpmn:incoming>flow_marcarDoacaoRecusadaToPagamentoRecusado</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_marcarDoacaoRecusadaToPagamentoRecusado" sourceRef="serviceTask_marcarDoacaoRecusada" targetRef="endEvent_pagamentoRecusado" />
+    <bpmn:sequenceFlow id="flow_pagamentoRecusadoToMarcarDoacaoRecusada" sourceRef="event_pagamentoRecusado" targetRef="serviceTask_marcarDoacaoRecusada" />
+    <bpmn:sequenceFlow id="flow_aguardarRespostaToPagamentoRecusado" sourceRef="gateway_aguardarResposta" targetRef="event_pagamentoRecusado" />
+    <bpmn:sequenceFlow id="flow_solicitarPagamentoToAguardarResposta" sourceRef="sendTask_solicitarPagamento" targetRef="gateway_aguardarResposta" />
+    <bpmn:sequenceFlow id="flow_campanhaAindaAtivaToSolicitarPagamento" name="Sim" sourceRef="gateway_campanhaAindaAtiva" targetRef="sendTask_solicitarPagamento" />
+    <bpmn:serviceTask id="serviceTask_marcarDoacaoRejeitada" name="Marcar doação como Rejeitada">
+      <bpmn:incoming>flow_campanhaAindaAtivaToMarcarDoacaoRejeitada</bpmn:incoming>
+      <bpmn:outgoing>flow_marcarDoacaoRejeitadaToDoacaoRejeitada</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="endEvent_doacaoRejeitada" name="Doação Rejeitada">
+      <bpmn:incoming>flow_marcarDoacaoRejeitadaToDoacaoRejeitada</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_marcarDoacaoRejeitadaToDoacaoRejeitada" sourceRef="serviceTask_marcarDoacaoRejeitada" targetRef="endEvent_doacaoRejeitada" />
+    <bpmn:sequenceFlow id="flow_campanhaAindaAtivaToMarcarDoacaoRejeitada" name="Não" sourceRef="gateway_campanhaAindaAtiva" targetRef="serviceTask_marcarDoacaoRejeitada" />
+    <bpmn:sequenceFlow id="flow_conferirCampanhaToCampanhaAindaAtiva" sourceRef="serviceTask_conferirCampanha" targetRef="gateway_campanhaAindaAtiva" />
+    <bpmn:sequenceFlow id="flow_intencaoDoacaoRegistradaToConferirCampanha" sourceRef="event_intencaoDoacaoRegistrada" targetRef="serviceTask_conferirCampanha" />
+    <bpmn:sequenceFlow id="flow_registrarDoacaoPendenteToIntencaoDoacaoRegistrada" sourceRef="serviceTask_registrarDoacaoPendente" targetRef="event_intencaoDoacaoRegistrada" />
+    <bpmn:sequenceFlow id="flow_intencaoValidaToRegistrarDoacaoPendente" name="Sim" sourceRef="gateway_intencaoValida" targetRef="serviceTask_registrarDoacaoPendente" />
+    <bpmn:endEvent id="endEvent_intencaoRecusada" name="Intenção recusada">
+      <bpmn:incoming>flow_intencaoValidaToIntencaoRecusada</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_intencaoValidaToIntencaoRecusada" name="Não" sourceRef="gateway_intencaoValida" targetRef="endEvent_intencaoRecusada" />
+    <bpmn:sequenceFlow id="flow_validarIntencaoToIntencaoValida" sourceRef="serviceTask_validarIntencao" targetRef="gateway_intencaoValida" />
+    <bpmn:sequenceFlow id="flow_informarDoacaoToValidarIntencao" sourceRef="userTask_informarDoacao" targetRef="serviceTask_validarIntencao" />
+    <bpmn:sequenceFlow id="flow_doadorDecideDoarToInformarDoacao" sourceRef="startEvent_doadorDecideDoar" targetRef="userTask_informarDoacao" />
+    <bpmn:textAnnotation id="textAnnotation_validacao">
+      <bpmn:text>Doador autenticado; campanha Ativa (não pausada) e dentro do período; valor &gt;= R$ 1,00; método Pix ou Cartão</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="association_validacaoToValidarIntencao" sourceRef="textAnnotation_validacao" targetRef="serviceTask_validarIntencao" />
+    <bpmn:textAnnotation id="textAnnotation_somaUmaVez">
+      <bpmn:text>Cada doação soma uma única vez; a campanha continua aceitando doações depois de 100% da meta</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="association_somaUmaVezToSomarValorArrecadado" sourceRef="textAnnotation_somaUmaVez" targetRef="serviceTask_somarValorArrecadado" />
+  </bpmn:process>
+  <bpmn:process id="gatewayDePagamentoSimulado" isExecutable="false">
+    <bpmn:startEvent id="startEvent_pagamentoSolicitado" name="Pagamento Solicitado">
+      <bpmn:outgoing>flow_pagamentoSolicitadoToCobrar</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="serviceTask_cobrar" name="Cobrar (Pix: QR Code válido por 30 min; Cartão: token)">
+      <bpmn:incoming>flow_pagamentoSolicitadoToCobrar</bpmn:incoming>
+      <bpmn:outgoing>flow_cobrarToPagamentoAprovado</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gateway_pagamentoAprovado" name="Pagamento aprovado?" default="flow_pagamentoAprovadoToRecusado">
+      <bpmn:incoming>flow_cobrarToPagamentoAprovado</bpmn:incoming>
+      <bpmn:outgoing>flow_pagamentoAprovadoToAprovado</bpmn:outgoing>
+      <bpmn:outgoing>flow_pagamentoAprovadoToRecusado</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="endEvent_aprovado" name="Aprovado">
+      <bpmn:incoming>flow_pagamentoAprovadoToAprovado</bpmn:incoming>
+      <bpmn:messageEventDefinition />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_pagamentoAprovadoToAprovado" name="Sim" sourceRef="gateway_pagamentoAprovado" targetRef="endEvent_aprovado" />
+    <bpmn:endEvent id="endEvent_recusado" name="Recusado">
+      <bpmn:incoming>flow_pagamentoAprovadoToRecusado</bpmn:incoming>
+      <bpmn:messageEventDefinition />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_pagamentoAprovadoToRecusado" name="Não / Pix expirado" sourceRef="gateway_pagamentoAprovado" targetRef="endEvent_recusado" />
+    <bpmn:sequenceFlow id="flow_cobrarToPagamentoAprovado" sourceRef="serviceTask_cobrar" targetRef="gateway_pagamentoAprovado" />
+    <bpmn:sequenceFlow id="flow_pagamentoSolicitadoToCobrar" sourceRef="startEvent_pagamentoSolicitado" targetRef="serviceTask_cobrar" />
+    <bpmn:startEvent id="startEvent_estornoSolicitado" name="Estorno Solicitado">
+      <bpmn:outgoing>flow_estornoSolicitadoToEstornar</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="serviceTask_estornar" name="Estornar pagamento">
+      <bpmn:incoming>flow_estornoSolicitadoToEstornar</bpmn:incoming>
+      <bpmn:outgoing>flow_estornarToEstornado</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="endEvent_estornado" name="Estornado">
+      <bpmn:incoming>flow_estornarToEstornado</bpmn:incoming>
+      <bpmn:messageEventDefinition />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_estornarToEstornado" sourceRef="serviceTask_estornar" targetRef="endEvent_estornado" />
+    <bpmn:sequenceFlow id="flow_estornoSolicitadoToEstornar" sourceRef="startEvent_estornoSolicitado" targetRef="serviceTask_estornar" />
+    <bpmn:textAnnotation id="textAnnotation_cartao">
+      <bpmn:text>Nunca guardar número do cartão nem CVV, só o token e o id da transação</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="association_cartaoToCobrar" sourceRef="textAnnotation_cartao" targetRef="serviceTask_cobrar" />
+  </bpmn:process>
+  <bpmn:process id="cicloDeVidaDaCampanha" isExecutable="false">
+    <bpmn:laneSet id="laneSet_cicloDeVidaDaCampanha">
+      <bpmn:lane id="lane_gestorOng" name="Gestor ONG">
+        <bpmn:flowNodeRef>startEvent_gestorCriaCampanha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>userTask_criarCampanha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>userTask_gerenciarAtiva</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_acaoAtiva</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>userTask_gerenciarPausada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_acaoPausada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>userTask_prepararCampanha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_prazoAtiva</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_prazoPausada</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_plataformaCampanhas" name="Plataforma (Campanhas)">
+        <bpmn:flowNodeRef>serviceTask_validarCampanha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_campanhaValida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endEvent_criacaoRecusada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_statusInicial</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_campanhaCriadaAtiva</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_entraAtiva</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_pausar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_campanhaPausada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_retomar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_campanhaRetomada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_concluir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_concluir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endEvent_campanhaConcluida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_cancelar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_cancelar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_campanhaCancelada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_temDoacoesPagas</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endEvent_canceladaSemEstorno</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sendTask_solicitarEstorno</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_estornoConfirmado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endEvent_doacaoEstornada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_campanhaCriadaInativa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_entraInativa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_ativar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_campanhaAtivada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>serviceTask_inativar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_campanhaInativada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_prazoEncerradoAtiva</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_prazoEncerradoPausada</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="startEvent_gestorCriaCampanha" name="Gestor decide criar campanha">
+      <bpmn:outgoing>flow_gestorCriaCampanhaToCriarCampanha</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="userTask_criarCampanha" name="Criar campanha (título, descrição, datas, meta, imagem opcional)">
+      <bpmn:incoming>flow_gestorCriaCampanhaToCriarCampanha</bpmn:incoming>
+      <bpmn:outgoing>flow_criarCampanhaToValidarCampanha</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="serviceTask_validarCampanha" name="Validar campanha">
+      <bpmn:incoming>flow_criarCampanhaToValidarCampanha</bpmn:incoming>
+      <bpmn:outgoing>flow_validarCampanhaToCampanhaValida</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gateway_campanhaValida" name="Dados válidos?" default="flow_campanhaValidaToCriacaoRecusada">
+      <bpmn:incoming>flow_validarCampanhaToCampanhaValida</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaValidaToCriacaoRecusada</bpmn:outgoing>
+      <bpmn:outgoing>flow_campanhaValidaToStatusInicial</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="endEvent_criacaoRecusada" name="Criação recusada">
+      <bpmn:incoming>flow_campanhaValidaToCriacaoRecusada</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_campanhaValidaToCriacaoRecusada" name="Não" sourceRef="gateway_campanhaValida" targetRef="endEvent_criacaoRecusada" />
+    <bpmn:exclusiveGateway id="gateway_statusInicial" name="Criada como?" default="flow_statusInicialToCampanhaCriadaAtiva">
+      <bpmn:incoming>flow_campanhaValidaToStatusInicial</bpmn:incoming>
+      <bpmn:outgoing>flow_statusInicialToCampanhaCriadaAtiva</bpmn:outgoing>
+      <bpmn:outgoing>flow_statusInicialToCampanhaCriadaInativa</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="event_campanhaCriadaAtiva" name="Campanha Criada (Ativa)">
+      <bpmn:incoming>flow_statusInicialToCampanhaCriadaAtiva</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaCriadaAtivaToEntraAtiva</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="gateway_entraAtiva">
+      <bpmn:incoming>flow_campanhaCriadaAtivaToEntraAtiva</bpmn:incoming>
+      <bpmn:incoming>flow_campanhaRetomadaToEntraAtiva</bpmn:incoming>
+      <bpmn:incoming>flow_campanhaAtivadaToEntraAtiva</bpmn:incoming>
+      <bpmn:outgoing>flow_entraAtivaToGerenciarAtiva</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="userTask_gerenciarAtiva" name="Acompanhar campanha Ativa">
+      <bpmn:incoming>flow_entraAtivaToGerenciarAtiva</bpmn:incoming>
+      <bpmn:outgoing>flow_gerenciarAtivaToAcaoAtiva</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="event_prazoAtiva" name="DataFim atingida" attachedToRef="userTask_gerenciarAtiva">
+      <bpmn:outgoing>flow_prazoAtivaToPrazoEncerradoAtiva</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">DataFim</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:intermediateThrowEvent id="event_prazoEncerradoAtiva" name="Prazo da Campanha Encerrado">
+      <bpmn:incoming>flow_prazoAtivaToPrazoEncerradoAtiva</bpmn:incoming>
+      <bpmn:outgoing>flow_prazoEncerradoAtivaToConcluir</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="flow_prazoEncerradoAtivaToConcluir" sourceRef="event_prazoEncerradoAtiva" targetRef="gateway_concluir" />
+    <bpmn:sequenceFlow id="flow_prazoAtivaToPrazoEncerradoAtiva" sourceRef="event_prazoAtiva" targetRef="event_prazoEncerradoAtiva" />
+    <bpmn:exclusiveGateway id="gateway_acaoAtiva" name="Ação na ativa?" default="flow_acaoAtivaToCancelar">
+      <bpmn:incoming>flow_gerenciarAtivaToAcaoAtiva</bpmn:incoming>
+      <bpmn:outgoing>flow_acaoAtivaToPausar</bpmn:outgoing>
+      <bpmn:outgoing>flow_acaoAtivaToConcluir</bpmn:outgoing>
+      <bpmn:outgoing>flow_acaoAtivaToCancelar</bpmn:outgoing>
+      <bpmn:outgoing>flow_acaoAtivaToInativar</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="serviceTask_pausar" name="Pausar campanha">
+      <bpmn:incoming>flow_acaoAtivaToPausar</bpmn:incoming>
+      <bpmn:outgoing>flow_pausarToCampanhaPausada</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="event_campanhaPausada" name="Campanha Pausada">
+      <bpmn:incoming>flow_pausarToCampanhaPausada</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaPausadaToGerenciarPausada</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:userTask id="userTask_gerenciarPausada" name="Acompanhar campanha Pausada">
+      <bpmn:incoming>flow_campanhaPausadaToGerenciarPausada</bpmn:incoming>
+      <bpmn:outgoing>flow_gerenciarPausadaToAcaoPausada</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="event_prazoPausada" name="DataFim atingida (pausada)" attachedToRef="userTask_gerenciarPausada">
+      <bpmn:outgoing>flow_prazoPausadaToPrazoEncerradoPausada</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">DataFim</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:intermediateThrowEvent id="event_prazoEncerradoPausada" name="Prazo Encerrado (pausada)">
+      <bpmn:incoming>flow_prazoPausadaToPrazoEncerradoPausada</bpmn:incoming>
+      <bpmn:outgoing>flow_prazoEncerradoPausadaToConcluir</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="flow_prazoEncerradoPausadaToConcluir" sourceRef="event_prazoEncerradoPausada" targetRef="gateway_concluir" />
+    <bpmn:sequenceFlow id="flow_prazoPausadaToPrazoEncerradoPausada" sourceRef="event_prazoPausada" targetRef="event_prazoEncerradoPausada" />
+    <bpmn:exclusiveGateway id="gateway_acaoPausada" name="Ação na pausada?" default="flow_acaoPausadaToCancelar">
+      <bpmn:incoming>flow_gerenciarPausadaToAcaoPausada</bpmn:incoming>
+      <bpmn:outgoing>flow_acaoPausadaToRetomar</bpmn:outgoing>
+      <bpmn:outgoing>flow_acaoPausadaToConcluir</bpmn:outgoing>
+      <bpmn:outgoing>flow_acaoPausadaToCancelar</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="serviceTask_retomar" name="Retomar campanha (DataFim no futuro)">
+      <bpmn:incoming>flow_acaoPausadaToRetomar</bpmn:incoming>
+      <bpmn:outgoing>flow_retomarToCampanhaRetomada</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="event_campanhaRetomada" name="Campanha Retomada">
+      <bpmn:incoming>flow_retomarToCampanhaRetomada</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaRetomadaToEntraAtiva</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="flow_campanhaRetomadaToEntraAtiva" sourceRef="event_campanhaRetomada" targetRef="gateway_entraAtiva" />
+    <bpmn:sequenceFlow id="flow_retomarToCampanhaRetomada" sourceRef="serviceTask_retomar" targetRef="event_campanhaRetomada" />
+    <bpmn:sequenceFlow id="flow_acaoPausadaToRetomar" name="Retomar" sourceRef="gateway_acaoPausada" targetRef="serviceTask_retomar" />
+    <bpmn:sequenceFlow id="flow_acaoPausadaToConcluir" name="Concluir" sourceRef="gateway_acaoPausada" targetRef="gateway_concluir" />
+    <bpmn:sequenceFlow id="flow_acaoPausadaToCancelar" name="Cancelar" sourceRef="gateway_acaoPausada" targetRef="gateway_cancelar" />
+    <bpmn:sequenceFlow id="flow_gerenciarPausadaToAcaoPausada" sourceRef="userTask_gerenciarPausada" targetRef="gateway_acaoPausada" />
+    <bpmn:sequenceFlow id="flow_campanhaPausadaToGerenciarPausada" sourceRef="event_campanhaPausada" targetRef="userTask_gerenciarPausada" />
+    <bpmn:sequenceFlow id="flow_pausarToCampanhaPausada" sourceRef="serviceTask_pausar" targetRef="event_campanhaPausada" />
+    <bpmn:sequenceFlow id="flow_acaoAtivaToPausar" name="Pausar" sourceRef="gateway_acaoAtiva" targetRef="serviceTask_pausar" />
+    <bpmn:exclusiveGateway id="gateway_concluir">
+      <bpmn:incoming>flow_acaoAtivaToConcluir</bpmn:incoming>
+      <bpmn:incoming>flow_acaoPausadaToConcluir</bpmn:incoming>
+      <bpmn:incoming>flow_prazoEncerradoAtivaToConcluir</bpmn:incoming>
+      <bpmn:incoming>flow_prazoEncerradoPausadaToConcluir</bpmn:incoming>
+      <bpmn:outgoing>flow_concluirToConcluir</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="serviceTask_concluir" name="Concluir campanha com motivo">
+      <bpmn:incoming>flow_concluirToConcluir</bpmn:incoming>
+      <bpmn:outgoing>flow_concluirToCampanhaConcluida</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="endEvent_campanhaConcluida" name="Campanha Concluída">
+      <bpmn:incoming>flow_concluirToCampanhaConcluida</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_concluirToCampanhaConcluida" sourceRef="serviceTask_concluir" targetRef="endEvent_campanhaConcluida" />
+    <bpmn:sequenceFlow id="flow_concluirToConcluir" sourceRef="gateway_concluir" targetRef="serviceTask_concluir" />
+    <bpmn:sequenceFlow id="flow_acaoAtivaToConcluir" name="Concluir" sourceRef="gateway_acaoAtiva" targetRef="gateway_concluir" />
+    <bpmn:exclusiveGateway id="gateway_cancelar">
+      <bpmn:incoming>flow_acaoAtivaToCancelar</bpmn:incoming>
+      <bpmn:incoming>flow_acaoPausadaToCancelar</bpmn:incoming>
+      <bpmn:outgoing>flow_cancelarToCancelar</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="serviceTask_cancelar" name="Cancelar campanha com motivo">
+      <bpmn:incoming>flow_cancelarToCancelar</bpmn:incoming>
+      <bpmn:outgoing>flow_cancelarToCampanhaCancelada</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="event_campanhaCancelada" name="Campanha Cancelada">
+      <bpmn:incoming>flow_cancelarToCampanhaCancelada</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaCanceladaToTemDoacoesPagas</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="gateway_temDoacoesPagas" name="Tem doações pagas?" default="flow_temDoacoesPagasToCanceladaSemEstorno">
+      <bpmn:incoming>flow_campanhaCanceladaToTemDoacoesPagas</bpmn:incoming>
+      <bpmn:outgoing>flow_temDoacoesPagasToCanceladaSemEstorno</bpmn:outgoing>
+      <bpmn:outgoing>flow_temDoacoesPagasToSolicitarEstorno</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="endEvent_canceladaSemEstorno" name="Cancelada sem estorno">
+      <bpmn:incoming>flow_temDoacoesPagasToCanceladaSemEstorno</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_temDoacoesPagasToCanceladaSemEstorno" name="Não" sourceRef="gateway_temDoacoesPagas" targetRef="endEvent_canceladaSemEstorno" />
+    <bpmn:sendTask id="sendTask_solicitarEstorno" name="Solicitar estorno de cada doação paga">
+      <bpmn:incoming>flow_temDoacoesPagasToSolicitarEstorno</bpmn:incoming>
+      <bpmn:outgoing>flow_solicitarEstornoToEstornoConfirmado</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="event_estornoConfirmado" name="Estorno confirmado">
+      <bpmn:incoming>flow_solicitarEstornoToEstornoConfirmado</bpmn:incoming>
+      <bpmn:outgoing>flow_estornoConfirmadoToDoacaoEstornada</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="endEvent_doacaoEstornada" name="Doação Estornada">
+      <bpmn:incoming>flow_estornoConfirmadoToDoacaoEstornada</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_estornoConfirmadoToDoacaoEstornada" sourceRef="event_estornoConfirmado" targetRef="endEvent_doacaoEstornada" />
+    <bpmn:sequenceFlow id="flow_solicitarEstornoToEstornoConfirmado" sourceRef="sendTask_solicitarEstorno" targetRef="event_estornoConfirmado" />
+    <bpmn:sequenceFlow id="flow_temDoacoesPagasToSolicitarEstorno" name="Sim" sourceRef="gateway_temDoacoesPagas" targetRef="sendTask_solicitarEstorno" />
+    <bpmn:sequenceFlow id="flow_campanhaCanceladaToTemDoacoesPagas" sourceRef="event_campanhaCancelada" targetRef="gateway_temDoacoesPagas" />
+    <bpmn:sequenceFlow id="flow_cancelarToCampanhaCancelada" sourceRef="serviceTask_cancelar" targetRef="event_campanhaCancelada" />
+    <bpmn:sequenceFlow id="flow_cancelarToCancelar" sourceRef="gateway_cancelar" targetRef="serviceTask_cancelar" />
+    <bpmn:sequenceFlow id="flow_acaoAtivaToCancelar" name="Cancelar" sourceRef="gateway_acaoAtiva" targetRef="gateway_cancelar" />
+    <bpmn:serviceTask id="serviceTask_inativar" name="Inativar campanha">
+      <bpmn:incoming>flow_acaoAtivaToInativar</bpmn:incoming>
+      <bpmn:outgoing>flow_inativarToCampanhaInativada</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="event_campanhaInativada" name="Campanha Inativada">
+      <bpmn:incoming>flow_inativarToCampanhaInativada</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaInativadaToEntraInativa</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="flow_campanhaInativadaToEntraInativa" sourceRef="event_campanhaInativada" targetRef="gateway_entraInativa" />
+    <bpmn:sequenceFlow id="flow_inativarToCampanhaInativada" sourceRef="serviceTask_inativar" targetRef="event_campanhaInativada" />
+    <bpmn:sequenceFlow id="flow_acaoAtivaToInativar" name="Inativar (sem doações)" sourceRef="gateway_acaoAtiva" targetRef="serviceTask_inativar" />
+    <bpmn:sequenceFlow id="flow_gerenciarAtivaToAcaoAtiva" sourceRef="userTask_gerenciarAtiva" targetRef="gateway_acaoAtiva" />
+    <bpmn:sequenceFlow id="flow_entraAtivaToGerenciarAtiva" sourceRef="gateway_entraAtiva" targetRef="userTask_gerenciarAtiva" />
+    <bpmn:sequenceFlow id="flow_campanhaCriadaAtivaToEntraAtiva" sourceRef="event_campanhaCriadaAtiva" targetRef="gateway_entraAtiva" />
+    <bpmn:sequenceFlow id="flow_statusInicialToCampanhaCriadaAtiva" name="Ativa (padrão)" sourceRef="gateway_statusInicial" targetRef="event_campanhaCriadaAtiva" />
+    <bpmn:intermediateThrowEvent id="event_campanhaCriadaInativa" name="Campanha Criada (Inativa)">
+      <bpmn:incoming>flow_statusInicialToCampanhaCriadaInativa</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaCriadaInativaToEntraInativa</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="gateway_entraInativa">
+      <bpmn:incoming>flow_campanhaCriadaInativaToEntraInativa</bpmn:incoming>
+      <bpmn:incoming>flow_campanhaInativadaToEntraInativa</bpmn:incoming>
+      <bpmn:outgoing>flow_entraInativaToPrepararCampanha</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="userTask_prepararCampanha" name="Preparar campanha (fora do painel)">
+      <bpmn:incoming>flow_entraInativaToPrepararCampanha</bpmn:incoming>
+      <bpmn:outgoing>flow_prepararCampanhaToAtivar</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="serviceTask_ativar" name="Ativar campanha (DataFim no futuro)">
+      <bpmn:incoming>flow_prepararCampanhaToAtivar</bpmn:incoming>
+      <bpmn:outgoing>flow_ativarToCampanhaAtivada</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="event_campanhaAtivada" name="Campanha Ativada">
+      <bpmn:incoming>flow_ativarToCampanhaAtivada</bpmn:incoming>
+      <bpmn:outgoing>flow_campanhaAtivadaToEntraAtiva</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="flow_campanhaAtivadaToEntraAtiva" sourceRef="event_campanhaAtivada" targetRef="gateway_entraAtiva" />
+    <bpmn:sequenceFlow id="flow_ativarToCampanhaAtivada" sourceRef="serviceTask_ativar" targetRef="event_campanhaAtivada" />
+    <bpmn:sequenceFlow id="flow_prepararCampanhaToAtivar" sourceRef="userTask_prepararCampanha" targetRef="serviceTask_ativar" />
+    <bpmn:sequenceFlow id="flow_entraInativaToPrepararCampanha" sourceRef="gateway_entraInativa" targetRef="userTask_prepararCampanha" />
+    <bpmn:sequenceFlow id="flow_campanhaCriadaInativaToEntraInativa" sourceRef="event_campanhaCriadaInativa" targetRef="gateway_entraInativa" />
+    <bpmn:sequenceFlow id="flow_statusInicialToCampanhaCriadaInativa" name="Inativa" sourceRef="gateway_statusInicial" targetRef="event_campanhaCriadaInativa" />
+    <bpmn:sequenceFlow id="flow_campanhaValidaToStatusInicial" name="Sim" sourceRef="gateway_campanhaValida" targetRef="gateway_statusInicial" />
+    <bpmn:sequenceFlow id="flow_validarCampanhaToCampanhaValida" sourceRef="serviceTask_validarCampanha" targetRef="gateway_campanhaValida" />
+    <bpmn:sequenceFlow id="flow_criarCampanhaToValidarCampanha" sourceRef="userTask_criarCampanha" targetRef="serviceTask_validarCampanha" />
+    <bpmn:sequenceFlow id="flow_gestorCriaCampanhaToCriarCampanha" sourceRef="startEvent_gestorCriaCampanha" targetRef="userTask_criarCampanha" />
+    <bpmn:textAnnotation id="textAnnotation_regrasCriacao">
+      <bpmn:text>DataFim no futuro; meta &gt; 0; imagem JPG, PNG ou WebP até 5 MB</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="association_regrasCriacaoToValidarCampanha" sourceRef="textAnnotation_regrasCriacao" targetRef="serviceTask_validarCampanha" />
+    <bpmn:textAnnotation id="textAnnotation_edicao">
+      <bpmn:text>Editar a qualquer momento: R1 sem doações livre; R2 com doações, texto e imagem com motivo e histórico; R3 meta só aumenta, DataFim só prorroga; R4 status não muda por edição</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="association_edicaoToGerenciarAtiva" sourceRef="textAnnotation_edicao" targetRef="userTask_gerenciarAtiva" />
+    <bpmn:textAnnotation id="textAnnotation_finais">
+      <bpmn:text>Concluída e Cancelada são estados finais; doações na fila são rejeitadas</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="association_finaisToConcluir" sourceRef="textAnnotation_finais" targetRef="serviceTask_concluir" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_collaboration_doacao">
+    <bpmndi:BPMNPlane id="BPMNPlane_collaboration_doacao" bpmnElement="collaboration_doacao">
+      <bpmndi:BPMNShape id="BPMNShape_participant_conexaoSolidaria" bpmnElement="participant_conexaoSolidaria" isHorizontal="true">
+        <dc:Bounds x="80" y="80" width="3194" height="572" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_lane_doador" bpmnElement="lane_doador" isHorizontal="true">
+        <dc:Bounds x="110" y="80" width="3164" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_lane_apiDoacoes" bpmnElement="lane_apiDoacoes" isHorizontal="true">
+        <dc:Bounds x="110" y="220" width="3164" height="432" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_startEvent_doadorDecideDoar" bpmnElement="startEvent_doadorDecideDoar">
+        <dc:Bounds x="170" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="144" y="174" width="89" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_userTask_informarDoacao" bpmnElement="userTask_informarDoacao">
+        <dc:Bounds x="266" y="110" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_validarIntencao" bpmnElement="serviceTask_validarIntencao">
+        <dc:Bounds x="426" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_intencaoValida" bpmnElement="gateway_intencaoValida" isMarkerVisible="true">
+        <dc:Bounds x="586" y="265" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="536" y="321" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_registrarDoacaoPendente" bpmnElement="serviceTask_registrarDoacaoPendente">
+        <dc:Bounds x="696" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_intencaoDoacaoRegistrada" bpmnElement="event_intencaoDoacaoRegistrada">
+        <dc:Bounds x="856" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="830" y="314" width="89" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_conferirCampanha" bpmnElement="serviceTask_conferirCampanha">
+        <dc:Bounds x="952" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_campanhaAindaAtiva" bpmnElement="gateway_campanhaAindaAtiva" isMarkerVisible="true">
+        <dc:Bounds x="1112" y="265" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1096" y="217" width="82" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_sendTask_solicitarPagamento" bpmnElement="sendTask_solicitarPagamento">
+        <dc:Bounds x="1222" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_aguardarResposta" bpmnElement="gateway_aguardarResposta">
+        <dc:Bounds x="1382" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_pagamentoAprovado" bpmnElement="event_pagamentoAprovado">
+        <dc:Bounds x="1492" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1473" y="238" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_marcarDoacaoRecebida" bpmnElement="serviceTask_marcarDoacaoRecebida">
+        <dc:Bounds x="1588" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_doacaoRecebida" bpmnElement="event_doacaoRecebida">
+        <dc:Bounds x="1748" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1732" y="314" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_somarValorArrecadado" bpmnElement="serviceTask_somarValorArrecadado">
+        <dc:Bounds x="1844" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_valorArrecadadoAtualizado" bpmnElement="event_valorArrecadadoAtualizado">
+        <dc:Bounds x="2004" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1981" y="314" width="82" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_painelAtualizado" bpmnElement="endEvent_painelAtualizado">
+        <dc:Bounds x="2101" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2068" y="314" width="103" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_pagamentoRecusado" bpmnElement="event_pagamentoRecusado">
+        <dc:Bounds x="1492" y="412" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1473" y="378" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_marcarDoacaoRecusada" bpmnElement="serviceTask_marcarDoacaoRecusada">
+        <dc:Bounds x="1588" y="390" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_pagamentoRecusado" bpmnElement="endEvent_pagamentoRecusado">
+        <dc:Bounds x="1748" y="412" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1729" y="454" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_marcarDoacaoRejeitada" bpmnElement="serviceTask_marcarDoacaoRejeitada">
+        <dc:Bounds x="1222" y="530" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_doacaoRejeitada" bpmnElement="endEvent_doacaoRejeitada">
+        <dc:Bounds x="1389" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1370" y="594" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_intencaoRecusada" bpmnElement="endEvent_intencaoRecusada">
+        <dc:Bounds x="728" y="412" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="712" y="454" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_valorArrecadadoAtualizadoToPainelAtualizado" bpmnElement="flow_valorArrecadadoAtualizadoToPainelAtualizado">
+        <di:waypoint x="2040" y="290" />
+        <di:waypoint x="2101" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_somarValorArrecadadoToValorArrecadadoAtualizado" bpmnElement="flow_somarValorArrecadadoToValorArrecadadoAtualizado">
+        <di:waypoint x="1944" y="290" />
+        <di:waypoint x="2004" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_doacaoRecebidaToSomarValorArrecadado" bpmnElement="flow_doacaoRecebidaToSomarValorArrecadado">
+        <di:waypoint x="1784" y="290" />
+        <di:waypoint x="1844" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_marcarDoacaoRecebidaToDoacaoRecebida" bpmnElement="flow_marcarDoacaoRecebidaToDoacaoRecebida">
+        <di:waypoint x="1688" y="290" />
+        <di:waypoint x="1748" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoAprovadoToMarcarDoacaoRecebida" bpmnElement="flow_pagamentoAprovadoToMarcarDoacaoRecebida">
+        <di:waypoint x="1528" y="290" />
+        <di:waypoint x="1588" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_aguardarRespostaToPagamentoAprovado" bpmnElement="flow_aguardarRespostaToPagamentoAprovado">
+        <di:waypoint x="1432" y="290" />
+        <di:waypoint x="1492" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_marcarDoacaoRecusadaToPagamentoRecusado" bpmnElement="flow_marcarDoacaoRecusadaToPagamentoRecusado">
+        <di:waypoint x="1688" y="430" />
+        <di:waypoint x="1748" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoRecusadoToMarcarDoacaoRecusada" bpmnElement="flow_pagamentoRecusadoToMarcarDoacaoRecusada">
+        <di:waypoint x="1528" y="430" />
+        <di:waypoint x="1588" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_aguardarRespostaToPagamentoRecusado" bpmnElement="flow_aguardarRespostaToPagamentoRecusado">
+        <di:waypoint x="1407" y="315" />
+        <di:waypoint x="1407" y="430" />
+        <di:waypoint x="1492" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_solicitarPagamentoToAguardarResposta" bpmnElement="flow_solicitarPagamentoToAguardarResposta">
+        <di:waypoint x="1322" y="290" />
+        <di:waypoint x="1382" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaAindaAtivaToSolicitarPagamento" bpmnElement="flow_campanhaAindaAtivaToSolicitarPagamento">
+        <di:waypoint x="1162" y="290" />
+        <di:waypoint x="1222" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1170" y="272" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_marcarDoacaoRejeitadaToDoacaoRejeitada" bpmnElement="flow_marcarDoacaoRejeitadaToDoacaoRejeitada">
+        <di:waypoint x="1322" y="570" />
+        <di:waypoint x="1389" y="570" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaAindaAtivaToMarcarDoacaoRejeitada" bpmnElement="flow_campanhaAindaAtivaToMarcarDoacaoRejeitada">
+        <di:waypoint x="1137" y="315" />
+        <di:waypoint x="1137" y="570" />
+        <di:waypoint x="1222" y="570" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1145" y="552" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_conferirCampanhaToCampanhaAindaAtiva" bpmnElement="flow_conferirCampanhaToCampanhaAindaAtiva">
+        <di:waypoint x="1052" y="290" />
+        <di:waypoint x="1112" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_intencaoDoacaoRegistradaToConferirCampanha" bpmnElement="flow_intencaoDoacaoRegistradaToConferirCampanha">
+        <di:waypoint x="892" y="290" />
+        <di:waypoint x="952" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_registrarDoacaoPendenteToIntencaoDoacao" bpmnElement="flow_registrarDoacaoPendenteToIntencaoDoacaoRegistrada">
+        <di:waypoint x="796" y="290" />
+        <di:waypoint x="856" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_intencaoValidaToRegistrarDoacaoPendente" bpmnElement="flow_intencaoValidaToRegistrarDoacaoPendente">
+        <di:waypoint x="636" y="290" />
+        <di:waypoint x="696" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="644" y="272" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_intencaoValidaToIntencaoRecusada" bpmnElement="flow_intencaoValidaToIntencaoRecusada">
+        <di:waypoint x="611" y="315" />
+        <di:waypoint x="611" y="430" />
+        <di:waypoint x="728" y="430" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="619" y="412" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_validarIntencaoToIntencaoValida" bpmnElement="flow_validarIntencaoToIntencaoValida">
+        <di:waypoint x="526" y="290" />
+        <di:waypoint x="586" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_informarDoacaoToValidarIntencao" bpmnElement="flow_informarDoacaoToValidarIntencao">
+        <di:waypoint x="316" y="190" />
+        <di:waypoint x="316" y="290" />
+        <di:waypoint x="426" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_doadorDecideDoarToInformarDoacao" bpmnElement="flow_doadorDecideDoarToInformarDoacao">
+        <di:waypoint x="206" y="150" />
+        <di:waypoint x="266" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_textAnnotation_validacao" bpmnElement="textAnnotation_validacao">
+        <dc:Bounds x="496" y="180" width="300" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_association_validacaoToValidarIntencao" bpmnElement="association_validacaoToValidarIntencao">
+        <di:waypoint x="506" y="234" />
+        <di:waypoint x="506" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_textAnnotation_somaUmaVez" bpmnElement="textAnnotation_somaUmaVez">
+        <dc:Bounds x="1744" y="180" width="300" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_association_somaUmaVezToSomarValorArrecadado" bpmnElement="association_somaUmaVezToSomarValorArrecadado">
+        <di:waypoint x="1894" y="234" />
+        <di:waypoint x="1894" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_participant_gatewayPagamento" bpmnElement="participant_gatewayPagamento" isHorizontal="true">
+        <dc:Bounds x="80" y="732" width="3194" height="476" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_startEvent_pagamentoSolicitado" bpmnElement="startEvent_pagamentoSolicitado">
+        <dc:Bounds x="140" y="884" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="117" y="926" width="82" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_cobrar" bpmnElement="serviceTask_cobrar">
+        <dc:Bounds x="236" y="862" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_pagamentoAprovado" bpmnElement="gateway_pagamentoAprovado" isMarkerVisible="true">
+        <dc:Bounds x="396" y="877" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="384" y="843" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_aprovado" bpmnElement="endEvent_aprovado">
+        <dc:Bounds x="546" y="884" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="530" y="926" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_recusado" bpmnElement="endEvent_recusado">
+        <dc:Bounds x="546" y="1002" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="530" y="1044" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_startEvent_estornoSolicitado" bpmnElement="startEvent_estornoSolicitado">
+        <dc:Bounds x="140" y="1120" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="117" y="1086" width="82" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_estornar" bpmnElement="serviceTask_estornar">
+        <dc:Bounds x="236" y="1098" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_estornado" bpmnElement="endEvent_estornado">
+        <dc:Bounds x="403" y="1120" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="384" y="1100" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoAprovadoToAprovado" bpmnElement="flow_pagamentoAprovadoToAprovado">
+        <di:waypoint x="446" y="902" />
+        <di:waypoint x="546" y="902" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="454" y="884" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoAprovadoToRecusado" bpmnElement="flow_pagamentoAprovadoToRecusado">
+        <di:waypoint x="421" y="927" />
+        <di:waypoint x="421" y="1020" />
+        <di:waypoint x="546" y="1020" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="429" y="988" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_cobrarToPagamentoAprovado" bpmnElement="flow_cobrarToPagamentoAprovado">
+        <di:waypoint x="336" y="902" />
+        <di:waypoint x="396" y="902" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoSolicitadoToCobrar" bpmnElement="flow_pagamentoSolicitadoToCobrar">
+        <di:waypoint x="176" y="902" />
+        <di:waypoint x="236" y="902" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_estornarToEstornado" bpmnElement="flow_estornarToEstornado">
+        <di:waypoint x="336" y="1138" />
+        <di:waypoint x="403" y="1138" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_estornoSolicitadoToEstornar" bpmnElement="flow_estornoSolicitadoToEstornar">
+        <di:waypoint x="176" y="1138" />
+        <di:waypoint x="236" y="1138" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_textAnnotation_cartao" bpmnElement="textAnnotation_cartao">
+        <dc:Bounds x="140" y="762" width="300" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_association_cartaoToCobrar" bpmnElement="association_cartaoToCobrar">
+        <di:waypoint x="290" y="802" />
+        <di:waypoint x="290" y="862" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_participant_cicloCampanha" bpmnElement="participant_cicloCampanha" isHorizontal="true">
+        <dc:Bounds x="80" y="1288" width="3194" height="1291" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_lane_gestorOng" bpmnElement="lane_gestorOng" isHorizontal="true">
+        <dc:Bounds x="110" y="1288" width="3164" height="446" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_lane_plataformaCampanhas" bpmnElement="lane_plataformaCampanhas" isHorizontal="true">
+        <dc:Bounds x="110" y="1734" width="3164" height="845" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_startEvent_gestorCriaCampanha" bpmnElement="startEvent_gestorCriaCampanha">
+        <dc:Bounds x="170" y="1487" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="154" y="1529" width="68" height="56" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_userTask_criarCampanha" bpmnElement="userTask_criarCampanha">
+        <dc:Bounds x="266" y="1465" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_validarCampanha" bpmnElement="serviceTask_validarCampanha">
+        <dc:Bounds x="426" y="1764" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_campanhaValida" bpmnElement="gateway_campanhaValida" isMarkerVisible="true">
+        <dc:Bounds x="586" y="1779" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="536" y="1835" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_criacaoRecusada" bpmnElement="endEvent_criacaoRecusada">
+        <dc:Bounds x="703" y="2044" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="687" y="2086" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_statusInicial" bpmnElement="gateway_statusInicial" isMarkerVisible="true">
+        <dc:Bounds x="696" y="1779" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="694" y="1745" width="54" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_campanhaCriadaAtiva" bpmnElement="event_campanhaCriadaAtiva">
+        <dc:Bounds x="830" y="1786" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="814" y="1828" width="68" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_entraAtiva" bpmnElement="gateway_entraAtiva" isMarkerVisible="true">
+        <dc:Bounds x="1452" y="1779" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_userTask_gerenciarAtiva" bpmnElement="userTask_gerenciarAtiva">
+        <dc:Bounds x="1562" y="1465" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_prazoAtiva" bpmnElement="event_prazoAtiva">
+        <dc:Bounds x="1619" y="1527" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1659" y="1547" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_prazoEncerradoAtiva" bpmnElement="event_prazoEncerradoAtiva">
+        <dc:Bounds x="1729" y="2420" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1665" y="2462" width="75" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_acaoAtiva" bpmnElement="gateway_acaoAtiva" isMarkerVisible="true">
+        <dc:Bounds x="1722" y="1480" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1717" y="1446" width="61" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_pausar" bpmnElement="serviceTask_pausar">
+        <dc:Bounds x="1856" y="1764" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_campanhaPausada" bpmnElement="event_campanhaPausada">
+        <dc:Bounds x="2016" y="1786" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2000" y="1828" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_userTask_gerenciarPausada" bpmnElement="userTask_gerenciarPausada">
+        <dc:Bounds x="2112" y="1465" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_prazoPausada" bpmnElement="event_prazoPausada">
+        <dc:Bounds x="2169" y="1527" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2209" y="1639" width="75" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_prazoEncerradoPausada" bpmnElement="event_prazoEncerradoPausada">
+        <dc:Bounds x="2279" y="2044" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2260" y="1996" width="75" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_acaoPausada" bpmnElement="gateway_acaoPausada" isMarkerVisible="true">
+        <dc:Bounds x="2272" y="1480" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2263" y="1446" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_retomar" bpmnElement="serviceTask_retomar">
+        <dc:Bounds x="2406" y="1904" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_campanhaRetomada" bpmnElement="event_campanhaRetomada">
+        <dc:Bounds x="2598" y="1926" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2582" y="1892" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_concluir" bpmnElement="gateway_concluir" isMarkerVisible="true">
+        <dc:Bounds x="2431" y="2155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_concluir" bpmnElement="serviceTask_concluir">
+        <dc:Bounds x="2566" y="2140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_campanhaConcluida" bpmnElement="endEvent_campanhaConcluida">
+        <dc:Bounds x="2726" y="2162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2707" y="2204" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_cancelar" bpmnElement="gateway_cancelar" isMarkerVisible="true">
+        <dc:Bounds x="2431" y="1779" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_cancelar" bpmnElement="serviceTask_cancelar">
+        <dc:Bounds x="2566" y="1764" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_campanhaCancelada" bpmnElement="event_campanhaCancelada">
+        <dc:Bounds x="2726" y="1786" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2707" y="1828" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_temDoacoesPagas" bpmnElement="gateway_temDoacoesPagas" isMarkerVisible="true">
+        <dc:Bounds x="2822" y="1779" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2803" y="1745" width="89" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_canceladaSemEstorno" bpmnElement="endEvent_canceladaSemEstorno">
+        <dc:Bounds x="2964" y="1926" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2938" y="1968" width="89" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_sendTask_solicitarEstorno" bpmnElement="sendTask_solicitarEstorno">
+        <dc:Bounds x="2932" y="1764" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_estornoConfirmado" bpmnElement="event_estornoConfirmado">
+        <dc:Bounds x="3092" y="1786" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3069" y="1828" width="82" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_doacaoEstornada" bpmnElement="endEvent_doacaoEstornada">
+        <dc:Bounds x="3188" y="1786" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3169" y="1828" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_inativar" bpmnElement="serviceTask_inativar">
+        <dc:Bounds x="1856" y="2280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_campanhaInativada" bpmnElement="event_campanhaInativada">
+        <dc:Bounds x="2016" y="2302" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1997" y="2268" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_campanhaCriadaInativa" bpmnElement="event_campanhaCriadaInativa">
+        <dc:Bounds x="830" y="1926" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="811" y="1968" width="75" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_entraInativa" bpmnElement="gateway_entraInativa" isMarkerVisible="true">
+        <dc:Bounds x="926" y="1919" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_userTask_prepararCampanha" bpmnElement="userTask_prepararCampanha">
+        <dc:Bounds x="1036" y="1624" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_ativar" bpmnElement="serviceTask_ativar">
+        <dc:Bounds x="1196" y="1904" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_campanhaAtivada" bpmnElement="event_campanhaAtivada">
+        <dc:Bounds x="1356" y="1926" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1340" y="1968" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaValidaToCriacaoRecusada" bpmnElement="flow_campanhaValidaToCriacaoRecusada">
+        <di:waypoint x="611" y="1829" />
+        <di:waypoint x="611" y="2062" />
+        <di:waypoint x="703" y="2062" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="619" y="2044" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_prazoEncerradoAtivaToConcluir" bpmnElement="flow_prazoEncerradoAtivaToConcluir">
+        <di:waypoint x="1765" y="2438" />
+        <di:waypoint x="2456" y="2438" />
+        <di:waypoint x="2456" y="2205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_prazoAtivaToPrazoEncerradoAtiva" bpmnElement="flow_prazoAtivaToPrazoEncerradoAtiva">
+        <di:waypoint x="1637" y="1563" />
+        <di:waypoint x="1637" y="2438" />
+        <di:waypoint x="1729" y="2438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_prazoEncerradoPausadaToConcluir" bpmnElement="flow_prazoEncerradoPausadaToConcluir">
+        <di:waypoint x="2297" y="2080" />
+        <di:waypoint x="2297" y="2180" />
+        <di:waypoint x="2431" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_prazoPausadaToPrazoEncerradoPausada" bpmnElement="flow_prazoPausadaToPrazoEncerradoPausada">
+        <di:waypoint x="2187" y="1563" />
+        <di:waypoint x="2187" y="2062" />
+        <di:waypoint x="2279" y="2062" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaRetomadaToEntraAtiva" bpmnElement="flow_campanhaRetomadaToEntraAtiva">
+        <di:waypoint x="2616" y="1962" />
+        <di:waypoint x="2616" y="2549" />
+        <di:waypoint x="1477" y="2549" />
+        <di:waypoint x="1477" y="1829" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_retomarToCampanhaRetomada" bpmnElement="flow_retomarToCampanhaRetomada">
+        <di:waypoint x="2506" y="1944" />
+        <di:waypoint x="2598" y="1944" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoPausadaToRetomar" bpmnElement="flow_acaoPausadaToRetomar">
+        <di:waypoint x="2297" y="1530" />
+        <di:waypoint x="2297" y="1944" />
+        <di:waypoint x="2406" y="1944" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2230" y="1606" width="61" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoPausadaToConcluir" bpmnElement="flow_acaoPausadaToConcluir">
+        <di:waypoint x="2322" y="1505" />
+        <di:waypoint x="2352" y="1505" />
+        <di:waypoint x="2352" y="2180" />
+        <di:waypoint x="2431" y="2180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2358" y="1633" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoPausadaToCancelar" bpmnElement="flow_acaoPausadaToCancelar">
+        <di:waypoint x="2297" y="1530" />
+        <di:waypoint x="2297" y="1804" />
+        <di:waypoint x="2431" y="1804" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2223" y="1578" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_gerenciarPausadaToAcaoPausada" bpmnElement="flow_gerenciarPausadaToAcaoPausada">
+        <di:waypoint x="2212" y="1505" />
+        <di:waypoint x="2272" y="1505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaPausadaToGerenciarPausada" bpmnElement="flow_campanhaPausadaToGerenciarPausada">
+        <di:waypoint x="2052" y="1804" />
+        <di:waypoint x="2132" y="1804" />
+        <di:waypoint x="2132" y="1545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_pausarToCampanhaPausada" bpmnElement="flow_pausarToCampanhaPausada">
+        <di:waypoint x="1956" y="1804" />
+        <di:waypoint x="2016" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoAtivaToPausar" bpmnElement="flow_acaoAtivaToPausar">
+        <di:waypoint x="1747" y="1530" />
+        <di:waypoint x="1747" y="1804" />
+        <di:waypoint x="1856" y="1804" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1755" y="1786" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_concluirToCampanhaConcluida" bpmnElement="flow_concluirToCampanhaConcluida">
+        <di:waypoint x="2666" y="2180" />
+        <di:waypoint x="2726" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_concluirToConcluir" bpmnElement="flow_concluirToConcluir">
+        <di:waypoint x="2481" y="2180" />
+        <di:waypoint x="2566" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoAtivaToConcluir" bpmnElement="flow_acaoAtivaToConcluir">
+        <di:waypoint x="1747" y="1530" />
+        <di:waypoint x="1747" y="2180" />
+        <di:waypoint x="2431" y="2180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1755" y="2162" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_temDoacoesPagasToCanceladaSemEstorno" bpmnElement="flow_temDoacoesPagasToCanceladaSemEstorno">
+        <di:waypoint x="2847" y="1829" />
+        <di:waypoint x="2847" y="1944" />
+        <di:waypoint x="2964" y="1944" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2855" y="1926" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_estornoConfirmadoToDoacaoEstornada" bpmnElement="flow_estornoConfirmadoToDoacaoEstornada">
+        <di:waypoint x="3128" y="1804" />
+        <di:waypoint x="3188" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_solicitarEstornoToEstornoConfirmado" bpmnElement="flow_solicitarEstornoToEstornoConfirmado">
+        <di:waypoint x="3032" y="1804" />
+        <di:waypoint x="3092" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_temDoacoesPagasToSolicitarEstorno" bpmnElement="flow_temDoacoesPagasToSolicitarEstorno">
+        <di:waypoint x="2872" y="1804" />
+        <di:waypoint x="2932" y="1804" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2880" y="1786" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaCanceladaToTemDoacoesPagas" bpmnElement="flow_campanhaCanceladaToTemDoacoesPagas">
+        <di:waypoint x="2762" y="1804" />
+        <di:waypoint x="2822" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_cancelarToCampanhaCancelada" bpmnElement="flow_cancelarToCampanhaCancelada">
+        <di:waypoint x="2666" y="1804" />
+        <di:waypoint x="2726" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_cancelarToCancelar" bpmnElement="flow_cancelarToCancelar">
+        <di:waypoint x="2481" y="1804" />
+        <di:waypoint x="2566" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoAtivaToCancelar" bpmnElement="flow_acaoAtivaToCancelar">
+        <di:waypoint x="1747" y="1530" />
+        <di:waypoint x="1747" y="2486" />
+        <di:waypoint x="2411" y="2486" />
+        <di:waypoint x="2411" y="1804" />
+        <di:waypoint x="2431" y="1804" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1755" y="2468" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaInativadaToEntraInativa" bpmnElement="flow_campanhaInativadaToEntraInativa">
+        <di:waypoint x="2034" y="2338" />
+        <di:waypoint x="2034" y="2534" />
+        <di:waypoint x="951" y="2534" />
+        <di:waypoint x="951" y="1969" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_inativarToCampanhaInativada" bpmnElement="flow_inativarToCampanhaInativada">
+        <di:waypoint x="1956" y="2320" />
+        <di:waypoint x="2016" y="2320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoAtivaToInativar" bpmnElement="flow_acaoAtivaToInativar">
+        <di:waypoint x="1747" y="1530" />
+        <di:waypoint x="1747" y="2320" />
+        <di:waypoint x="1856" y="2320" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1755" y="2274" width="68" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_gerenciarAtivaToAcaoAtiva" bpmnElement="flow_gerenciarAtivaToAcaoAtiva">
+        <di:waypoint x="1662" y="1505" />
+        <di:waypoint x="1722" y="1505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_entraAtivaToGerenciarAtiva" bpmnElement="flow_entraAtivaToGerenciarAtiva">
+        <di:waypoint x="1502" y="1804" />
+        <di:waypoint x="1582" y="1804" />
+        <di:waypoint x="1582" y="1545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaCriadaAtivaToEntraAtiva" bpmnElement="flow_campanhaCriadaAtivaToEntraAtiva">
+        <di:waypoint x="866" y="1804" />
+        <di:waypoint x="1452" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_statusInicialToCampanhaCriadaAtiva" bpmnElement="flow_statusInicialToCampanhaCriadaAtiva">
+        <di:waypoint x="746" y="1804" />
+        <di:waypoint x="830" y="1804" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="754" y="1772" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaAtivadaToEntraAtiva" bpmnElement="flow_campanhaAtivadaToEntraAtiva">
+        <di:waypoint x="1392" y="1944" />
+        <di:waypoint x="1477" y="1944" />
+        <di:waypoint x="1477" y="1829" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_ativarToCampanhaAtivada" bpmnElement="flow_ativarToCampanhaAtivada">
+        <di:waypoint x="1296" y="1944" />
+        <di:waypoint x="1356" y="1944" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_prepararCampanhaToAtivar" bpmnElement="flow_prepararCampanhaToAtivar">
+        <di:waypoint x="1086" y="1704" />
+        <di:waypoint x="1086" y="1944" />
+        <di:waypoint x="1196" y="1944" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_entraInativaToPrepararCampanha" bpmnElement="flow_entraInativaToPrepararCampanha">
+        <di:waypoint x="976" y="1944" />
+        <di:waypoint x="1061" y="1944" />
+        <di:waypoint x="1061" y="1704" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaCriadaInativaToEntraInativa" bpmnElement="flow_campanhaCriadaInativaToEntraInativa">
+        <di:waypoint x="866" y="1944" />
+        <di:waypoint x="926" y="1944" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_statusInicialToCampanhaCriadaInativa" bpmnElement="flow_statusInicialToCampanhaCriadaInativa">
+        <di:waypoint x="721" y="1829" />
+        <di:waypoint x="721" y="1944" />
+        <di:waypoint x="830" y="1944" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="729" y="1926" width="61" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaValidaToStatusInicial" bpmnElement="flow_campanhaValidaToStatusInicial">
+        <di:waypoint x="636" y="1804" />
+        <di:waypoint x="696" y="1804" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="644" y="1786" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_validarCampanhaToCampanhaValida" bpmnElement="flow_validarCampanhaToCampanhaValida">
+        <di:waypoint x="526" y="1804" />
+        <di:waypoint x="586" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_criarCampanhaToValidarCampanha" bpmnElement="flow_criarCampanhaToValidarCampanha">
+        <di:waypoint x="316" y="1545" />
+        <di:waypoint x="316" y="1804" />
+        <di:waypoint x="426" y="1804" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_gestorCriaCampanhaToCriarCampanha" bpmnElement="flow_gestorCriaCampanhaToCriarCampanha">
+        <di:waypoint x="206" y="1505" />
+        <di:waypoint x="266" y="1505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_textAnnotation_regrasCriacao" bpmnElement="textAnnotation_regrasCriacao">
+        <dc:Bounds x="326" y="1708" width="300" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_association_regrasCriacaoToValidarCampanha" bpmnElement="association_regrasCriacaoToValidarCampanha">
+        <di:waypoint x="476" y="1748" />
+        <di:waypoint x="476" y="1764" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_textAnnotation_edicao" bpmnElement="textAnnotation_edicao">
+        <dc:Bounds x="1462" y="1288" width="300" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_association_edicaoToGerenciarAtiva" bpmnElement="association_edicaoToGerenciarAtiva">
+        <di:waypoint x="1612" y="1356" />
+        <di:waypoint x="1612" y="1465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_textAnnotation_finais" bpmnElement="textAnnotation_finais">
+        <dc:Bounds x="2636" y="2084" width="300" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_association_finaisToConcluir" bpmnElement="association_finaisToConcluir">
+        <di:waypoint x="2646" y="2124" />
+        <di:waypoint x="2646" y="2140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_cobranca" bpmnElement="messageFlow_cobranca">
+        <di:waypoint x="1272" y="330" />
+        <di:waypoint x="1272" y="345" />
+        <di:waypoint x="1346" y="345" />
+        <di:waypoint x="1346" y="672" />
+        <di:waypoint x="158" y="672" />
+        <di:waypoint x="158" y="884" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="166" y="654" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_aprovado" bpmnElement="messageFlow_aprovado">
+        <di:waypoint x="564" y="884" />
+        <di:waypoint x="564" y="692" />
+        <di:waypoint x="1548" y="692" />
+        <di:waypoint x="1548" y="323" />
+        <di:waypoint x="1510" y="323" />
+        <di:waypoint x="1510" y="308" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_recusado" bpmnElement="messageFlow_recusado">
+        <di:waypoint x="564" y="1002" />
+        <di:waypoint x="564" y="987" />
+        <di:waypoint x="622" y="987" />
+        <di:waypoint x="622" y="712" />
+        <di:waypoint x="1510" y="712" />
+        <di:waypoint x="1510" y="448" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_estorno" bpmnElement="messageFlow_estorno">
+        <di:waypoint x="2982" y="1764" />
+        <di:waypoint x="2982" y="1261" />
+        <di:waypoint x="158" y="1261" />
+        <di:waypoint x="158" y="1156" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="166" y="1243" width="53" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_estornoConfirmado" bpmnElement="messageFlow_estornoConfirmado">
+        <di:waypoint x="421" y="1156" />
+        <di:waypoint x="421" y="1235" />
+        <di:waypoint x="3110" y="1235" />
+        <di:waypoint x="3110" y="1786" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
