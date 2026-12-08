@@ -1,0 +1,1856 @@
+{
+  "$schema": "https://app.qlerify.com/schemas/domain-model/v1.json",
+  "version": 1,
+  "name": "solidario",
+  "boundedContext": "Identity",
+  "roles": [
+    "Visitante (anônimo)",
+    "Doador",
+    "Gestor ONG",
+    "[Sistema] Plataforma (API)",
+    "[Sistema] Worker de Doações",
+    "[Externo] Gateway de Pagamento (simulado)"
+  ],
+  "domainEvents": {
+    "GestorONGProvisionadoRealmImport": {
+      "event": "Gestor ONG Provisionado (realm import)",
+      "role": "[Sistema] Plataforma (API)",
+      "follows": [
+        "start"
+      ],
+      "command": {
+        "$ref": "#/schemas/commands/ProvisionInitialManager"
+      },
+      "aggregateRoot": {
+        "$ref": "#/schemas/entities/User"
+      },
+      "cards": [
+        {
+          "type": "Problem",
+          "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> como nasce o primeiro GestorONG, se o cadastro público só cria Doador?<strong>Decisão:</strong> identidade no Keycloak. O primeiro GestorONG vem no JSON de import do realm (ConfigMap + senha em Secret), com senha temporária (required action UPDATE_PASSWORD no primeiro login). Novos gestores são convidados por e-mail (execute-actions-email)."
+        }
+      ],
+      "position": [
+        0,
+        5
+      ]
+    },
+    "DoadorCadastrado": {
+      "event": "Doador Cadastrado",
+      "role": "Doador",
+      "follows": [
+        {
+          "$ref": "#/domainEvents/GestorONGConvidado"
+        }
+      ],
+      "command": {
+        "$ref": "#/schemas/commands/RegisterDonor"
+      },
+      "aggregateRoot": {
+        "$ref": "#/schemas/entities/User"
+      },
+      "acceptanceCriteria": [
+        "Dado um visitante, quando ele se cadastra com NomeCompleto, Email, CPF e Senha válidos, então é criado um usuário com a role Doador e a senha é guardada apenas como hash.",
+        "Dado um Email já cadastrado, quando alguém tenta se cadastrar com ele, então o cadastro é recusado (Email único).",
+        "Dado um CPF com formato ou dígito verificador inválido, quando o visitante tenta se cadastrar, então o cadastro é recusado.",
+        "Dado o cadastro público, quando ele é concluído, então o usuário nunca recebe a role GestorONG."
+      ],
+      "position": [
+        2,
+        1
+      ]
+    },
+    "UsuRioAutenticado": {
+      "event": "Usuário Autenticado",
+      "role": "Doador",
+      "follows": [
+        {
+          "$ref": "#/domainEvents/DoadorCadastrado"
+        }
+      ],
+      "command": {
+        "$ref": "#/schemas/commands/AuthenticateUser"
+      },
+      "aggregateRoot": {
+        "$ref": "#/schemas/entities/User"
+      },
+      "acceptanceCriteria": [
+        "Dado um usuário cadastrado, quando ele faz login com credenciais válidas (ou login social), então recebe um JWT com a role GestorONG ou Doador.",
+        "Dado um visitante sem JWT, quando ele acessa o Painel de Transparência, então o acesso é permitido (200).",
+        "Dado um visitante sem JWT, quando ele tenta doar ou gerenciar campanhas, então recebe 401 (não autenticado). Podemos fazer limitação em visualização de tela",
+        "Dado um Doador autenticado, quando ele tenta criar ou editar campanha, então recebe 403 (sem permissão)."
+      ],
+      "position": [
+        3,
+        1
+      ]
+    },
+    "GestorONGConvidado": {
+      "event": "Gestor ONG Convidado",
+      "role": "Gestor ONG",
+      "follows": [
+        {
+          "$ref": "#/domainEvents/GestorONGProvisionadoRealmImport"
+        }
+      ],
+      "command": {
+        "$ref": "#/schemas/commands/InviteManager"
+      },
+      "aggregateRoot": {
+        "$ref": "#/schemas/entities/User"
+      },
+      "acceptanceCriteria": [
+        "Dado um GestorONG autenticado, quando ele convida um novo gestor pelo e-mail, então o usuário é criado no Keycloak com a role GestorONG e recebe um e-mail para definir a senha (UPDATE_PASSWORD, VERIFY_EMAIL)."
+      ],
+      "position": [
+        1,
+        2
+      ]
+    }
+  },
+  "decisions": {
+    "CampanhaAindaEstAtiva": {
+      "follows": {
+        "$ref": "#/externalBoundedContexts/Donations/domainEvents/IntenODeDoaORegistrada"
+      },
+      "description": "Campanha ainda está ativa?",
+      "role": "[Sistema] Worker de Doações",
+      "cards": [
+        {
+          "type": "Problem",
+          "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> a campanha pode ser encerrada entre a API aceitar a doação e o Worker processar.<strong>Decisão:</strong> a campanha é verificada de novo antes de cobrar. Se não estiver Ativa (ou estiver pausada), a doação é rejeitada e nada é cobrado."
+        }
+      ],
+      "position": [
+        10,
+        6
+      ]
+    },
+    "ComoACampanhaTermina": {
+      "follows": {
+        "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PainelDeTransparNciaConsultado"
+      },
+      "description": "Como a campanha termina?",
+      "role": "Gestor ONG",
+      "cards": [
+        {
+          "type": "Problem",
+          "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> quem conclui a campanha: manual, automático na DataFim ou ao atingir a meta?<strong>Decisão:</strong> três caminhos. (1) O GestorONG conclui manualmente a qualquer momento, com motivo (meta atingida, doação recebida por fora etc.). (2) Ao atingir a DataFim, o sistema conclui automaticamente com o motivo \"Data fim atingida\". (3) O GestorONG cancela, com motivo e estorno automático. Doações ainda na fila são rejeitadas pelo Worker."
+        }
+      ],
+      "position": [
+        17,
+        2
+      ]
+    },
+    "PagamentoAprovado": {
+      "follows": {
+        "$ref": "#/externalBoundedContexts/Donations/domainEvents/PagamentoSolicitado"
+      },
+      "description": "Pagamento aprovado?",
+      "role": "[Externo] Gateway de Pagamento (simulado)",
+      "position": [
+        12,
+        8
+      ]
+    }
+  },
+  "schemas": {
+    "commands": {
+      "ProvisionInitialManager": {
+        "required": [
+          "fullName",
+          "email"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "hideInForm": true
+          },
+          {
+            "name": "fullName",
+            "hideInForm": false
+          },
+          {
+            "name": "email",
+            "hideInForm": false
+          },
+          {
+            "name": "role",
+            "hideInForm": true
+          }
+        ]
+      },
+      "InviteManager": {
+        "required": [
+          "fullName",
+          "email"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "hideInForm": true
+          },
+          {
+            "name": "fullName",
+            "hideInForm": false
+          },
+          {
+            "name": "email",
+            "hideInForm": false
+          },
+          {
+            "name": "role",
+            "hideInForm": true
+          }
+        ]
+      },
+      "RegisterDonor": {
+        "required": [
+          "fullName",
+          "email",
+          "cpf",
+          "password"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "hideInForm": true
+          },
+          {
+            "name": "fullName",
+            "hideInForm": false
+          },
+          {
+            "name": "email",
+            "hideInForm": false
+          },
+          {
+            "name": "cpf",
+            "hideInForm": false
+          },
+          {
+            "name": "password",
+            "hideInForm": false
+          },
+          {
+            "name": "role",
+            "hideInForm": true
+          }
+        ]
+      },
+      "AuthenticateUser": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "fields": [
+          {
+            "name": "email",
+            "hideInForm": false
+          },
+          {
+            "name": "password",
+            "hideInForm": false
+          }
+        ]
+      }
+    },
+    "entities": {
+      "User": {
+        "description": "Usuário (Doador ou GestorONG). Credenciais e senha ficam no Keycloak.",
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "role"
+        ],
+        "key": [
+          "id"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "exampleData": [
+              "b1f0c2a4-1",
+              "c7d2e9f1-2",
+              "a9e3b7d0-3"
+            ],
+            "dataType": "string"
+          },
+          {
+            "name": "fullName",
+            "exampleData": [
+              "Maria Souza",
+              "João Lima",
+              "Ana Pereira"
+            ],
+            "dataType": "string"
+          },
+          {
+            "name": "email",
+            "description": "Único",
+            "exampleData": [
+              "maria@email.com",
+              "joao@email.com",
+              "ana@esperanca.org"
+            ],
+            "dataType": "string"
+          },
+          {
+            "name": "cpf",
+            "description": "Obrigatório para Doador; formato e dígito verificador validados",
+            "exampleData": [
+              "529.982.247-25",
+              "111.444.777-35",
+              "390.533.447-05"
+            ],
+            "dataType": "string"
+          },
+          {
+            "name": "role",
+            "description": "Doador ou GestorONG",
+            "exampleData": [
+              "Doador",
+              "Doador",
+              "GestorONG"
+            ],
+            "dataType": "string"
+          }
+        ]
+      }
+    }
+  },
+  "externalBoundedContexts": {
+    "Campaigns": {
+      "domainEvents": {
+        "CampanhaCriada": {
+          "event": "Campanha Criada",
+          "role": "Gestor ONG",
+          "group": "2. Campanha",
+          "follows": [
+            {
+              "$ref": "#/domainEvents/UsuRioAutenticado"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/CreateCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "acceptanceCriteria": [
+            "Dado um GestorONG autenticado, quando ele cria uma campanha sem informar o status, então ela nasce com status Ativa.",
+            "Dado um GestorONG autenticado, quando ele cria uma campanha com status Inativa, então ela é salva Inativa, não aparece no Painel de Transparência e não aceita doações.",
+            "Dado uma campanha com DataFim no passado, quando o gestor tenta criá-la, então a criação é recusada.",
+            "Dado uma campanha com MetaFinanceira menor ou igual a zero, quando o gestor tenta criá-la, então a criação é recusada.",
+            "Dado uma campanha Ativa com DataInicio no futuro, quando um doador tenta doar antes da DataInicio, então a doação é recusada.",
+            "Dado um GestorONG criando uma campanha, quando ele anexa uma imagem JPG, PNG ou WebP de até 5 MB, então a imagem é salva como capa da campanha e aparece no painel.",
+            "Dado uma imagem em outro formato ou maior que 5 MB, quando o gestor tenta anexá-la, então a imagem é recusada.",
+            "Dado uma campanha criada sem imagem, quando ela aparece no painel, então é exibida uma imagem padrão (a imagem é opcional)."
+          ],
+          "cards": [
+            {
+              "type": "Problem",
+              "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> a campanha nasce Ativa? E se a DataInicio estiver no futuro?<strong>Decisão:</strong> nasce Ativa por padrão, mas o gestor pode criá-la Inativa (novo status, além de Ativa/Concluida/Cancelada). Inativa não aparece no painel nem aceita doação até ser ativada. Ativa só aceita doação entre DataInicio e DataFim. Regras detalhadas nos critérios Given-When-Then."
+            }
+          ],
+          "position": [
+            4,
+            2
+          ]
+        },
+        "CampanhaEditada": {
+          "event": "Campanha Editada",
+          "role": "Gestor ONG",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/CampanhaCriada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/EditCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDetails",
+              "description": "Get Campaign Details"
+            }
+          ],
+          "acceptanceCriteria": [
+            "R1: Dado uma campanha sem doações processadas (Ativa ou Inativa), quando o GestorONG edita qualquer campo válido (DataFim no futuro, Meta > 0), então a edição é aceita.",
+            "R2: Dado uma campanha com doações processadas, quando o GestorONG corrige Titulo, Descricao ou troca a Imagem informando um motivo, então a edição é aceita e registrada no histórico (quem, quando, antes, depois, motivo).",
+            "R2: Dado uma campanha com doações processadas, quando o GestorONG edita sem informar motivo, então a edição é recusada.",
+            "R3: Dado uma campanha com meta de 10.000 e 6.000 arrecadados, quando o gestor muda a meta para 5.000, então a edição é recusada; quando muda para 15.000, então é aceita.",
+            "R3: Dado uma campanha com doações processadas, quando o gestor antecipa a DataFim, então a edição é recusada; quando prorroga, então é aceita.",
+            "R3: Dado uma campanha que já começou e tem doações, quando o gestor altera a DataInicio, então a edição é recusada.",
+            "R4: Dado qualquer campanha, quando o gestor tenta alterar o Status pela edição, então a edição é recusada (status muda só por Ativar, Inativar, Pausar, Retomar, Concluir ou Cancelar).",
+            "Dado uma campanha com imagem, quando o gestor troca ou remove a imagem, então vale a mesma regra de formato e tamanho (JPG, PNG ou WebP, até 5 MB) e, sem imagem, o painel mostra a imagem padrão."
+          ],
+          "cards": [
+            {
+              "type": "Problem",
+              "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> pode reduzir a meta para menos do que já foi arrecadado? Pode editar campanha que já recebeu doações?<strong>Decisão (Example Mapping):</strong> R1 sem doações = edição livre; R2 com doações, Titulo/Descricao editáveis com histórico e motivo obrigatório; R3 com doações, Meta só aumenta (nunca abaixo do arrecadado), DataFim só prorroga, DataInicio fixa após o início; R4 status não muda por edição (só por Ativada/Concluída/Cancelada). R5 Nota de Atualização fica fora do MVP."
+            }
+          ],
+          "position": [
+            5,
+            2
+          ]
+        },
+        "ValorArrecadadoAtualizado": {
+          "event": "Valor Arrecadado Atualizado",
+          "role": "[Sistema] Worker de Doações",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/domainEvents/DoaORecebida"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/UpdateTotalRaised"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "position": [
+            14,
+            6
+          ]
+        },
+        "PainelDeTransparNciaAtualizado": {
+          "event": "Painel de Transparência Atualizado",
+          "role": "[Sistema] Worker de Doações",
+          "group": "4. Transparência",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/ValorArrecadadoAtualizado"
+            }
+          ],
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "position": [
+            15,
+            6
+          ]
+        },
+        "CampanhaConcluDa": {
+          "event": "Campanha Concluída",
+          "role": "Gestor ONG",
+          "conditions": [
+            {
+              "after": {
+                "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PainelDeTransparNciaConsultado"
+              },
+              "if": "Como a campanha termina?",
+              "is": "Objetivo cumprido (gestor)"
+            }
+          ],
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PrazoDaCampanhaEncerrado"
+            },
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PainelDeTransparNciaConsultado"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/CompleteCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDetails",
+              "description": "Get Campaign Details"
+            },
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListManagerCampaigns",
+              "description": "List Manager Campaigns"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma campanha Ativa, quando o GestorONG a conclui informando um motivo (ex.: meta atingida, doação recebida por fora), então o status passa para Concluida, mesmo antes da DataFim e com qualquer percentual da meta.",
+            "Dado uma campanha Ativa (inclusive pausada) cuja DataFim foi atingida, quando o prazo encerra, então o sistema a conclui automaticamente com o motivo 'Data fim atingida'.",
+            "Dado uma campanha Concluida, quando um doador tenta doar, então a doação é recusada; e se uma doação já estava na fila, o Worker gera Doação Rejeitada.",
+            "Dado uma campanha Concluida, quando o visitante consulta o painel sem filtro, então ela não aparece; com o filtro de encerradas, ela aparece com o total final."
+          ],
+          "position": [
+            19,
+            2
+          ]
+        },
+        "CampanhaCancelada": {
+          "event": "Campanha Cancelada",
+          "role": "Gestor ONG",
+          "conditions": [
+            {
+              "after": {
+                "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PainelDeTransparNciaConsultado"
+              },
+              "if": "Como a campanha termina?",
+              "is": "Cancelamento"
+            }
+          ],
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PainelDeTransparNciaConsultado"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/CancelCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDetails",
+              "description": "Get Campaign Details"
+            },
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListManagerCampaigns",
+              "description": "List Manager Campaigns"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma campanha Ativa ou Inativa, quando o GestorONG a cancela informando um motivo, então o status passa para Cancelada.",
+            "Dado uma campanha Cancelada, quando um doador tenta doar, então a doação é recusada.",
+            "Dado uma campanha Concluida ou Cancelada, quando o gestor tenta concluí-la ou cancelá-la de novo, então a ação é recusada (estado final)."
+          ],
+          "cards": [
+            {
+              "type": "Problem",
+              "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> o que acontece com as doações já pagas quando a campanha é cancelada?<strong>Decisão:</strong> estorno automático de todas as doações pagas (evento Doação Estornada)."
+            }
+          ],
+          "position": [
+            18,
+            3
+          ]
+        },
+        "PainelDeTransparNciaConsultado": {
+          "event": "Painel de Transparência Consultado",
+          "role": "Visitante (anônimo)",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PainelDeTransparNciaAtualizado"
+            }
+          ],
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListTransparencyPanelCampaigns",
+              "description": "List Transparency Panel Campaigns"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado um visitante sem login, quando ele consulta o painel sem filtro, então recebe as campanhas com status Ativa e Pausada (esta com a indicação de pausa), com Titulo, MetaFinanceira, ValorTotalArrecadado e imagem.",
+            "Dado um visitante sem login, quando ele filtra por campanhas encerradas, então recebe as Concluídas e Canceladas, com o ValorTotalArrecadado final (nas canceladas, indicando que os valores foram estornados).",
+            "Dado uma campanha Inativa, quando qualquer visitante consulta o painel, com ou sem filtro, então ela nunca aparece."
+          ],
+          "position": [
+            16,
+            0
+          ]
+        },
+        "CampanhaAtivada": {
+          "event": "Campanha Ativada",
+          "role": "Gestor ONG",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/CampanhaEditada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/ActivateCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDetails",
+              "description": "Get Campaign Details"
+            },
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListManagerCampaigns",
+              "description": "List Manager Campaigns"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma campanha Inativa com DataFim no futuro, quando o GestorONG a ativa, então o status passa para Ativa e ela aparece no Painel de Transparência."
+          ],
+          "position": [
+            6,
+            2
+          ]
+        },
+        "NotaDeAtualizaOPublicadaForaDoMVP": {
+          "event": "Nota de Atualização Publicada (fora do MVP)",
+          "role": "Gestor ONG",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/CampanhaEditada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/PublishUpdateNote"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "position": [
+            6,
+            3
+          ]
+        },
+        "CampanhaInativada": {
+          "event": "Campanha Inativada",
+          "role": "Gestor ONG",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/CampanhaAtivada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/DeactivateCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDetails",
+              "description": "Get Campaign Details"
+            },
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListManagerCampaigns",
+              "description": "List Manager Campaigns"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma campanha Ativa sem doações processadas, quando o GestorONG a inativa informando um motivo, então o status passa para Inativa e ela some do Painel de Transparência.",
+            "Dado uma campanha Ativa com doações processadas, quando o gestor tenta inativá-la, então a ação é recusada (as opções são pausar, concluir ou cancelar).",
+            "Dado uma campanha Inativa, quando um doador tenta doar, então a doação é recusada.",
+            "Dado uma campanha Concluida ou Cancelada, quando o gestor tenta inativá-la, então a ação é recusada (estado final)."
+          ],
+          "position": [
+            7,
+            4
+          ]
+        },
+        "CampanhaPausada": {
+          "event": "Campanha Pausada",
+          "role": "Gestor ONG",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/CampanhaAtivada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/PauseCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDetails",
+              "description": "Get Campaign Details"
+            },
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListManagerCampaigns",
+              "description": "List Manager Campaigns"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma campanha Ativa (com ou sem doações), quando o GestorONG a pausa informando um motivo, então ela deixa de aceitar doações, mas continua no Painel de Transparência com a indicação 'pausada' e o ValorTotalArrecadado mantido.",
+            "Dado uma campanha pausada, quando um doador tenta doar, então a doação é recusada; e se uma doação já estava na fila, o Worker gera Doação Rejeitada.",
+            "Dado uma campanha pausada com doações, quando o gestor a edita, então continuam valendo as regras R2 e R3.",
+            "Dado uma campanha pausada, quando o gestor a conclui ou cancela, então a ação é aceita.",
+            "Dado uma campanha Inativa, Concluida ou Cancelada, quando o gestor tenta pausá-la, então a ação é recusada."
+          ],
+          "position": [
+            7,
+            3
+          ]
+        },
+        "CampanhaRetomada": {
+          "event": "Campanha Retomada",
+          "role": "Gestor ONG",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/CampanhaPausada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/ResumeCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDetails",
+              "description": "Get Campaign Details"
+            },
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListManagerCampaigns",
+              "description": "List Manager Campaigns"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma campanha pausada com DataFim no futuro, quando o GestorONG a retoma, então ela volta a aceitar doações e perde a indicação 'pausada' no painel.",
+            "Dado uma campanha pausada com DataFim já passada, quando o gestor tenta retomá-la, então a ação é recusada até ele prorrogar a DataFim (o tempo em pausa não prorroga sozinho)."
+          ],
+          "position": [
+            8,
+            3
+          ]
+        },
+        "PrazoDaCampanhaEncerrado": {
+          "event": "Prazo da Campanha Encerrado",
+          "role": "[Sistema] Plataforma (API)",
+          "conditions": [
+            {
+              "after": {
+                "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PainelDeTransparNciaConsultado"
+              },
+              "if": "Como a campanha termina?",
+              "is": "DataFim atingida"
+            }
+          ],
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/PainelDeTransparNciaConsultado"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/commands/CloseExpiredCampaign"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListExpiredActiveCampaigns",
+              "description": "List Expired Active Campaigns"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma campanha Ativa (inclusive pausada), quando a DataFim é atingida, então o sistema a conclui automaticamente com o motivo 'Data fim atingida', sem ação do gestor.",
+            "Dado uma campanha já Concluída ou Cancelada, quando a DataFim é atingida, então nada acontece."
+          ],
+          "position": [
+            18,
+            5
+          ]
+        }
+      },
+      "schemas": {
+        "commands": {
+          "CreateCampaign": {
+            "required": [
+              "title",
+              "description",
+              "startDate",
+              "endDate",
+              "financialGoal"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": true
+              },
+              {
+                "name": "title",
+                "hideInForm": false
+              },
+              {
+                "name": "description",
+                "hideInForm": false
+              },
+              {
+                "name": "startDate",
+                "hideInForm": false
+              },
+              {
+                "name": "endDate",
+                "hideInForm": false
+              },
+              {
+                "name": "financialGoal",
+                "hideInForm": false
+              },
+              {
+                "name": "status",
+                "hideInForm": false
+              },
+              {
+                "name": "coverImageUrl",
+                "hideInForm": false
+              }
+            ]
+          },
+          "EditCampaign": {
+            "required": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "title",
+                "hideInForm": false
+              },
+              {
+                "name": "description",
+                "hideInForm": false
+              },
+              {
+                "name": "startDate",
+                "hideInForm": false
+              },
+              {
+                "name": "endDate",
+                "hideInForm": false
+              },
+              {
+                "name": "financialGoal",
+                "hideInForm": false
+              },
+              {
+                "name": "coverImageUrl",
+                "hideInForm": false
+              },
+              {
+                "name": "changeReason",
+                "hideInForm": false
+              }
+            ]
+          },
+          "ActivateCampaign": {
+            "required": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              }
+            ]
+          },
+          "DeactivateCampaign": {
+            "required": [
+              "id",
+              "changeReason"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "changeReason",
+                "hideInForm": false
+              }
+            ]
+          },
+          "PauseCampaign": {
+            "required": [
+              "id",
+              "changeReason"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "changeReason",
+                "hideInForm": false
+              }
+            ]
+          },
+          "ResumeCampaign": {
+            "required": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              }
+            ]
+          },
+          "PublishUpdateNote": {
+            "required": [
+              "id",
+              "note"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "note",
+                "hideInForm": false
+              }
+            ]
+          },
+          "UpdateTotalRaised": {
+            "required": [
+              "id",
+              "totalRaised"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "totalRaised",
+                "hideInForm": false
+              }
+            ]
+          },
+          "CloseExpiredCampaign": {
+            "required": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "closingReason",
+                "hideInForm": true
+              }
+            ]
+          },
+          "CompleteCampaign": {
+            "required": [
+              "id",
+              "closingReason"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "closingReason",
+                "hideInForm": false
+              }
+            ]
+          },
+          "CancelCampaign": {
+            "required": [
+              "id",
+              "closingReason"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "closingReason",
+                "hideInForm": false
+              }
+            ]
+          }
+        },
+        "queries": {
+          "ListTransparencyPanelCampaigns": {
+            "description": "Painel público de transparência (RF4), acesso anônimo. Padrão: Ativas e Pausadas; filtro opcional para Encerradas (Concluídas e Canceladas). Inativas nunca aparecem.",
+            "entity": {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+            },
+            "fields": [
+              {
+                "name": "status",
+                "description": "Filtro (Ativas e Pausadas por padrão, ou Encerradas) e também retornado em cada campanha",
+                "isFilter": true
+              },
+              {
+                "name": "title"
+              },
+              {
+                "name": "financialGoal"
+              },
+              {
+                "name": "totalRaised",
+                "description": "Soma das doações processadas",
+                "computed": true
+              },
+              {
+                "name": "endDate"
+              },
+              {
+                "name": "totalRefunded",
+                "description": "Só para campanhas canceladas",
+                "computed": true
+              },
+              {
+                "name": "coverImageUrl",
+                "description": "Capa da campanha; imagem padrão quando não houver"
+              }
+            ]
+          },
+          "ListExpiredActiveCampaigns": {
+            "description": "Usado pelo agendador do sistema para concluir campanhas vencidas.",
+            "entity": {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+            },
+            "array": true,
+            "fields": [
+              {
+                "name": "endDate",
+                "description": "endDate <= agora",
+                "isFilter": true
+              },
+              {
+                "name": "status",
+                "description": "Active ou Paused",
+                "isFilter": true
+              },
+              {
+                "name": "id"
+              }
+            ]
+          },
+          "ListManagerCampaigns": {
+            "description": "Lista de gestão do GestorONG, inclusive Inativas.",
+            "entity": {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+            },
+            "array": true,
+            "fields": [
+              {
+                "name": "status",
+                "description": "Opcional: Inactive, Active, Paused, Completed, Cancelled",
+                "isFilter": true
+              },
+              {
+                "name": "id"
+              },
+              {
+                "name": "title"
+              },
+              {
+                "name": "endDate"
+              },
+              {
+                "name": "financialGoal"
+              },
+              {
+                "name": "totalRaised"
+              },
+              {
+                "name": "hasReceivedDonations",
+                "computed": true
+              }
+            ]
+          },
+          "GetCampaignDetails": {
+            "description": "Detalhe de uma campanha. Usado pelo gestor antes de editar ou mudar o status, e pelo doador antes de doar.",
+            "entity": {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+            },
+            "array": true,
+            "fields": [
+              {
+                "name": "id",
+                "isFilter": true
+              },
+              {
+                "name": "title"
+              },
+              {
+                "name": "description"
+              },
+              {
+                "name": "startDate"
+              },
+              {
+                "name": "endDate"
+              },
+              {
+                "name": "financialGoal"
+              },
+              {
+                "name": "totalRaised"
+              },
+              {
+                "name": "status"
+              },
+              {
+                "name": "coverImageUrl"
+              },
+              {
+                "name": "hasReceivedDonations",
+                "description": "Define quais regras de edição valem (R1 ou R2/R3) e se pode inativar",
+                "computed": true
+              }
+            ]
+          },
+          "GetCampaignDonationStatus": {
+            "description": "O Worker confere se a campanha ainda aceita doação antes de cobrar (losango 'Campanha ainda está ativa?').",
+            "entity": {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/entities/Campaign"
+            },
+            "fields": [
+              {
+                "name": "id",
+                "isFilter": true
+              },
+              {
+                "name": "status"
+              },
+              {
+                "name": "startDate"
+              },
+              {
+                "name": "endDate"
+              }
+            ]
+          }
+        },
+        "entities": {
+          "Campaign": {
+            "description": "Campanha de arrecadação. totalRaised só é atualizado por eventos de Donations.",
+            "required": [
+              "id",
+              "title",
+              "description",
+              "startDate",
+              "endDate",
+              "financialGoal",
+              "status"
+            ],
+            "key": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "exampleData": [
+                  "e2a1-01",
+                  "e2a1-02",
+                  "e2a1-03"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "title",
+                "exampleData": [
+                  "Natal Solidário",
+                  "Volta às Aulas",
+                  "Inverno Quentinho"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "description",
+                "exampleData": [
+                  "Brinquedos para 200 crianças",
+                  "Kits escolares",
+                  "Cobertores e agasalhos"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "startDate",
+                "exampleData": [
+                  "2026-12-01",
+                  "2027-01-10",
+                  "2027-05-01"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "endDate",
+                "exampleData": [
+                  "2026-12-24",
+                  "2027-02-10",
+                  "2027-07-31"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "financialGoal",
+                "exampleData": [
+                  "10000",
+                  "5000",
+                  "8000"
+                ],
+                "dataType": "number"
+              },
+              {
+                "name": "status",
+                "description": "Inactive, Active, Paused, Completed ou Cancelled",
+                "exampleData": [
+                  "Active",
+                  "Inactive",
+                  "Completed"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "totalRaised",
+                "exampleData": [
+                  "6000",
+                  "0",
+                  "8350"
+                ],
+                "dataType": "number"
+              },
+              {
+                "name": "coverImageUrl",
+                "exampleData": [
+                  "/imagens/natal.webp",
+                  "/imagens/inverno.jpg"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "closingReason",
+                "exampleData": [
+                  "Meta atingida",
+                  "Data fim atingida",
+                  "Campanha criada com erro"
+                ],
+                "dataType": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Donations": {
+      "domainEvents": {
+        "IntenODeDoaORegistrada": {
+          "event": "Intenção de Doação Registrada",
+          "role": "Doador",
+          "group": "3. Doação",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/CampanhaAtivada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/commands/RegisterDonationIntent"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/ListTransparencyPanelCampaigns",
+              "description": "List Transparency Panel Campaigns"
+            },
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDetails",
+              "description": "Get Campaign Details"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado um Doador autenticado e uma campanha Ativa dentro do período, quando ele envia IdCampanha, ValorDoacao >= 1,00 e MetodoPagamento (Pix ou Cartao), então a intenção é registrada com um IdDoacao e a doação fica Pendente.",
+            "Dado um ValorDoacao menor que R$ 1,00 (incluindo zero ou negativo), quando o doador envia a intenção, então ela é recusada.",
+            "Dado uma campanha Pausada, Inativa, Concluida ou Cancelada, quando o doador tenta doar, então a intenção é recusada.",
+            "Dado uma campanha Ativa antes da DataInicio ou depois da DataFim, quando o doador tenta doar, então a intenção é recusada.",
+            "Dado um MetodoPagamento diferente de Pix ou Cartao, quando o doador envia a intenção, então ela é recusada."
+          ],
+          "cards": [
+            {
+              "type": "Problem",
+              "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> valor mínimo e pagamento.<strong>Decisão:</strong> ValorDoacao mínimo de R$ 1,00. Só aceita doação para campanha Ativa (não pausada) dentro do período. Pagamento ENTRA no escopo, com gateway simulado aceitando Pix e Cartão; o doador escolhe o MetodoPagamento na intenção."
+            }
+          ],
+          "position": [
+            9,
+            1
+          ]
+        },
+        "DoaORecebida": {
+          "event": "Doação Recebida",
+          "role": "[Sistema] Worker de Doações",
+          "conditions": [
+            {
+              "after": {
+                "$ref": "#/externalBoundedContexts/Donations/domainEvents/PagamentoSolicitado"
+              },
+              "if": "Pagamento aprovado?",
+              "is": "Sim"
+            }
+          ],
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/domainEvents/PagamentoSolicitado"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/commands/ConfirmPayment"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+          },
+          "acceptanceCriteria": [
+            "Dado um pagamento aprovado, quando a doação é recebida, então o valor soma no ValorTotalArrecadado da campanha.",
+            "Dado uma doação já recebida, quando a confirmação do pagamento chega de novo (ex.: o gateway reenvia o aviso do Pix), então o ValorTotalArrecadado não muda (cada doação soma uma única vez).",
+            "Dado uma campanha que já atingiu 100% da meta, quando uma nova doação é recebida, então ela é aceita normalmente e o total pode passar da meta."
+          ],
+          "cards": [
+            {
+              "type": "Problem",
+              "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> quando a campanha bate 100% da meta, ela para sozinha?<strong>Decisão:</strong> não. Continua aceitando doações e pode passar da meta, até o gestor concluir ou a DataFim chegar."
+            }
+          ],
+          "position": [
+            13,
+            6
+          ]
+        },
+        "DoaORejeitada": {
+          "event": "Doação Rejeitada",
+          "role": "[Sistema] Worker de Doações",
+          "conditions": [
+            {
+              "after": {
+                "$ref": "#/externalBoundedContexts/Donations/domainEvents/IntenODeDoaORegistrada"
+              },
+              "if": "Campanha ainda está ativa?",
+              "is": "Não"
+            }
+          ],
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/domainEvents/IntenODeDoaORegistrada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/commands/RejectDonation"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+          },
+          "acceptanceCriteria": [
+            "Dado uma intenção registrada, quando a campanha deixou de estar Ativa (ou foi pausada) antes da cobrança, então a doação é marcada como Rejeitada, nada é cobrado e o total não muda."
+          ],
+          "position": [
+            11,
+            7
+          ]
+        },
+        "PagamentoSolicitado": {
+          "event": "Pagamento Solicitado",
+          "role": "[Externo] Gateway de Pagamento (simulado)",
+          "conditions": [
+            {
+              "after": {
+                "$ref": "#/externalBoundedContexts/Donations/domainEvents/IntenODeDoaORegistrada"
+              },
+              "if": "Campanha ainda está ativa?",
+              "is": "Sim"
+            }
+          ],
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/domainEvents/IntenODeDoaORegistrada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/commands/RequestPayment"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/schemas/queries/GetCampaignDonationStatus",
+              "description": "Get Campaign Donation Status"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma doação Pendente com MetodoPagamento Pix, quando o pagamento é solicitado ao gateway simulado, então é gerado um QR Code/código copia-e-cola com prazo de expiração, e a confirmação chega depois por webhook.",
+            "Dado uma doação Pendente com MetodoPagamento Cartao, quando o pagamento é solicitado com o cartão tokenizado, então o gateway simulado responde aprovado ou recusado.",
+            "Dado qualquer pagamento, quando ele é processado, então o sistema nunca armazena número de cartão ou CVV, apenas o token e o id da transação do gateway."
+          ],
+          "cards": [
+            {
+              "type": "Problem",
+              "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> quem chama o gateway, e como o webhook do Pix vira evento no broker?<strong>Decisão:</strong> o Worker chama o gateway simulado depois de consumir o evento Intenção de Doação Registrada. O webhook do Pix entra pela API, que publica PagamentoConfirmado no broker para o Worker concluir o processamento."
+            },
+            {
+              "type": "Problem",
+              "description": "<strong>✅ HOTSPOT RESOLVIDO:</strong> qual o prazo de expiração do Pix?<strong>Decisão:</strong> 30 minutos. Depois disso, Pagamento Recusado (Pix expirado)."
+            }
+          ],
+          "position": [
+            11,
+            8
+          ]
+        },
+        "PagamentoRecusado": {
+          "event": "Pagamento Recusado",
+          "role": "[Externo] Gateway de Pagamento (simulado)",
+          "conditions": [
+            {
+              "after": {
+                "$ref": "#/externalBoundedContexts/Donations/domainEvents/PagamentoSolicitado"
+              },
+              "if": "Pagamento aprovado?",
+              "is": "Não / Pix expirado"
+            }
+          ],
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/domainEvents/PagamentoSolicitado"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/commands/DeclinePayment"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+          },
+          "acceptanceCriteria": [
+            "Dado um cartão recusado, quando o gateway informa o resultado, então a doação é marcada como Recusada e não soma no ValorTotalArrecadado.",
+            "Dado um Pix não pago em até 30 minutos, quando o prazo expira, então a doação é marcada como Recusada (Pix expirado) e não soma no total."
+          ],
+          "position": [
+            13,
+            8
+          ]
+        },
+        "DoaOEstornada": {
+          "event": "Doação Estornada",
+          "role": "[Sistema] Worker de Doações",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/domainEvents/EstornoSolicitado"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/commands/ConfirmRefund"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/schemas/queries/ListPaidDonationsByCampaign",
+              "description": "List Paid Donations By Campaign"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado um estorno solicitado, quando o gateway confirma a devolução, então a doação passa para Estornada e o doador vê o novo status em Minhas Doações.",
+            "Dado uma doação já estornada, quando a confirmação do gateway chega de novo, então nada muda (estorna uma única vez).",
+            "Dado uma campanha cancelada, quando todas as doações pagas foram estornadas, então o painel mostra a campanha como cancelada com indicação de estorno."
+          ],
+          "position": [
+            20,
+            6
+          ]
+        },
+        "MinhasDoaEsConsultadas": {
+          "event": "Minhas Doações Consultadas",
+          "role": "Doador",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/domainEvents/DoaORecebida"
+            }
+          ],
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/schemas/queries/MyDonations",
+              "description": "My Donations"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado um Doador autenticado, quando ele consulta Minhas Doações, então vê apenas as próprias doações, com campanha, valor, método, data e status (Pendente, Recebida, Recusada, Rejeitada ou Estornada).",
+            "Dado um Doador autenticado, quando ele tenta ver doações de outro doador, então o acesso é negado."
+          ],
+          "position": [
+            14,
+            1
+          ]
+        },
+        "EstornoSolicitado": {
+          "event": "Estorno Solicitado",
+          "role": "[Externo] Gateway de Pagamento (simulado)",
+          "follows": [
+            {
+              "$ref": "#/externalBoundedContexts/Campaigns/domainEvents/CampanhaCancelada"
+            }
+          ],
+          "command": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/commands/RequestRefund"
+          },
+          "aggregateRoot": {
+            "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+          },
+          "readModels": [
+            {
+              "$ref": "#/externalBoundedContexts/Donations/schemas/queries/ListPaidDonationsByCampaign",
+              "description": "ListPaidDonationsByCampaign"
+            }
+          ],
+          "acceptanceCriteria": [
+            "Dado uma campanha cancelada, quando o cancelamento é registrado, então é solicitado ao gateway o estorno de cada doação Recebida (paga) da campanha, usando o id da transação.",
+            "Dado uma doação Pendente, Recusada ou Rejeitada, quando a campanha é cancelada, então nenhum estorno é solicitado (não houve cobrança).",
+            "Dado uma doação que já teve o estorno solicitado, quando o pedido chega de novo, então nada muda (cada doação é estornada uma única vez)."
+          ],
+          "position": [
+            19,
+            8
+          ]
+        }
+      },
+      "schemas": {
+        "commands": {
+          "RegisterDonationIntent": {
+            "required": [
+              "campaignId",
+              "amount",
+              "paymentMethod"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": true
+              },
+              {
+                "name": "campaignId",
+                "hideInForm": false
+              },
+              {
+                "name": "amount",
+                "hideInForm": false
+              },
+              {
+                "name": "paymentMethod",
+                "hideInForm": false
+              },
+              {
+                "name": "donorId",
+                "hideInForm": true
+              },
+              {
+                "name": "status",
+                "hideInForm": true
+              },
+              {
+                "name": "createdAt",
+                "hideInForm": true
+              }
+            ]
+          },
+          "RequestPayment": {
+            "required": [
+              "id",
+              "paymentMethod",
+              "amount"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "paymentMethod",
+                "hideInForm": false
+              },
+              {
+                "name": "amount",
+                "hideInForm": false
+              }
+            ]
+          },
+          "ConfirmPayment": {
+            "required": [
+              "id",
+              "gatewayTransactionId"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "gatewayTransactionId",
+                "hideInForm": false
+              }
+            ]
+          },
+          "DeclinePayment": {
+            "required": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "gatewayTransactionId",
+                "hideInForm": false
+              }
+            ]
+          },
+          "RejectDonation": {
+            "required": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              }
+            ]
+          },
+          "ConfirmRefund": {
+            "required": [
+              "id",
+              "gatewayTransactionId"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "gatewayTransactionId",
+                "hideInForm": false
+              }
+            ]
+          },
+          "RequestRefund": {
+            "required": [
+              "id",
+              "gatewayTransactionId",
+              "amount"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "hideInForm": false
+              },
+              {
+                "name": "gatewayTransactionId",
+                "hideInForm": false
+              },
+              {
+                "name": "amount",
+                "hideInForm": false
+              }
+            ]
+          }
+        },
+        "queries": {
+          "MyDonations": {
+            "description": "Doações do doador autenticado e o status de cada uma.",
+            "entity": {
+              "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+            },
+            "array": true,
+            "fields": [
+              {
+                "name": "donorId",
+                "description": "Vem do JWT, nunca do parâmetro",
+                "isFilter": true
+              },
+              {
+                "name": "id"
+              },
+              {
+                "name": "campaignTitle",
+                "description": "Vem do contexto Campaigns (cópia local atualizada por evento)",
+                "computed": true
+              },
+              {
+                "name": "amount"
+              },
+              {
+                "name": "paymentMethod"
+              },
+              {
+                "name": "createdAt"
+              },
+              {
+                "name": "status",
+                "description": "Pending, Received, Declined, Rejected ou Refunded"
+              }
+            ]
+          },
+          "ListPaidDonationsByCampaign": {
+            "description": "Doações pagas de uma campanha cancelada, para estorno automático.",
+            "entity": {
+              "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+            },
+            "array": true,
+            "fields": [
+              {
+                "name": "campaignId",
+                "isFilter": true
+              },
+              {
+                "name": "status",
+                "description": "Received",
+                "isFilter": true
+              },
+              {
+                "name": "id"
+              },
+              {
+                "name": "amount"
+              },
+              {
+                "name": "gatewayTransactionId"
+              }
+            ]
+          },
+          "ListPaidDonationsByCampaign2": {
+            "entity": {
+              "$ref": "#/externalBoundedContexts/Donations/schemas/entities/Donation"
+            },
+            "array": true,
+            "fields": []
+          }
+        },
+        "entities": {
+          "Donation": {
+            "description": "Doação de um doador para uma campanha, com o ciclo de pagamento.",
+            "required": [
+              "id",
+              "campaignId",
+              "donorId",
+              "amount",
+              "paymentMethod",
+              "status",
+              "createdAt"
+            ],
+            "key": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "description": "IdDoacao",
+                "exampleData": [
+                  "d-1001",
+                  "d-1002",
+                  "d-1003"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "campaignId",
+                "exampleData": [
+                  "e2a1-01",
+                  "e2a1-01",
+                  "e2a1-03"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "donorId",
+                "exampleData": [
+                  "b1f0c2a4-1",
+                  "c7d2e9f1-2",
+                  "b1f0c2a4-1"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "amount",
+                "description": "Mínimo R$ 1,00",
+                "exampleData": [
+                  "50",
+                  "1",
+                  "250"
+                ],
+                "dataType": "number"
+              },
+              {
+                "name": "paymentMethod",
+                "exampleData": [
+                  "Pix",
+                  "Card",
+                  "Pix"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "status",
+                "description": "Pending, Received, Declined, Rejected ou Refunded",
+                "exampleData": [
+                  "Received",
+                  "Pending",
+                  "Refunded"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "gatewayTransactionId",
+                "exampleData": [
+                  "tx-889",
+                  "tx-890",
+                  "tx-891"
+                ],
+                "dataType": "string"
+              },
+              {
+                "name": "createdAt",
+                "exampleData": [
+                  "2026-12-05T10:00",
+                  "2026-12-06T15:30",
+                  "2026-12-07T09:12"
+                ],
+                "dataType": "string"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "groups": [
+    {
+      "name": "1. Acesso",
+      "startSlotX": 0
+    },
+    {
+      "name": "2. Campanha",
+      "startSlotX": 4
+    },
+    {
+      "name": "3. Doação",
+      "startSlotX": 9
+    },
+    {
+      "name": "4. Transparência",
+      "startSlotX": 15
+    },
+    {
+      "name": "5. Encerramento",
+      "startSlotX": 17
+    }
+  ],
+  "releases": []
+}
