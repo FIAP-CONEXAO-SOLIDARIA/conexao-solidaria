@@ -1,0 +1,77 @@
+/* Mapa de contextos da Conexão Solidária (Context Mapper / CML).
+ * Gera a imagem com: cm generate -i conexao-solidaria.cml -g context-map -o ../img
+ * Notação: U = upstream, D = downstream, OHS = Open Host Service, PL = Published Language,
+ * ACL = Anticorruption Layer, CF = Conformist, P = Partnership.
+ */
+ContextMap ConexaoSolidaria {
+	type = SYSTEM_LANDSCAPE
+	state = TO_BE
+	contains Identity, Campaigns, Donations, Keycloak, PaymentGateway
+
+	/* JWT com o id do usuário e a role (GestorONG ou Doador) */
+	Identity [U,OHS,PL] -> [D,CF] Campaigns {
+		implementationTechnology = "JWT (roles GestorONG e Doador)"
+	}
+	Identity [U,OHS,PL] -> [D,CF] Donations {
+		implementationTechnology = "JWT (id do doador)"
+	}
+
+	/* Status da campanha -> Doações; Doação Recebida/Estornada -> Campanhas */
+	Campaigns [P] <-> [P] Donations {
+		implementationTechnology = "Eventos de domínio"
+	}
+
+	/* Sistemas externos atrás de uma camada anticorrupção */
+	Keycloak [U,OHS] -> [D,ACL] Identity {
+		implementationTechnology = "Admin API e OIDC"
+	}
+	PaymentGateway [U,OHS] -> [D,ACL] Donations {
+		implementationTechnology = "Cobrança e estorno (simulado)"
+	}
+}
+
+Domain ConexaoSolidaria {
+	Subdomain GestaoDeCampanhas {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Criar, publicar e encerrar campanhas de arrecadação com transparência."
+	}
+	Subdomain ProcessamentoDeDoacoes {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Receber doações, cobrar via Pix ou Cartão e estornar quando a campanha é cancelada."
+	}
+	Subdomain IdentidadeEAcesso {
+		type = GENERIC_SUBDOMAIN
+		domainVisionStatement = "Cadastrar doadores, convidar gestores e autenticar com JWT."
+	}
+}
+
+BoundedContext Identity implements IdentidadeEAcesso {
+	type = FEATURE
+	domainVisionStatement = "Identidade e Acesso: cadastro de doador (CPF e e-mail único), convite de gestor e emissão do JWT com a role."
+	responsibilities = "RegisterDonor", "InviteManager", "AuthenticateUser"
+	knowledgeLevel = CONCRETE
+}
+
+BoundedContext Campaigns implements GestaoDeCampanhas {
+	type = FEATURE
+	domainVisionStatement = "Campanhas: ciclo de vida da campanha, total arrecadado e Painel de Transparência."
+	responsibilities = "CreateCampaign", "EditCampaign", "PauseCampaign", "CompleteCampaign", "CancelCampaign", "ListTransparencyPanelCampaigns"
+	knowledgeLevel = CONCRETE
+}
+
+BoundedContext Donations implements ProcessamentoDeDoacoes {
+	type = FEATURE
+	domainVisionStatement = "Doações: intenção de doação, pagamento (Pix e Cartão) e estorno."
+	responsibilities = "RegisterDonationIntent", "RequestPayment", "RequestRefund", "MyDonations"
+	knowledgeLevel = CONCRETE
+}
+
+BoundedContext Keycloak {
+	type = SYSTEM
+	domainVisionStatement = "Provedor de identidade externo (roda no cluster): guarda credenciais e emite tokens."
+}
+
+BoundedContext PaymentGateway {
+	type = SYSTEM
+	domainVisionStatement = "Gateway de pagamento simulado: cobra Pix ou Cartão e estorna."
+}

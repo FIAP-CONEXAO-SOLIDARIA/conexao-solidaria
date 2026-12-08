@@ -1,0 +1,26 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#fff;color:#1f2937}
+.c{width:1500px;padding:24px;box-sizing:border-box;display:grid;gap:10px;
+grid-template-columns:1fr 1.25fr 1fr;grid-template-areas:"name name name" "purpose lang inb" "strat lang inb" "roles dec out" "assume dec out" "metrics q out"}
+.b{border:2px solid #374151;border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.35}
+.b h3{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#4b5563}
+ul{margin:0;padding-left:18px} li{margin:2px 0}
+.name{grid-area:name;background:#1e3a8a;color:#fff;border-color:#1e3a8a} .name h1{margin:0;font-size:28px} .name span{opacity:.85;font-size:16px}
+.purpose{grid-area:purpose;background:#eff6ff} .strat{grid-area:strat;background:#eff6ff} .roles{grid-area:roles;background:#eff6ff}
+.lang{grid-area:lang;background:#fefce8} .dec{grid-area:dec;background:#fefce8}
+.inb{grid-area:inb;background:#ecfdf5} .out{grid-area:out;background:#fff7ed}
+.assume{grid-area:assume;background:#f5f3ff} .metrics{grid-area:metrics;background:#f5f3ff} .q{grid-area:q;background:#fef2f2}
+.tag{display:inline-block;background:#1e3a8a;color:#fff;border-radius:4px;padding:1px 8px;margin-right:6px;font-size:13px}
+</style></head><body><div class="c">
+<div class="b name"><h1>Campanhas</h1><span>Bounded Context Canvas · <code>Campaigns</code> · Conexão Solidária</span></div>
+<div class="b purpose"><h3>Propósito</h3>Permitir que a ONG crie e gerencie campanhas de arrecadação e mostre publicamente quanto cada uma arrecadou.</div>
+<div class="b strat"><h3>Classificação estratégica</h3><span class="tag">Domínio</span>Core<br><span class="tag">Negócio</span>Engajamento (atrair e manter doadores)<br><span class="tag">Evolução</span>Sob medida (custom built)</div>
+<div class="b roles"><h3>Papéis no domínio</h3><ul><li>Execution: ciclo de vida da campanha</li><li>Analysis: Painel de Transparência (read model)</li></ul></div>
+<div class="b lang"><h3>Linguagem ubíqua</h3><ul><li><b>Campanha</b>: Ação de arrecadação com meta e período</li><li><b>Meta Financeira</b>: Valor-alvo, maior que zero</li><li><b>Valor Total Arrecadado</b>: Soma das doações recebidas</li><li><b>Campanha Inativa</b>: Criada, mas ainda não publicada</li><li><b>Campanha Pausada</b>: Visível no painel, sem aceitar doação</li><li><b>Painel de Transparência</b>: Lista pública de campanhas e totais</li></ul></div>
+<div class="b dec"><h3>Decisões de negócio</h3><ul><li>DataFim não pode estar no passado; meta maior que zero</li><li>Nasce Ativa por padrão, ou Inativa para preparar</li><li>Edição R1 a R4: com doações, meta só aumenta e DataFim só prorroga</li><li>Inativar só sem doações; pausar mantém no painel</li><li>Meta 100% não encerra; ao atingir a DataFim conclui sozinha</li><li>Concluída e Cancelada são estados finais</li><li>Painel: Ativas e Pausadas; filtro para encerradas; Inativa nunca aparece</li></ul></div>
+<div class="b inb"><h3>Comunicação de entrada</h3><ul><li><b>Gestor ONG</b> → Criar, editar, ativar, inativar, pausar, retomar, concluir e cancelar campanha</li><li><b>Agendador</b> → Encerrar campanha vencida (CloseExpiredCampaign)</li><li><b>Doações</b> → Doação Recebida: somar no total (UpdateTotalRaised)</li><li><b>Doações</b> → Doação Estornada: indicar estorno no painel</li><li><b>Visitante</b> → Consultar o Painel de Transparência</li></ul></div>
+<div class="b out"><h3>Comunicação de saída</h3><ul><li><b>Doações</b> → Campanha Ativada, Pausada, Retomada, Inativada, Concluída, Cancelada</li><li><b>Doações</b> → Status da campanha para aceitar ou recusar doação</li></ul></div>
+<div class="b assume"><h3>Premissas</h3><ul><li>O total só muda por eventos vindos de Doações</li></ul></div>
+<div class="b metrics"><h3>Métricas de verificação</h3><ul><li>Campanhas que atingem a meta</li><li>Tempo até o painel mostrar uma doação recebida</li></ul></div>
+<div class="b q"><h3>Questões em aberto</h3><ul><li>Onde guardar a imagem de capa (ADR da Fase 2)</li></ul></div>
+</div></body></html>

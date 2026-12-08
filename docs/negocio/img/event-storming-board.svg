@@ -1,0 +1,322 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4620" height="1916" viewBox="0 0 4620 1916" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.5" flood-opacity="0.25"/></filter></defs>
+<rect width="4620" height="1916" fill="#FFFFFF"/>
+<text x="20" y="34" font-size="24" font-weight="bold" fill="#212529" text-anchor="start">Conexão Solidária: Event Storming (Big Picture + Process Level)</text>
+<text x="20" y="58" font-size="13" font-weight="normal" fill="#495057" text-anchor="start">Exportado do Qlerify, workflow &quot;solidario&quot; (2026-12-02). Fluxo da esquerda para a direita; cada raia é um ator.</text>
+<rect x="192" y="66" width="836" height="26" rx="6" fill="#FFE8CC"/>
+<text x="610" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">1. Acesso</text>
+<rect x="1032" y="66" width="1046" height="26" rx="6" fill="#D3F9D8"/>
+<text x="1555" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">2. Campanha</text>
+<rect x="2082" y="66" width="1256" height="26" rx="6" fill="#D0EBFF"/>
+<text x="2710" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">3. Doação</text>
+<rect x="3342" y="66" width="416" height="26" rx="6" fill="#E5DBFF"/>
+<text x="3550" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">4. Transparência</text>
+<rect x="3762" y="66" width="836" height="26" rx="6" fill="#FFDEEB"/>
+<text x="4180" y="84" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">5. Encerramento</text>
+<rect x="10" y="98" width="4600" height="186" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
+<rect x="10" y="98" width="176" height="186" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
+<text x="98" y="196" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Visitante (anônimo)</text>
+<rect x="10" y="288" width="4600" height="186" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
+<rect x="10" y="288" width="176" height="186" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
+<text x="98" y="386" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Doador</text>
+<rect x="10" y="478" width="4600" height="566" rx="8" fill="#FFF9DB" stroke="#CED4DA"/>
+<rect x="10" y="478" width="176" height="566" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
+<text x="98" y="766" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Gestor ONG</text>
+<rect x="10" y="1048" width="4600" height="186" rx="8" fill="#E7F5FF" stroke="#CED4DA"/>
+<rect x="10" y="1048" width="176" height="186" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
+<text x="98" y="1137" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">[Sistema] Plataforma</text>
+<text x="98" y="1155" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">(API)</text>
+<rect x="10" y="1238" width="4600" height="376" rx="8" fill="#E7F5FF" stroke="#CED4DA"/>
+<rect x="10" y="1238" width="176" height="376" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
+<text x="98" y="1422" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">[Sistema] Worker de</text>
+<text x="98" y="1440" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Doações</text>
+<rect x="10" y="1618" width="4600" height="186" rx="8" fill="#F3F0FF" stroke="#CED4DA"/>
+<rect x="10" y="1618" width="176" height="186" rx="8" fill="#F8F9FA" stroke="#CED4DA"/>
+<text x="98" y="1707" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">[Externo] Gateway de</text>
+<text x="98" y="1725" font-size="14" font-weight="bold" fill="#212529" text-anchor="middle">Pagamento (simulado)</text>
+<path d="M375,1186 C415,1186 385,616 423,616" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M585,616 C625,616 595,426 633,426" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M795,426 C835,426 805,426 843,426" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1005,426 C1045,426 1015,616 1053,616" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1215,616 C1255,616 1225,616 1263,616" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1425,616 C1465,616 1435,616 1473,616" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1425,616 C1465,616 1435,806 1473,806" fill="none" stroke="#495057" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<path d="M1635,616 C1675,616 1645,806 1683,806" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1635,616 C1675,616 1645,996 1683,996" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1845,806 C1885,806 1855,806 1893,806" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1635,616 C1870,616 1870,426 2103,426" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M2265,426 C2305,426 2300,1331 2338,1331" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M2395,1386 C2395,1566 2395,1566 2523,1566" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="2484" y="1544" width="33" height="19" rx="9" fill="#FFFFFF" stroke="#6741D9"/>
+<text x="2500" y="1558" font-size="11" font-weight="bold" fill="#6741D9" text-anchor="middle">Não</text>
+<path d="M2395,1386 C2395,1756 2395,1756 2523,1756" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="2484" y="1734" width="33" height="19" rx="9" fill="#FFFFFF" stroke="#6741D9"/>
+<text x="2500" y="1748" font-size="11" font-weight="bold" fill="#6741D9" text-anchor="middle">Sim</text>
+<path d="M2685,1756 C2725,1756 2720,1711 2758,1711" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M2815,1656 C2815,1376 2815,1376 2943,1376" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="2904" y="1354" width="33" height="19" rx="9" fill="#FFFFFF" stroke="#6741D9"/>
+<text x="2920" y="1368" font-size="11" font-weight="bold" fill="#6741D9" text-anchor="middle">Sim</text>
+<path d="M2815,1766 C2815,1756 2815,1756 2943,1756" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="2825" y="1730" width="110" height="19" rx="9" fill="#FFFFFF" stroke="#6741D9"/>
+<text x="2880" y="1744" font-size="11" font-weight="bold" fill="#6741D9" text-anchor="middle">Não / Pix exp.</text>
+<path d="M3105,1376 C3145,1376 3115,1376 3153,1376" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M3105,1376 C3145,1376 3115,426 3153,426" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M3315,1376 C3355,1376 3325,1376 3363,1376" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M3525,1376 C3565,1376 3535,236 3573,236" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M3735,236 C3775,236 3770,571 3808,571" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M3865,626 C3865,616 3865,616 4203,616" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="3970" y="590" width="131" height="19" rx="9" fill="#FFFFFF" stroke="#6741D9"/>
+<text x="4035" y="604" font-size="11" font-weight="bold" fill="#6741D9" text-anchor="middle">Objetivo cumprido</text>
+<path d="M3865,626 C3865,1186 3865,1186 3993,1186" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="3863" y="1164" width="124" height="19" rx="9" fill="#FFFFFF" stroke="#6741D9"/>
+<text x="3925" y="1178" font-size="11" font-weight="bold" fill="#6741D9" text-anchor="middle">DataFim atingida</text>
+<path d="M3865,626 C3865,806 3865,806 3993,806" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="3891" y="784" width="96" height="19" rx="9" fill="#FFFFFF" stroke="#6741D9"/>
+<text x="3939" y="798" font-size="11" font-weight="bold" fill="#6741D9" text-anchor="middle">Cancelamento</text>
+<path d="M4155,1186 C4195,1186 4165,616 4203,616" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M4155,806 C4195,806 4165,1756 4203,1756" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M4365,1756 C4405,1756 4375,1376 4413,1376" fill="none" stroke="#495057" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="221.0" y="1122" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="295" y="1137" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ProvisionInitialManager</text>
+<rect x="215.0" y="1154" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="295" y="1172" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Gestor ONG</text>
+<text x="295" y="1188" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Provisionado (realm</text>
+<text x="295" y="1204" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">import)</text>
+<rect x="242" y="1221" width="105" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="295" y="1232" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">User · Identity</text>
+<rect x="303" y="1144" width="80" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="343" y="1156" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 1 hotspot</text>
+<rect x="431.0" y="552" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="505" y="567" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">InviteManager</text>
+<rect x="425.0" y="584" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="505" y="618" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Gestor ONG Convidado</text>
+<rect x="452" y="651" width="105" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="505" y="662" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">User · Identity</text>
+<rect x="641.0" y="362" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="715" y="377" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">RegisterDonor</text>
+<rect x="635.0" y="394" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="715" y="428" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Doador Cadastrado</text>
+<rect x="662" y="461" width="105" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="715" y="472" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">User · Identity</text>
+<rect x="851.0" y="362" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="925" y="377" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">AuthenticateUser</text>
+<rect x="845.0" y="394" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="925" y="428" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Usuário Autenticado</text>
+<rect x="872" y="461" width="105" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="925" y="472" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">User · Identity</text>
+<rect x="1061.0" y="552" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="1135" y="567" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">CreateCampaign</text>
+<rect x="1055.0" y="584" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1135" y="618" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Criada</text>
+<rect x="1067" y="651" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="1135" y="662" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="1143" y="574" width="80" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="1183" y="586" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 1 hotspot</text>
+<rect x="1271.0" y="526" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1345" y="541" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDetails</text>
+<rect x="1271.0" y="552" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="1345" y="567" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">EditCampaign</text>
+<rect x="1265.0" y="584" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1345" y="618" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Editada</text>
+<rect x="1277" y="651" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="1345" y="662" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="1353" y="574" width="80" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="1393" y="586" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 1 hotspot</text>
+<rect x="1481.0" y="500" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1555" y="515" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDetails</text>
+<rect x="1481.0" y="526" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1555" y="541" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ListManagerCampaigns</text>
+<rect x="1481.0" y="552" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="1555" y="567" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ActivateCampaign</text>
+<rect x="1475.0" y="584" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1555" y="618" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Ativada</text>
+<rect x="1487" y="651" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="1555" y="662" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="1481.0" y="742" width="148" height="22" rx="3" fill="#DEE2E6" stroke="#868E96"/>
+<text x="1555" y="757" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">PublishUpdateNote</text>
+<rect x="1475.0" y="774" width="160" height="64" rx="4" fill="#DEE2E6" stroke="#868E96" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1555" y="792" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Nota de Atualização</text>
+<text x="1555" y="808" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Publicada (fora do</text>
+<text x="1555" y="824" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">MVP)</text>
+<rect x="1487" y="841" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="1555" y="852" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="1691.0" y="690" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1765" y="705" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDetails</text>
+<rect x="1691.0" y="716" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1765" y="731" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ListManagerCampaigns</text>
+<rect x="1691.0" y="742" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="1765" y="757" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">PauseCampaign</text>
+<rect x="1685.0" y="774" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1765" y="808" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Pausada</text>
+<rect x="1697" y="841" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="1765" y="852" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="1691.0" y="880" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1765" y="895" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDetails</text>
+<rect x="1691.0" y="906" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1765" y="921" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ListManagerCampaigns</text>
+<rect x="1691.0" y="932" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="1765" y="947" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">DeactivateCampaign</text>
+<rect x="1685.0" y="964" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1765" y="998" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Inativada</text>
+<rect x="1697" y="1031" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="1765" y="1042" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="1901.0" y="690" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1975" y="705" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDetails</text>
+<rect x="1901.0" y="716" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="1975" y="731" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ListManagerCampaigns</text>
+<rect x="1901.0" y="742" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="1975" y="757" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ResumeCampaign</text>
+<rect x="1895.0" y="774" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1975" y="808" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Retomada</text>
+<rect x="1907" y="841" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="1975" y="852" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="2111.0" y="310" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="2185" y="325" font-size="9" font-weight="normal" fill="#212529" text-anchor="middle">ListTransparencyPanelCampaigns</text>
+<rect x="2111.0" y="336" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="2185" y="351" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDetails</text>
+<rect x="2111.0" y="362" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="2185" y="377" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">RegisterDonationIntent</text>
+<rect x="2105.0" y="394" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="2185" y="420" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Intenção de Doação</text>
+<text x="2185" y="436" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Registrada</text>
+<rect x="2117" y="461" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="2185" y="472" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="2193" y="384" width="80" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="2233" y="396" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 1 hotspot</text>
+<polygon points="2395.0,1276.0 2450.0,1331.0 2395.0,1386.0 2340.0,1331.0" fill="#D0BFFF" stroke="#6741D9" stroke-width="1.5" filter="url(#sh)"/>
+<text x="2395" y="1321" font-size="11" font-weight="bold" fill="#212529" text-anchor="middle">Campanha</text>
+<text x="2395" y="1335" font-size="11" font-weight="bold" fill="#212529" text-anchor="middle">ainda está</text>
+<text x="2395" y="1349" font-size="11" font-weight="bold" fill="#212529" text-anchor="middle">ativa?</text>
+<rect x="2369" y="1267" width="80" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="2409" y="1279" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 1 hotspot</text>
+<rect x="2531.0" y="1502" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="2605" y="1517" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">RejectDonation</text>
+<rect x="2525.0" y="1534" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="2605" y="1568" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Doação Rejeitada</text>
+<rect x="2537" y="1601" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="2605" y="1612" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="2531.0" y="1666" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="2605" y="1681" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDonationStatus</text>
+<rect x="2531.0" y="1692" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="2605" y="1707" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">RequestPayment</text>
+<rect x="2525.0" y="1724" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="2605" y="1758" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Pagamento Solicitado</text>
+<rect x="2537" y="1791" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="2605" y="1802" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="2606" y="1714" width="87" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="2650" y="1726" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 2 hotspots</text>
+<polygon points="2815.0,1656.0 2870.0,1711.0 2815.0,1766.0 2760.0,1711.0" fill="#D0BFFF" stroke="#6741D9" stroke-width="1.5" filter="url(#sh)"/>
+<text x="2815" y="1708" font-size="11" font-weight="bold" fill="#212529" text-anchor="middle">Pagamento</text>
+<text x="2815" y="1722" font-size="11" font-weight="bold" fill="#212529" text-anchor="middle">aprovado?</text>
+<rect x="2951.0" y="1312" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="3025" y="1327" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ConfirmPayment</text>
+<rect x="2945.0" y="1344" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="3025" y="1378" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Doação Recebida</text>
+<rect x="2957" y="1411" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="3025" y="1422" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="3033" y="1334" width="80" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="3073" y="1346" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 1 hotspot</text>
+<rect x="2951.0" y="1692" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="3025" y="1707" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">DeclinePayment</text>
+<rect x="2945.0" y="1724" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="3025" y="1758" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Pagamento Recusado</text>
+<rect x="2957" y="1791" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="3025" y="1802" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="3161.0" y="1312" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="3235" y="1327" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">UpdateTotalRaised</text>
+<rect x="3155.0" y="1344" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="3235" y="1370" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Valor Arrecadado</text>
+<text x="3235" y="1386" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Atualizado</text>
+<rect x="3167" y="1411" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="3235" y="1422" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="3161.0" y="362" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="3235" y="377" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">MyDonations</text>
+<rect x="3155.0" y="394" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="3235" y="420" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Minhas Doações</text>
+<text x="3235" y="436" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Consultadas</text>
+<rect x="3167" y="461" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="3235" y="472" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="3365.0" y="1344" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="3445" y="1362" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Painel de</text>
+<text x="3445" y="1378" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Transparência</text>
+<text x="3445" y="1394" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Atualizado</text>
+<rect x="3377" y="1411" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="3445" y="1422" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="3581.0" y="172" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="3655" y="187" font-size="9" font-weight="normal" fill="#212529" text-anchor="middle">ListTransparencyPanelCampaigns</text>
+<rect x="3575.0" y="204" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="3655" y="222" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Painel de</text>
+<text x="3655" y="238" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Transparência</text>
+<text x="3655" y="254" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Consultado</text>
+<rect x="3587" y="271" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="3655" y="282" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<polygon points="3865.0,516.0 3920.0,571.0 3865.0,626.0 3810.0,571.0" fill="#D0BFFF" stroke="#6741D9" stroke-width="1.5" filter="url(#sh)"/>
+<text x="3865" y="561" font-size="11" font-weight="bold" fill="#212529" text-anchor="middle">Como a</text>
+<text x="3865" y="575" font-size="11" font-weight="bold" fill="#212529" text-anchor="middle">campanha</text>
+<text x="3865" y="589" font-size="11" font-weight="bold" fill="#212529" text-anchor="middle">termina?</text>
+<rect x="3839" y="507" width="80" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="3879" y="519" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 1 hotspot</text>
+<rect x="4001.0" y="1096" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4075" y="1111" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">ListExpiredActiveCampaigns</text>
+<rect x="4001.0" y="1122" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="4075" y="1137" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">CloseExpiredCampaign</text>
+<rect x="3995.0" y="1154" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="4075" y="1180" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Prazo da Campanha</text>
+<text x="4075" y="1196" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Encerrado</text>
+<rect x="4007" y="1221" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="4075" y="1232" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="4001.0" y="690" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4075" y="705" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDetails</text>
+<rect x="4001.0" y="716" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4075" y="731" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ListManagerCampaigns</text>
+<rect x="4001.0" y="742" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="4075" y="757" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">CancelCampaign</text>
+<rect x="3995.0" y="774" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="4075" y="808" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Cancelada</text>
+<rect x="4007" y="841" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="4075" y="852" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="4083" y="764" width="80" height="16" rx="8" fill="#FFC9C9" stroke="#E03131"/>
+<text x="4123" y="776" font-size="10" font-weight="bold" fill="#E03131" text-anchor="middle">✓ 1 hotspot</text>
+<rect x="4211.0" y="500" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4285" y="515" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">GetCampaignDetails</text>
+<rect x="4211.0" y="526" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4285" y="541" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ListManagerCampaigns</text>
+<rect x="4211.0" y="552" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="4285" y="567" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">CompleteCampaign</text>
+<rect x="4205.0" y="584" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="4285" y="618" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Campanha Concluída</text>
+<rect x="4217" y="651" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="4285" y="662" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Campaign · Campaigns</text>
+<rect x="4211.0" y="1666" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4285" y="1681" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">ListPaidDonationsByCampaign</text>
+<rect x="4211.0" y="1692" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="4285" y="1707" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">RequestRefund</text>
+<rect x="4205.0" y="1724" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="4285" y="1758" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Estorno Solicitado</text>
+<rect x="4217" y="1791" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="4285" y="1802" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<rect x="4421.0" y="1286" width="148" height="22" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="4495" y="1301" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">ListPaidDonationsByCampaign</text>
+<rect x="4421.0" y="1312" width="148" height="22" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="4495" y="1327" font-size="11" font-weight="normal" fill="#212529" text-anchor="middle">ConfirmRefund</text>
+<rect x="4415.0" y="1344" width="160" height="64" rx="4" fill="#FFA94D" stroke="#E8590C" stroke-width="1.5" filter="url(#sh)"/>
+<text x="4495" y="1378" font-size="13" font-weight="bold" fill="#212529" text-anchor="middle">Doação Estornada</text>
+<rect x="4427" y="1411" width="136" height="15" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="4495" y="1422" font-size="10" font-weight="normal" fill="#212529" text-anchor="middle">Donation · Donations</text>
+<text x="20" y="1834" font-size="14" font-weight="bold" fill="#212529" text-anchor="start">Legenda</text>
+<rect x="20" y="1846" width="26" height="18" rx="3" fill="#FFA94D" stroke="#E8590C"/>
+<text x="54" y="1860" font-size="13" font-weight="normal" fill="#212529" text-anchor="start">Evento de domínio</text>
+<rect x="206.4" y="1846" width="26" height="18" rx="3" fill="#74C0FC" stroke="#1971C2"/>
+<text x="240" y="1860" font-size="13" font-weight="normal" fill="#212529" text-anchor="start">Comando</text>
+<rect x="320.8" y="1846" width="26" height="18" rx="3" fill="#8CE99A" stroke="#2B8A3E"/>
+<text x="355" y="1860" font-size="13" font-weight="normal" fill="#212529" text-anchor="start">Read model (o que o ator vê antes de agir)</text>
+<rect x="687.2" y="1846" width="26" height="18" rx="3" fill="#FFE066" stroke="#E0A800"/>
+<text x="721" y="1860" font-size="13" font-weight="normal" fill="#212529" text-anchor="start">Agregado · bounded context</text>
+<rect x="938.4000000000001" y="1846" width="26" height="18" rx="3" fill="#D0BFFF" stroke="#6741D9"/>
+<text x="972" y="1860" font-size="13" font-weight="normal" fill="#212529" text-anchor="start">Decisão (losango)</text>
+<rect x="1124.8000000000002" y="1846" width="26" height="18" rx="3" fill="#FFC9C9" stroke="#E03131"/>
+<text x="1159" y="1860" font-size="13" font-weight="normal" fill="#212529" text-anchor="start">Hotspot resolvido</text>
+<rect x="1311.2000000000003" y="1846" width="26" height="18" rx="3" fill="#DEE2E6" stroke="#868E96"/>
+<text x="1345" y="1860" font-size="13" font-weight="normal" fill="#212529" text-anchor="start">Fora do MVP</text>
+<text x="20" y="1892" font-size="12" font-weight="normal" fill="#495057" text-anchor="start">Regras de negócio (Given-When-Then) e decisões: docs/negocio/event-storming.md e CONTEXTO.md, seção 6.</text>
+</svg>
