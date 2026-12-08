@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "bpmn": {
+      "commit": "551e190fd84c65a4006e9a8e117f7e35abdf2f33",
+      "computedHash": "4f899cd1af118c3174d05cec235c461b60478d2a2ce128468f88a5e8e50a1ae8",
+      "skillPath": "plugins/bpmn-cli/skills/bpmn/SKILL.md",
+      "source": "Miragon/bpmn-cli",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "commit": "7887433f15139bd89e23094bcdbda0642805b16b",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
