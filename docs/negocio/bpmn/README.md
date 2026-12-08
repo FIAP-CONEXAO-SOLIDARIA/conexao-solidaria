@@ -19,7 +19,8 @@ Visão de **negócio** (escrita como uma pessoa de negócio escreveria): raias p
 | 🔴 Vermelho | Final negativo (recusa) |
 | 🔵 Azul | Tarefa feita por uma pessoa (Doador, Gestor ONG) |
 | 🟠 Laranja | Evento de negócio (o mesmo do Event Storming) e prazos |
-| 🟣 Roxo | Sistema externo (Gateway de Pagamento) |
 | ⚪ Sem cor | Tarefa automática da plataforma e decisões |
+
+**Raias (fundo):** 🔵 Doador · 🟢 Gestor ONG · 🟠 Plataforma · 🟣 Gateway de Pagamento (sistema externo)
 
 Para editar com o agente, use a skill `bpmn` (Miragon bpmn-cli, `.agents/skills/bpmn`).

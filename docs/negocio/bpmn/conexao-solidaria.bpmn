@@ -450,10 +450,10 @@
       <bpmndi:BPMNShape id="BPMNShape_participant_conexaoSolidaria" bpmnElement="participant_conexaoSolidaria" isHorizontal="true">
         <dc:Bounds x="160" y="80" width="1851" height="432" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_lane_apiDoacoes" bpmnElement="lane_apiDoacoes" isHorizontal="true">
+      <bpmndi:BPMNShape id="BPMNShape_lane_apiDoacoes" bpmnElement="lane_apiDoacoes" isHorizontal="true" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
         <dc:Bounds x="190" y="220" width="1821" height="292" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_lane_doador" bpmnElement="lane_doador" isHorizontal="true">
+      <bpmndi:BPMNShape id="BPMNShape_lane_doador" bpmnElement="lane_doador" isHorizontal="true" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
         <dc:Bounds x="190" y="80" width="1821" height="140" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_startEvent_doadorDecideDoar" bpmnElement="startEvent_doadorDecideDoar" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
@@ -634,48 +634,48 @@
         <di:waypoint x="1704" y="234" />
         <di:waypoint x="1704" y="250" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="BPMNShape_participant_gatewayPagamento" bpmnElement="participant_gatewayPagamento" isHorizontal="true">
+      <bpmndi:BPMNShape id="BPMNShape_participant_gatewayPagamento" bpmnElement="participant_gatewayPagamento" isHorizontal="true" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
         <dc:Bounds x="160" y="592" width="1851" height="476" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_startEvent_pagamentoSolicitado" bpmnElement="startEvent_pagamentoSolicitado" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
+      <bpmndi:BPMNShape id="BPMNShape_startEvent_pagamentoSolicitado" bpmnElement="startEvent_pagamentoSolicitado">
         <dc:Bounds x="220" y="744" width="36" height="36" />
-        <bpmndi:BPMNLabel color:color="#5b176d">
+        <bpmndi:BPMNLabel>
           <dc:Bounds x="197" y="786" width="82" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_serviceTask_cobrar" bpmnElement="serviceTask_cobrar" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_cobrar" bpmnElement="serviceTask_cobrar">
         <dc:Bounds x="316" y="722" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_gateway_pagamentoAprovado" bpmnElement="gateway_pagamentoAprovado" isMarkerVisible="true" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
+      <bpmndi:BPMNShape id="BPMNShape_gateway_pagamentoAprovado" bpmnElement="gateway_pagamentoAprovado" isMarkerVisible="true">
         <dc:Bounds x="476" y="737" width="50" height="50" />
-        <bpmndi:BPMNLabel color:color="#5b176d">
+        <bpmndi:BPMNLabel>
           <dc:Bounds x="464" y="703" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_endEvent_aprovado" bpmnElement="endEvent_aprovado" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_aprovado" bpmnElement="endEvent_aprovado">
         <dc:Bounds x="626" y="744" width="36" height="36" />
-        <bpmndi:BPMNLabel color:color="#5b176d">
+        <bpmndi:BPMNLabel>
           <dc:Bounds x="610" y="786" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_endEvent_recusado" bpmnElement="endEvent_recusado" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_recusado" bpmnElement="endEvent_recusado">
         <dc:Bounds x="626" y="862" width="36" height="36" />
-        <bpmndi:BPMNLabel color:color="#5b176d">
+        <bpmndi:BPMNLabel>
           <dc:Bounds x="610" y="904" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_startEvent_estornoSolicitado" bpmnElement="startEvent_estornoSolicitado" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
+      <bpmndi:BPMNShape id="BPMNShape_startEvent_estornoSolicitado" bpmnElement="startEvent_estornoSolicitado">
         <dc:Bounds x="220" y="980" width="36" height="36" />
-        <bpmndi:BPMNLabel color:color="#5b176d">
+        <bpmndi:BPMNLabel>
           <dc:Bounds x="197" y="946" width="82" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_serviceTask_estornar" bpmnElement="serviceTask_estornar" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_estornar" bpmnElement="serviceTask_estornar">
         <dc:Bounds x="316" y="958" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_endEvent_estornado" bpmnElement="endEvent_estornado" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_estornado" bpmnElement="endEvent_estornado">
         <dc:Bounds x="483" y="980" width="36" height="36" />
-        <bpmndi:BPMNLabel color:color="#5b176d">
+        <bpmndi:BPMNLabel>
           <dc:Bounds x="464" y="960" width="75" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
@@ -720,10 +720,10 @@
       <bpmndi:BPMNShape id="BPMNShape_participant_cicloCampanha" bpmnElement="participant_cicloCampanha" isHorizontal="true">
         <dc:Bounds x="160" y="1148" width="3194" height="1262" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_lane_plataformaCampanhas" bpmnElement="lane_plataformaCampanhas" isHorizontal="true">
+      <bpmndi:BPMNShape id="BPMNShape_lane_plataformaCampanhas" bpmnElement="lane_plataformaCampanhas" isHorizontal="true" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
         <dc:Bounds x="190" y="1565" width="3164" height="845" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_lane_gestorOng" bpmnElement="lane_gestorOng" isHorizontal="true">
+      <bpmndi:BPMNShape id="BPMNShape_lane_gestorOng" bpmnElement="lane_gestorOng" isHorizontal="true" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
         <dc:Bounds x="190" y="1148" width="3164" height="417" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_startEvent_gestorCriaCampanha" bpmnElement="startEvent_gestorCriaCampanha" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
