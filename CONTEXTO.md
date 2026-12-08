@@ -69,7 +69,7 @@
 
 | Fase | Foco | Status |
 |---|---|---|
-| **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | 🟡 Em andamento (Big Picture pronto no Qlerify) |
+| **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | 🟡 Quase pronta (falta o ADR do Keycloak) |
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | ⚪ Pendente |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
@@ -144,6 +144,10 @@
 | 2026-12-02 | **R5** "Nota de Atualização Publicada" (comunicado aos doadores) fica **fora do MVP** (evento cinza no quadro) | Escopo |
 | 2026-12-02 | Eventos de pagamento e estorno (Pagamento Solicitado, ◆ Pagamento aprovado?, Pagamento Recusado, Estorno Solicitado) ficam na **raia do Gateway**; o read model nesses passos é a consulta que o Worker faz antes de chamar o gateway | Decisão do grupo: quem executa a regra do pagamento é o gateway; o Worker só faz a intermediação |
 | 2026-12-02 | GestorONG pode **concluir** a campanha a qualquer momento (meta atingida, doação recebida por fora etc.), mesmo antes da `DataFim` e com qualquer percentual; **cancelar** vale para Ativa ou Inativa; ambos exigem motivo e são estados finais. Doações ainda na fila são rejeitadas pelo Worker | Flexibilidade da ONG; consistência com a revalidação no Worker |
+| 2026-12-08 | **BPMN é visão de negócio**: raias por papel (Doador, Gestor ONG, Plataforma) e Gateway como pool externo; sem API/Worker nem detalhes assíncronos. A checagem "Campanha aceita doação?" aparece uma vez; a segunda conferência no Worker e a "Doação Rejeitada" ficam para a Fase 2 (diagrama de sequência/ADR) | BPMN é escrito por uma pessoa de negócio; arquitetura muda sem mudar o processo |
+| 2026-12-08 | Doação e Ciclo de Vida da Campanha num **único `.bpmn`** (três pools), colorido por tipo de elemento e por raia | Pedido do grupo: um arquivo só para apresentar |
+| 2026-12-08 | Bounded contexts documentados com **Bounded Context Canvas** (DDD Crew) e **mapa de contextos no Context Mapper** (U/D, OHS, PL, CF, ACL, Partnership) | O diagrama Mermaid anterior não mostrava os padrões de relação |
+| 2026-12-08 | Spec oficial do Qlerify versionada em `qlerify-domain-model.json` (raiz), via *Push spec to GitHub* | Guardar a fonte bruta do Event Storming (decisões, hotspots, critérios), não só o resumo em Markdown |
 
 ## 7. Diário de bordo
 
@@ -196,6 +200,13 @@
 - **Atualização (mesmo dia):** ator **Visitante (anônimo)** adicionado: consulta o painel público sem login (evento "Painel de Transparência Consultado" + read model "Listar Campanhas Ativas"). Não é uma role no Keycloak, é acesso anônimo (`[AllowAnonymous]`).
 - **Atualização (mesmo dia):** decidido Keycloak para identidade. No Qlerify, o evento virou "Gestor ONG Provisionado (realm import)", o hotspot foi marcado como resolvido e entrou o evento "Gestor ONG Convidado".
 
+### 2026-12-08: BPMN, mapa de contextos e canvases
+- **Feito:** BPMN único em [`docs/negocio/bpmn/conexao-solidaria.bpmn`](docs/negocio/bpmn/conexao-solidaria.bpmn) (pools Doação, Gateway de Pagamento e Ciclo de Vida da Campanha), gerado e validado com a skill **Miragon bpmn-cli** (`.agents/skills/bpmn`), legenda em `docs/negocio/bpmn/README.md`. Mapa de contextos refeito com o **Context Mapper** ([`docs/negocio/mapa-de-contextos.md`](docs/negocio/mapa-de-contextos.md), fonte em `docs/negocio/context-map/conexao-solidaria.cml`). **Bounded Context Canvas** dos 3 contextos ([`docs/negocio/bounded-context-canvas.md`](docs/negocio/bounded-context-canvas.md), gerados por `tools/bounded-context-canvas.py`). Índice da Fase 1 em [`docs/negocio/README.md`](docs/negocio/README.md) com a referência ao Qlerify. Spec do Qlerify em `qlerify-domain-model.json`. PR #2 fechado (conteúdo incorporado).
+- **Skills no repo:** `find-skills` e `bpmn` (`.agents/skills/`, `skills-lock.json`). A Miragon bpmn-cli exige Node 24.
+- **Próximos passos:**
+  - [ ] ADR 0001: Keycloak como provedor de identidade (`docs/arquitetura/adr/`)
+  - [ ] Fase 2: diagrama de arquitetura, sequência da doação assíncrona (segunda conferência, webhook do Pix, retry/DLQ), bancos e broker
+
 ## 8. Glossário (linguagem ubíqua)
 
 > Preencher durante o Event Storming. Usar exatamente estes termos no código.
@@ -221,6 +232,8 @@
 | Hotspot | Dúvida ou risco marcado no Event Storming para decidir depois |
 | Realm | Espaço de configuração no Keycloak com usuários, roles e clients do sistema |
 | Convite de Gestor | E-mail enviado pelo Keycloak para um novo GestorONG definir a senha |
+| Bounded Context Canvas | Cartão (modelo DDD Crew) que descreve um bounded context por dentro: propósito, mensagens, linguagem e decisões |
+| Mapa de contextos | Diagrama das relações entre bounded contexts (upstream/downstream e padrões como OHS, ACL, Partnership) |
 
 ## 9. Mapeamento PT → EN (código)
 

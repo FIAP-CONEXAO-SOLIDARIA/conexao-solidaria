@@ -4,7 +4,7 @@
 > O quadro de negócio está em português; o que vira código está em inglês (ver `CONTEXTO.md`, seção 9).
 > As decisões e os motivos de cada regra estão em `CONTEXTO.md`, seção 6.
 
-**Quadro interativo no Qlerify:** [abrir o workflow `solidario`](https://app.qlerify.com/workflow/06c6cdfd-1fbd-4e59-84e7-981e6d9e91cd/78d764ff-f6d8-4ca2-9b4e-54f5308b4807?selectedTab=0)
+**Spec completa (export do Qlerify):** [`qlerify-domain-model.json`](../../qlerify-domain-model.json) · **Quadro interativo no Qlerify:** [abrir o workflow `solidario`](https://app.qlerify.com/workflow/06c6cdfd-1fbd-4e59-84e7-981e6d9e91cd/78d764ff-f6d8-4ca2-9b4e-54f5308b4807?selectedTab=0)
 
 ## Quadro
 

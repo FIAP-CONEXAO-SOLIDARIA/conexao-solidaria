@@ -16,6 +16,7 @@ O Event Storming foi modelado no **Qlerify**, ferramenta de modelagem de domíni
 - **Quadro interativo:** [abrir no Qlerify](https://app.qlerify.com/workflow/06c6cdfd-1fbd-4e59-84e7-981e6d9e91cd/78d764ff-f6d8-4ca2-9b4e-54f5308b4807?selectedTab=0) (pede login com acesso ao projeto)
 - **Projeto:** Conexao Solidaria (`06c6cdfd-1fbd-4e59-84e7-981e6d9e91cd`)
 - **Workflow:** `solidario` (`78d764ff-f6d8-4ca2-9b4e-54f5308b4807`)
+- **Spec completa (export oficial):** [`qlerify-domain-model.json`](../../qlerify-domain-model.json), na raiz do repositório, enviada pelo botão *Push spec to GitHub* do Qlerify. Tem todos os eventos, comandos, read models, critérios Given-When-Then, decisões e cartões de hotspot com as respostas. Não mova o arquivo: o Qlerify grava sempre nesse caminho.
 - **Conteúdo:** 6 raias, 5 fases, 3 bounded contexts, eventos com comandos e 7 read models, e todos os hotspots resolvidos
 
-Ao mudar o quadro no Qlerify, atualize também o `event-storming.md` e regere a imagem com `python3 tools/event-storming-board.py`.
+Ao mudar o quadro no Qlerify, dê um novo *Push spec to GitHub* e atualize também o `event-storming.md` e regere a imagem com `python3 tools/event-storming-board.py`.
