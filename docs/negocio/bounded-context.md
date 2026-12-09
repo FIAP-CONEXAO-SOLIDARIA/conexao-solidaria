@@ -1,6 +1,6 @@
-# Bounded Context Canvas: Conexão Solidária
+# Bounded Contexts: Conexão Solidária
 
-> Um canvas por bounded context, no modelo do [DDD Crew](https://github.com/ddd-crew/bounded-context-canvas). Mostra cada contexto **por dentro**: propósito, classificação estratégica, mensagens que entram e saem, linguagem e decisões de negócio. Para ver como os contextos se ligam, veja o [mapa de contextos](mapa-de-contextos.md).
+> Um Bounded Context Canvas por bounded context, no modelo do [DDD Crew](https://github.com/ddd-crew/bounded-context-canvas). Mostra cada contexto **por dentro**: propósito, classificação estratégica, mensagens que entram e saem, linguagem e decisões de negócio. Para ver como os contextos se ligam, veja o [Bounded Context Map](bounded-context-map.md).
 >
 > Gerado por [`tools/bounded-context-canvas.py`](../../tools/bounded-context-canvas.py). Ao mudar uma regra, atualize os dados no script e rode `python3 tools/bounded-context-canvas.py`.
 

@@ -1,10 +1,11 @@
-"""Gera os Bounded Context Canvas (modelo DDD Crew) em Markdown e HTML.
+"""Gera os Bounded Context Canvas (modelo DDD Crew) em Markdown e PNG.
 
 Uso: python3 tools/bounded-context-canvas.py
-Saídas: docs/negocio/bounded-context-canvas.md e docs/negocio/img/canvas-<contexto>.html
-(as imagens PNG são tiradas desses HTML com Playwright).
+Saídas: docs/negocio/bounded-context.md e docs/negocio/img/canvas-<contexto>.png
+Os PNG são capturados de páginas HTML temporárias com Playwright (Node + Chromium);
+os HTML não ficam no repositório.
 """
-import html, pathlib
+import html, json, pathlib, subprocess, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CTX = [
@@ -90,13 +91,34 @@ ul{{margin:0;padding-left:18px}} li{{margin:2px 0}}
 </div></body></html>"""
 
 out=ROOT/"docs/negocio"
-head="""# Bounded Context Canvas: Conexão Solidária
+head="""# Bounded Contexts: Conexão Solidária
 
-> Um canvas por bounded context, no modelo do [DDD Crew](https://github.com/ddd-crew/bounded-context-canvas). Mostra cada contexto **por dentro**: propósito, classificação estratégica, mensagens que entram e saem, linguagem e decisões de negócio. Para ver como os contextos se ligam, veja o [mapa de contextos](mapa-de-contextos.md).
+> Um Bounded Context Canvas por bounded context, no modelo do [DDD Crew](https://github.com/ddd-crew/bounded-context-canvas). Mostra cada contexto **por dentro**: propósito, classificação estratégica, mensagens que entram e saem, linguagem e decisões de negócio. Para ver como os contextos se ligam, veja o [Bounded Context Map](bounded-context-map.md).
 >
 > Gerado por [`tools/bounded-context-canvas.py`](../../tools/bounded-context-canvas.py). Ao mudar uma regra, atualize os dados no script e rode `python3 tools/bounded-context-canvas.py`.
 
 """
-(out/"bounded-context-canvas.md").write_text(head+"\n---\n\n".join(md(c) for c in CTX),encoding="utf-8")
-for c in CTX: (out/f"img/canvas-{c['id']}.html").write_text(page(c),encoding="utf-8")
+(out/"bounded-context.md").write_text(head+"\n---\n\n".join(md(c) for c in CTX),encoding="utf-8")
+
+# PNG: cada canvas vira uma página HTML temporária, fotografada com Playwright (Node).
+SHOT_JS = """
+const { chromium } = require('playwright');
+const jobs = JSON.parse(process.argv[1]);
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1500, height: 800 }, deviceScaleFactor: 2 });
+  for (const [src, dest] of jobs) {
+    await page.goto('file://' + src);
+    await page.locator('.c').screenshot({ path: dest });
+  }
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+with tempfile.TemporaryDirectory() as tmp:
+    jobs=[]
+    for c in CTX:
+        src=pathlib.Path(tmp)/f"canvas-{c['id']}.html"
+        src.write_text(page(c),encoding="utf-8")
+        jobs.append([str(src), str(out/f"img/canvas-{c['id']}.png")])
+    subprocess.run(["node","-e",SHOT_JS,json.dumps(jobs)],check=True,cwd=tmp)
 print("ok")
