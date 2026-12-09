@@ -1,12 +1,12 @@
-# Mapa de contextos: Conexão Solidária
+# Bounded Context Map: Conexão Solidária
 
 > Fase 1 (negócio). Os contextos, agregados e eventos vêm do Event Storming ([`event-storming.md`](event-storming.md)). Os nomes em inglês seguem `CONTEXTO.md`, seção 9.
 
 ## Diagrama
 
-![Mapa de contextos](img/context-map.png)
+![Bounded Context Map](img/context-map.png)
 
-Notação clássica de DDD, gerada com o [Context Mapper](https://contextmapper.org) a partir de [`context-map/conexao-solidaria.cml`](context-map/conexao-solidaria.cml) (versão vetorial: [`img/context-map.svg`](img/context-map.svg)). Em cada ponta da linha: **U** = upstream (fornece), **D** = downstream (consome) e o padrão de integração daquele lado.
+Notação clássica de DDD, gerada com o [Context Mapper](https://contextmapper.org) a partir de [`context-map/conexao-solidaria.cml`](context-map/conexao-solidaria.cml). Em cada ponta da linha: **U** = upstream (fornece), **D** = downstream (consome) e o padrão de integração daquele lado.
 
 | Sigla | Padrão | No nosso caso |
 |---|---|---|
@@ -16,9 +16,9 @@ Notação clássica de DDD, gerada com o [Context Mapper](https://contextmapper.
 | ACL | Anticorruption Layer | Camada que traduz o modelo externo (Keycloak, gateway) para o nosso |
 | P | Partnership | Campaigns e Donations evoluem juntos, trocando eventos nos dois sentidos |
 
-Para regerar a imagem (Java 17+ e Graphviz): `cm generate -i docs/negocio/context-map/conexao-solidaria.cml -g context-map -o docs/negocio/img` com o [Context Mapper CLI](https://github.com/ContextMapper/context-mapper-cli) e renomear a saída para `context-map.png`/`.svg`.
+Para regerar a imagem (Java 17+ e Graphviz): `cm generate -i docs/negocio/context-map/conexao-solidaria.cml -g context-map -o docs/negocio/img` com o [Context Mapper CLI](https://github.com/ContextMapper/context-mapper-cli) e renomear a saída para `context-map.png` (descarte o `.svg`: a pasta `img/` guarda só PNG).
 
-Cada contexto por dentro (propósito, mensagens, linguagem e decisões) está nos [Bounded Context Canvas](bounded-context-canvas.md).
+Cada contexto por dentro (propósito, mensagens, linguagem e decisões) está em [Bounded Contexts](bounded-context.md) (Bounded Context Canvas).
 
 ## Contextos
 

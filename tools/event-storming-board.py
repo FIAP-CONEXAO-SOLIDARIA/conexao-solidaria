@@ -1,10 +1,15 @@
-"""Gera o quadro de Event Storming (SVG) a partir do modelo do Qlerify.
+"""Gera o quadro de Event Storming (PNG) a partir do modelo do Qlerify.
 
 Os dados abaixo espelham o workflow `solidario` no Qlerify (posições [coluna, linha],
 raias, comandos, read models, hotspots e conexões). Ao mudar o quadro no Qlerify,
 atualize esta lista e rode:  python3 tools/event-storming-board.py
-Saída: docs/negocio/img/event-storming-board.svg
+Saída: docs/negocio/img/event-storming-board.png
+O quadro é desenhado em SVG num arquivo temporário e convertido para PNG com
+Playwright (Node + Chromium); o SVG não fica no repositório.
 """
+import os
+import subprocess
+import tempfile
 from html import escape
 from pathlib import Path
 
@@ -232,6 +237,24 @@ out.append(txt(20, ly + 46, "Regras de negócio (Given-When-Then) e decisões: d
                "e CONTEXTO.md, seção 6.", 12, color=C["muted"], anchor="start"))
 out.append("</svg>")
 
-dest = Path(__file__).resolve().parent.parent / "docs/negocio/img/event-storming-board.svg"
-dest.write_text("\n".join(out), encoding="utf-8")
-print(f"ok: {dest} ({W}x{H})")
+# SVG temporário -> PNG com Playwright (Node).
+SHOT_JS = """
+const fs = require('fs');
+const { chromium } = require('playwright');
+const [src, dest, scale] = process.argv.slice(1);
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ deviceScaleFactor: Number(scale) });
+  await page.setContent('<html><body style="margin:0">' + fs.readFileSync(src, 'utf8') + '</body></html>');
+  await page.locator('svg').first().screenshot({ path: dest });
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+SCALE = 2  # deviceScaleFactor: PNG com o dobro da resolução do SVG
+
+dest = Path(__file__).resolve().parent.parent / "docs/negocio/img/event-storming-board.png"
+with tempfile.TemporaryDirectory() as tmp:
+    src = os.path.join(tmp, "event-storming-board.svg")
+    Path(src).write_text("\n".join(out), encoding="utf-8")
+    subprocess.run(["node", "-e", SHOT_JS, src, str(dest), str(SCALE)], check=True, cwd=tmp)
+print(f"ok: {dest} ({W}x{H}, escala {SCALE}x)")

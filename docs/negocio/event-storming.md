@@ -4,13 +4,13 @@
 > O quadro de negócio está em português; o que vira código está em inglês (ver `CONTEXTO.md`, seção 9).
 > As decisões e os motivos de cada regra estão em `CONTEXTO.md`, seção 6.
 
-**Spec completa (export do Qlerify):** [`qlerify-domain-model.json`](../../qlerify-domain-model.json) · **Quadro interativo no Qlerify:** [abrir o workflow `solidario`](https://app.qlerify.com/workflow/06c6cdfd-1fbd-4e59-84e7-981e6d9e91cd/78d764ff-f6d8-4ca2-9b4e-54f5308b4807?selectedTab=0)
+**Spec completa (export do Qlerify):** [`qlerify/qlerify-domain-model.json`](qlerify/qlerify-domain-model.json) · **Quadro interativo no Qlerify:** [abrir o workflow `solidario`](https://app.qlerify.com/workflow/06c6cdfd-1fbd-4e59-84e7-981e6d9e91cd/78d764ff-f6d8-4ca2-9b4e-54f5308b4807?selectedTab=0)
 
 ## Quadro
 
-[![Quadro de Event Storming](img/event-storming-board.svg)](img/event-storming-board.svg)
+[![Quadro de Event Storming](img/event-storming-board.png)](img/event-storming-board.png)
 
-Clique na imagem para ampliar. Versão PNG (para slides e para o vídeo): [`img/event-storming-board.png`](img/event-storming-board.png).
+Clique na imagem para ampliar.
 
 Cada raia é um ator; o tempo corre da esquerda para a direita. Em cada passo: 🟩 read model (o que o ator vê antes de agir) → 🟦 comando → 🟧 evento, com a etiqueta 🟨 do agregado e do bounded context. 🟪 losangos são decisões, 🟥 marca hotspots já resolvidos e ⬜ cinza é fora do MVP.
 
@@ -39,7 +39,7 @@ O quadro é gerado por [`tools/event-storming-board.py`](../../tools/event-storm
 | Campanhas (`Campaigns`) | Core | `Campaign` (+ painel público como read model) | API de Campanhas |
 | Doações (`Donations`) | Core | `Donation` | API que recebe a intenção + Worker |
 
-Relações entre os contextos: [mapa de contextos](mapa-de-contextos.md). Cada contexto por dentro: [Bounded Context Canvas](bounded-context-canvas.md).
+Relações entre os contextos: [Bounded Context Map](bounded-context-map.md). Cada contexto por dentro: [Bounded Contexts](bounded-context.md) (Bounded Context Canvas).
 
 ## 2. Fluxo principal
 

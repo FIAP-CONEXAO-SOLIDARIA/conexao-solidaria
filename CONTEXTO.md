@@ -147,7 +147,7 @@
 | 2026-12-08 | **BPMN é visão de negócio**: raias por papel (Doador, Gestor ONG, Plataforma) e Gateway como pool externo; sem API/Worker nem detalhes assíncronos. A checagem "Campanha aceita doação?" aparece uma vez; a segunda conferência no Worker e a "Doação Rejeitada" ficam para a Fase 2 (diagrama de sequência/ADR) | BPMN é escrito por uma pessoa de negócio; arquitetura muda sem mudar o processo |
 | 2026-12-08 | Doação e Ciclo de Vida da Campanha num **único `.bpmn`** (três pools), colorido por tipo de elemento e por raia | Pedido do grupo: um arquivo só para apresentar |
 | 2026-12-08 | Bounded contexts documentados com **Bounded Context Canvas** (DDD Crew) e **mapa de contextos no Context Mapper** (U/D, OHS, PL, CF, ACL, Partnership) | O diagrama Mermaid anterior não mostrava os padrões de relação |
-| 2026-12-08 | Spec oficial do Qlerify versionada em `qlerify-domain-model.json` (raiz), via *Push spec to GitHub* | Guardar a fonte bruta do Event Storming (decisões, hotspots, critérios), não só o resumo em Markdown |
+| 2026-12-08 | Spec oficial do Qlerify versionada em `docs/negocio/qlerify/qlerify-domain-model.json` (originalmente na raiz), via *Push spec to GitHub* | Guardar a fonte bruta do Event Storming (decisões, hotspots, critérios), não só o resumo em Markdown |
 
 ## 7. Diário de bordo
 
@@ -180,7 +180,7 @@
   - [ ] Mapa de contextos (diagrama)
   - [ ] ADR: Keycloak como provedor de identidade
 - **Atualização (mesmo dia):** modelo do Qlerify exportado para [`docs/negocio/event-storming.md`](docs/negocio/event-storming.md): raias, fases, bounded contexts, fluxo em Mermaid, eventos com comando/read model, entidades, regras Given-When-Then e extensões ao enunciado. Mergeado na `main`.
-- **Atualização (mesmo dia):** quadro visual do Event Storming (raias × fases, com comando, read model, agregado, decisões e hotspots, igual ao Qlerify) em `docs/negocio/img/event-storming-board.svg` e `.png`, gerado por `tools/event-storming-board.py`; link do Qlerify no topo de `docs/negocio/event-storming.md`.
+- **Atualização (mesmo dia):** quadro visual do Event Storming (raias × fases, com comando, read model, agregado, decisões e hotspots, igual ao Qlerify) em `docs/negocio/img/event-storming-board.png` (o `.svg` saiu do repositório em 2026-12-08), gerado por `tools/event-storming-board.py`; link do Qlerify no topo de `docs/negocio/event-storming.md`.
 - **Atualização (mesmo dia):** estorno passa pelo gateway: Campanha Cancelada → **Estorno Solicitado** (raia do Gateway, `RequestRefund`) → **Doação Estornada** (Worker, `ConfirmRefund`, quando o gateway confirma). Sem "Estorno Recusado": no gateway simulado o estorno de pagamento aprovado sempre funciona; falha é retry técnico.
 - **Atualização (mesmo dia):** eventos de consulta/projeção ligados a um contexto ("Painel de Transparência Atualizado" e "Consultado" → Campaigns; "Minhas Doações Consultadas" → Donations). Raias reorganizadas: atores humanos em cima (Visitante, Doador, Gestor ONG) e, embaixo, "[Sistema] Plataforma (API)", "[Sistema] Worker de Doações" e "[Externo] Gateway de Pagamento (simulado)" (o Qlerify não diferencia tipos de raia).
 - **Atualização (mesmo dia):** read models por passo: `GetCampaignDetails` (editar, mudar status, doar), `ListManagerCampaigns` (lista de gestão, inclusive inativas), `ListExpiredActiveCampaigns` (agendador da conclusão por prazo), `GetCampaignDonationStatus` (Worker confere a campanha antes de cobrar), `ListPaidDonationsByCampaign` (estorno), além de `ListTransparencyPanelCampaigns` (também antes de doar) e `MyDonations`. Login, cadastro e criação de campanha não têm read model (formulário vazio). Process Level concluído no Qlerify.
@@ -201,11 +201,17 @@
 - **Atualização (mesmo dia):** decidido Keycloak para identidade. No Qlerify, o evento virou "Gestor ONG Provisionado (realm import)", o hotspot foi marcado como resolvido e entrou o evento "Gestor ONG Convidado".
 
 ### 2026-12-08: BPMN, mapa de contextos e canvases
-- **Feito:** BPMN único em [`docs/negocio/bpmn/conexao-solidaria.bpmn`](docs/negocio/bpmn/conexao-solidaria.bpmn) (pools Doação, Gateway de Pagamento e Ciclo de Vida da Campanha), gerado e validado com a skill **Miragon bpmn-cli** (`.agents/skills/bpmn`), legenda em `docs/negocio/bpmn/README.md`. Mapa de contextos refeito com o **Context Mapper** ([`docs/negocio/mapa-de-contextos.md`](docs/negocio/mapa-de-contextos.md), fonte em `docs/negocio/context-map/conexao-solidaria.cml`). **Bounded Context Canvas** dos 3 contextos ([`docs/negocio/bounded-context-canvas.md`](docs/negocio/bounded-context-canvas.md), gerados por `tools/bounded-context-canvas.py`). Índice da Fase 1 em [`docs/negocio/README.md`](docs/negocio/README.md) com a referência ao Qlerify. Spec do Qlerify em `qlerify-domain-model.json`. PR #2 fechado (conteúdo incorporado).
+- **Feito:** BPMN único em [`docs/negocio/bpmn/conexao-solidaria.bpmn`](docs/negocio/bpmn/conexao-solidaria.bpmn) (pools Doação, Gateway de Pagamento e Ciclo de Vida da Campanha), gerado e validado com a skill **Miragon bpmn-cli** (`.agents/skills/bpmn`), legenda em `docs/negocio/bpmn/README.md`. Mapa de contextos refeito com o **Context Mapper** ([`docs/negocio/bounded-context-map.md`](docs/negocio/bounded-context-map.md), fonte em `docs/negocio/context-map/conexao-solidaria.cml`). **Bounded Context Canvas** dos 3 contextos ([`docs/negocio/bounded-context.md`](docs/negocio/bounded-context.md), gerados por `tools/bounded-context-canvas.py`). Índice da Fase 1 em [`docs/negocio/README.md`](docs/negocio/README.md) com a referência ao Qlerify. Spec do Qlerify em `docs/negocio/qlerify/qlerify-domain-model.json`. PR #2 fechado (conteúdo incorporado).
 - **Skills no repo:** `find-skills` e `bpmn` (`.agents/skills/`, `skills-lock.json`). A Miragon bpmn-cli exige Node 24.
 - **Próximos passos:**
   - [ ] ADR 0001: Keycloak como provedor de identidade (`docs/arquitetura/adr/`)
   - [ ] Fase 2: diagrama de arquitetura, sequência da doação assíncrona (segunda conferência, webhook do Pix, retry/DLQ), bancos e broker
+
+### 2026-12-09: Organização de `docs/negocio`
+- **Feito:** imagens só em PNG (saíram `context-map.svg`, `event-storming-board.svg` e os `canvas-*.html`; os scripts em `tools/` geram o PNG direto). MDs renomeados: `bounded-context-canvas.md` → [`bounded-context.md`](docs/negocio/bounded-context.md) e `mapa-de-contextos.md` → [`bounded-context-map.md`](docs/negocio/bounded-context-map.md). Spec do Qlerify movida da raiz para `docs/negocio/qlerify/`. README da Fase 1 com a seção "Estrutura da pasta".
+- **Atenção:** no próximo *Push spec to GitHub* do Qlerify, informar o caminho `docs/negocio/qlerify/qlerify-domain-model.json` (ou mover o arquivo se ele cair na raiz).
+- **Próximos passos:**
+  - [ ] ADR 0001: Keycloak como provedor de identidade (`docs/arquitetura/adr/`)
 
 ## 8. Glossário (linguagem ubíqua)
 
