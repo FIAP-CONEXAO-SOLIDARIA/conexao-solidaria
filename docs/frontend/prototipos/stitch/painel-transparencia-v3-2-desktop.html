@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conexão Solidária — Painel de Transparência</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary": "#00546b",
+            "on-tertiary-container": "#bdeaff",
+            "error": "#ba1a1a",
+            "tertiary-container": "#0a6e8a",
+            "on-secondary": "#ffffff",
+            "primary-fixed": "#baeaff",
+            "on-surface-variant": "#3f484d",
+            "tertiary-fixed-dim": "#84d1f0",
+            "surface-container-low": "#f3f3f5",
+            "surface-dim": "#d9dadc",
+            "inverse-surface": "#2f3132",
+            "surface-container-highest": "#e2e2e4",
+            "inverse-primary": "#84d1f0",
+            "outline": "#6f787d",
+            "primary-fixed-dim": "#84d1f0",
+            "secondary-fixed-dim": "#c7c6cb",
+            "on-error": "#ffffff",
+            "on-primary-container": "#bdeaff",
+            "surface-tint": "#006782",
+            "on-tertiary": "#ffffff",
+            "surface-bright": "#f9f9fb",
+            "on-primary-fixed": "#001f29",
+            "error-container": "#ffdad6",
+            "secondary-container": "#e0dfe4",
+            "on-error-container": "#93000a",
+            "on-surface": "#1a1c1d",
+            "inverse-on-surface": "#f0f0f2",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-container": "#626267",
+            "on-tertiary-fixed": "#001f29",
+            "on-secondary-fixed-variant": "#46464b",
+            "on-secondary-fixed": "#1a1b1f",
+            "on-background": "#1a1c1d",
+            "on-tertiary-fixed-variant": "#004d62",
+            "surface-container-high": "#e8e8ea",
+            "surface": "#f9f9fb",
+            "primary": "#00546b",
+            "tertiary-fixed": "#baeaff",
+            "on-primary-fixed-variant": "#004d62",
+            "surface-variant": "#e2e2e4",
+            "surface-container": "#eeeef0",
+            "secondary": "#5e5e63",
+            "primary-container": "#0a6e8a",
+            "outline-variant": "#bfc8cd",
+            "background": "#f9f9fb",
+            "secondary-fixed": "#e3e2e7",
+            "on-primary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-md": ["Inter"],
+            "label-lg": ["Inter"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<header class="fixed top-0 left-0 w-full z-50 bg-white/72 backdrop-blur-xl backdrop-saturate-150 border-b border-black/[0.06]">
+<div class="flex justify-between items-center w-full max-w-[1200px] mx-auto px-6 py-4">
+<a class="flex items-center gap-2 text-on-surface font-title-lg text-title-lg font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-1" href="#">
+<span class="material-symbols-outlined text-on-surface" data-icon="volunteer_activism">volunteer_activism</span>
+<span>Conexão Solidária</span>
+</a>
+<nav class="flex items-center gap-6">
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-2 py-1" href="#campanhas">Campanhas</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-2 py-1" href="login.html">Entrar</a>
+<a class="bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2 rounded-full hover:bg-primary transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" href="cadastro-doador.html">Cadastrar</a>
+</nav>
+</div>
+</header>
+<main class="max-w-[1200px] mx-auto px-6 pt-32 pb-20">
+<section class="text-center max-w-3xl mx-auto pt-8 pb-20">
+<h1 class="font-headline-lg text-headline-lg md:text-[56px] md:leading-[64px] tracking-tight text-on-surface">
+        Cada real,<br/>à vista.
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-6 max-w-xl mx-auto">
+        Veja quanto cada campanha já arrecadou, em tempo real.
+      </p>
+<div class="mt-16 flex flex-col sm:flex-row justify-center items-center gap-10 sm:gap-16">
+<div>
+<div class="font-headline-lg text-headline-lg md:text-[40px] md:leading-[48px] text-on-surface tracking-tight">R$ 184.320</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-1">arrecadados este mês</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg md:text-[40px] md:leading-[48px] text-on-surface tracking-tight">1.248</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-1">doações</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg md:text-[40px] md:leading-[48px] text-on-surface tracking-tight">6</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-1">campanhas em andamento</div>
+</div>
+</div>
+</section>
+<section class="mb-16">
+<article class="group bg-surface-container-lowest rounded-3xl overflow-hidden border border-black/[0.06] grid grid-cols-1 lg:grid-cols-12 items-center">
+<div class="lg:col-span-5 aspect-video overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover transition-transform duration-500 " data-alt="A warm, natural-light photograph of young Brazilian children reading colorful books together at a wooden table in a bright, airy community classroom. Soft morning sunlight streams through large windows, creating a calm, hopeful, and trustworthy institutional atmosphere. The color palette features clean whites, warm wood tones, and subtle accents of deep teal, with no text or watermarks anywhere in the image." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDK1EEKRa4vaenTvp3dUEa0u41obeESaZLOdj664fF9_Gs2xKNatCNbiVwCqz2hI9U_NVXcUQLBthAOyRYlrCaivCUlKX7w_1F_XMn3OvhOSD_pYC4D6tpbXnyFSimQlfl41Li7JJcpyUKxpmKracItLKm5XGGdYKyQpHrUFRGkZTg1zK96E3K4w3teVSmBdSgHhwR4NzjsYFgV6YHTcpS5arCtOUH0eL5h-tl2Q-0wXAB0rZU2KcMWyOMZej-Nspo"/>
+</div>
+<div class="lg:col-span-7 p-6 lg:px-8 lg:py-6 flex flex-col justify-between bg-surface-container-lowest">
+<div>
+<div class="inline-flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-2">
+              Material escolar para 2027
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1.5">
+              Cadernos, mochilas e livros para 320 crianças iniciarem o ano letivo.
+            </p>
+</div>
+<div class="mt-4">
+<div class="flex items-baseline gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">R$ 32.400</span>
+<span class="font-body-md text-body-md text-on-surface-variant">de R$ 50.000</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-2.5">
+<div class="h-full bg-primary-container rounded-full" style="width: 65%;"></div>
+</div>
+<div class="flex justify-between items-center mt-2">
+<span class="font-label-lg text-label-lg text-on-surface">65%</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Termina em 12/03/2027</span>
+</div>
+<div class="mt-4">
+<button class="w-full sm:w-auto bg-primary-container text-on-primary font-label-lg text-label-lg px-7 py-2 rounded-full hover:bg-primary transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" type="button">
+                Doar
+              </button>
+</div>
+</div>
+</div>
+</article>
+</section>
+<section class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6" id="campanhas">
+<h2 class="font-headline-md text-headline-md text-on-surface">Campanhas</h2>
+<div class="flex flex-wrap items-center gap-4 sm:gap-6">
+<div aria-label="Filtrar campanhas" class="inline-flex bg-surface-container-low p-1 rounded-full" role="tablist">
+<button aria-selected="true" class="px-4 py-1.5 rounded-full font-label-lg text-label-lg bg-surface-container-lowest text-on-surface shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" id="tab-andamento" role="tab" type="button">
+            Em andamento
+          </button>
+<button aria-selected="false" class="px-4 py-1.5 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" id="tab-encerradas" role="tab" type="button">
+            Encerradas
+          </button>
+</div>
+<label class="inline-flex items-center gap-3 cursor-pointer select-none">
+<span class="font-body-md text-body-md text-on-surface-variant">Mostrar encerradas</span>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-primary-container transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" id="toggle-encerradas" role="switch" type="button">
+<span class="translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest shadow-sm transition duration-200 mt-0.5 ml-0.5"></span>
+</button>
+</label>
+<div class="flex items-center gap-2">
+<button aria-label="Campanha anterior" class="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary/40 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" id="btn-prev" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<button aria-label="Próxima campanha" class="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary/40 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" id="btn-next" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+<section class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 mb-16 [&amp;::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" id="grid-andamento"><article class="group w-[280px] shrink-0 snap-start rounded-3xl overflow-hidden bg-surface-container-lowest border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-transform duration-300 hover:-translate-y-0.5 flex flex-col"><img class="w-full aspect-[4/3] object-cover" data-alt="A bright, candid natural-light photograph of a clean, welcoming children's playroom being painted and organized by volunteers, with wooden toys and soft cushions visible. The scene is bathed in soft daylight, conveying warmth, care, and transparency in a minimalist, institutional photography style with clean whites and subtle teal tones, without any text on the image." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqSVJUyqJ5wStItGNNpMgXJ1cSNwsxEI1y5o1-RYSxNZTbbII7yl6MTXkdK4D047VoVcFIFlyfDO6rGyAg8raoIYjtFTsgtLOOy1SXiHvTkY72KqhNHwKHJPAysK6Urd60Sn0yhg5zcTuRFT88ZUARSZeM_FBBeMVtdt6hale1NohlSEsB7K0xYosci9UD0VJedH5JhZejsalhm7BL5v2WM0szX7OYNBQRqJHrukDxV6zKRf-iVB_sJcXLbYCCXyo"/><div class="p-5 flex flex-col flex-1 justify-between"><div><div class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60"></span><span class="font-label-md text-label-md text-on-surface-variant">Ativa</span></div><h3 class="font-title-lg text-title-lg text-on-surface mt-1 leading-snug">Reforma da brinquedoteca</h3></div><div class="mt-3"><div class="flex items-baseline gap-1.5"><span class="font-headline-sm text-headline-sm text-on-surface">R$ 44.000</span><span class="font-label-md text-label-md text-on-surface-variant">de R$ 50.000</span></div><div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-2"><div class="h-full bg-primary-container rounded-full" style="width: 88%;"></div></div><div class="flex justify-between items-center mt-1.5"><span class="font-label-lg text-label-lg text-on-surface">88%</span></div><div class="mt-3"><button class="w-full bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2 rounded-full hover:bg-primary transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" type="button">Doar</button></div></div></div></article><article class="group w-[280px] shrink-0 snap-start rounded-3xl overflow-hidden bg-surface-container-lowest border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-transform duration-300 hover:-translate-y-0.5 flex flex-col"><img class="w-full aspect-[4/3] object-cover" data-alt="A calm, natural-light photograph of neatly organized staple food baskets with grains, rice, and fresh produce on a clean wooden counter in a bright community pantry. The image has a slightly muted, serene tone with soft daylight, emphasizing dignity, organization, and transparency without any text or logos." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1f_IFPimsFHKD8M6qB4SjfxtjGM513JrqHZprZEApmZi1ZATjVq88vjOj4ejUay8xq7OlGc980rW19t1eybqeZwpqR6VE4mz4cnFUAU7zuoyNUOdZQcItws7Hl8WrHQYd9cyx7E5zrH6mjjP1r50pX9jJdNeKD5jllGgMGlk1TIKQQG2STgU4IC3n_gQWqYapYr56B0rgDA9ek3Bh_GdHAI9-pk6VPwDj6owgbCzWx64TZEJvIUloPwB8X8fQyjo"/><div class="p-5 flex flex-col flex-1 justify-between"><div><div class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60"></span><span class="font-label-md text-label-md text-on-surface-variant">Pausada</span></div><h3 class="font-title-lg text-title-lg text-on-surface mt-1 leading-snug">Cestas básicas para famílias</h3></div><div class="mt-3"><div class="flex items-baseline gap-1.5"><span class="font-headline-sm text-headline-sm text-on-surface">R$ 16.000</span><span class="font-label-md text-label-md text-on-surface-variant">de R$ 40.000</span></div><div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-2"><div class="h-full bg-primary-container rounded-full" style="width: 40%;"></div></div><div class="flex justify-between items-center mt-1.5"><span class="font-label-lg text-label-lg text-on-surface">40%</span></div><div class="mt-3"><button class="w-full bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg px-5 py-2 rounded-full cursor-not-allowed" disabled="" type="button">Indisponível</button></div></div></div></article><article class="group w-[280px] shrink-0 snap-start rounded-3xl overflow-hidden bg-surface-container-lowest border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-transform duration-300 hover:-translate-y-0.5 flex flex-col"><img class="w-full aspect-[4/3] object-cover" data-alt="A warm, natural-light photograph of neatly wrapped gift boxes and wooden toys arranged on a clean white table in a sunlit community center, ready for children's holiday celebrations. The lighting is soft and inviting, reflecting a trustworthy, serene institutional aesthetic with clean whites and muted natural tones, with no text in the image." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6FReQ5GsCrWLVLe9ntPqWfyD6rHgB45_ov1-0OXb1EdJgmeJSqKjZQWuVt6KiLfNvMvehznqsT3qODwoa8wPttef1Z04Fx35OcFGmp-vX5uF1U1V8KXI2ufdu_eL14UExXUp3LKuFMRkQCHQKdjabSuRZzl8Epb312PCxWg7Tf3xev6_MahClSoBE4iY1HfI8Hrx2U-i7fFGiusC4pFsJ3N5UQOxHILCli1xyq4sjTttWBzbkSHrvRYvE0I7XuxM"/><div class="p-5 flex flex-col flex-1 justify-between"><div><div class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60"></span><span class="font-label-md text-label-md text-on-surface-variant">Ativa</span></div><h3 class="font-title-lg text-title-lg text-on-surface mt-1 leading-snug">Natal Solidário</h3></div><div class="mt-3"><div class="flex items-baseline gap-1.5"><span class="font-headline-sm text-headline-sm text-on-surface">R$ 33.600</span><span class="font-label-md text-label-md text-on-surface-variant">de R$ 30.000</span></div><div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-2"><div class="h-full bg-primary-container rounded-full" style="width: 100%;"></div></div><div class="flex justify-between items-center mt-1.5"><span class="font-label-lg text-label-lg text-on-surface">112%</span><span class="font-label-md text-label-md text-on-surface-variant">Meta superada</span></div><div class="mt-3"><button class="w-full bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2 rounded-full hover:bg-primary transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" type="button">Doar</button></div></div></div></article><article class="group w-[280px] shrink-0 snap-start rounded-3xl overflow-hidden bg-surface-container-lowest border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-transform duration-300 hover:-translate-y-0.5 flex flex-col"><img class="w-full aspect-[4/3] object-cover" data-alt="A calm, natural-light photograph of open colorful books, notebooks, and wooden pencils arranged neatly on a bright wooden table in a sunlit community study room, with no close-up faces or text." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDK1EEKRa4vaenTvp3dUEa0u41obeESaZLOdj664fF9_Gs2xKNatCNbiVwCqz2hI9U_NVXcUQLBthAOyRYlrCaivCUlKX7w_1F_XMn3OvhOSD_pYC4D6tpbXnyFSimQlfl41Li7JJcpyUKxpmKracItLKm5XGGdYKyQpHrUFRGkZTg1zK96E3K4w3teVSmBdSgHhwR4NzjsYFgV6YHTcpS5arCtOUH0eL5h-tl2Q-0wXAB0rZU2KcMWyOMZej-Nspo"/><div class="p-5 flex flex-col flex-1 justify-between"><div><div class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60"></span><span class="font-label-md text-label-md text-on-surface-variant">Ativa</span></div><h3 class="font-title-lg text-title-lg text-on-surface mt-1 leading-snug">Aulas de reforço e leitura</h3></div><div class="mt-3"><div class="flex items-baseline gap-1.5"><span class="font-headline-sm text-headline-sm text-on-surface">R$ 6.900</span><span class="font-label-md text-label-md text-on-surface-variant">de R$ 30.000</span></div><div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-2"><div class="h-full bg-primary-container rounded-full" style="width: 23%;"></div></div><div class="flex justify-between items-center mt-1.5"><span class="font-label-lg text-label-lg text-on-surface">23%</span></div><div class="mt-3"><button class="w-full bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2 rounded-full hover:bg-primary transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" type="button">Doar</button></div></div></div></article><article class="group w-[280px] shrink-0 snap-start rounded-3xl overflow-hidden bg-surface-container-lowest border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-transform duration-300 hover:-translate-y-0.5 flex flex-col"><img class="w-full aspect-[4/3] object-cover" data-alt="A gentle, natural-light photograph of a friendly pediatric dental clinic room with clean white surfaces, a child-sized chair, and soft daylight coming through a window, without identifiable close-up faces. The atmosphere is calm, hygienic, and reassuring, matching a clean institutional light-mode palette with subtle teal accents and no text." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAtSFST2BoTejP6eGXWoeEUXxSwuZek_F19j4oZQ02Gg6aAobxi4oM0nBTy-qK5Leoe2aQhNaY9XBz2pNfBwwKdOZu3emO-K6edWAOw2D_nPvMXc8S6stHtPD1Gg0D4nMrLlBZ-WUAj2a6kOcj_XSad5iUN2yRCdy8VfgJ0G-AJqkAn0kydXQHna_QD2c7MTOXdVd0jTOmS9LJxh2gV6nhcOQzjQpiPSaUCH8a-5nU6YNIt1C9PA6SnXp2-LrT-As"/><div class="p-5 flex flex-col flex-1 justify-between"><div><div class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60"></span><span class="font-label-md text-label-md text-on-surface-variant">Ativa</span></div><h3 class="font-title-lg text-title-lg text-on-surface mt-1 leading-snug">Atendimento odontológico infantil</h3></div><div class="mt-3"><div class="flex items-baseline gap-1.5"><span class="font-headline-sm text-headline-sm text-on-surface">R$ 22.950</span><span class="font-label-md text-label-md text-on-surface-variant">de R$ 45.000</span></div><div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-2"><div class="h-full bg-primary-container rounded-full" style="width: 51%;"></div></div><div class="flex justify-between items-center mt-1.5"><span class="font-label-lg text-label-lg text-on-surface">51%</span></div><div class="mt-3"><button class="w-full bg-primary-container text-on-primary font-label-lg text-label-lg px-5 py-2 rounded-full hover:bg-primary transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" type="button">Doar</button></div></div></div></article></section>
+<section class="mb-20" id="lista-encerradas">
+<h3 class="font-title-lg text-title-lg text-on-surface mb-6">Encerradas</h3>
+<div class="bg-surface-container-lowest rounded-xl px-8 divide-y divide-outline-variant/40">
+<div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="flex items-center gap-4">
+<span class="font-body-lg text-body-lg font-medium text-on-surface">Inverno Quentinho 2026</span>
+<span class="inline-flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Concluída</span>
+</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant">R$ 27.900 arrecadados · meta atingida</span>
+</div>
+<div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="flex items-center gap-4">
+<span class="font-body-lg text-body-lg font-medium text-on-surface">Passeio ao parque</span>
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Cancelada</span>
+</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant">Todas as doações foram estornadas aos doadores.</span>
+</div>
+</div>
+</section>
+</main>
+<footer class="border-t border-black/[0.06]">
+<div class="max-w-[1200px] mx-auto px-6 py-10 flex flex-col sm:flex-row justify-between items-center gap-4">
+<span class="font-label-lg text-label-lg text-on-surface">ONG Esperança Solidária</span>
+<div class="flex items-center gap-6">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1" href="#como-usamos">Como usamos as doações</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1" href="#prestacao-contas">Prestação de contas</a>
+</div>
+</div>
+</footer>
+<script>
+    const tabAndamento = document.getElementById('tab-andamento');
+    const tabEncerradas = document.getElementById('tab-encerradas');
+    const toggleEncerradas = document.getElementById('toggle-encerradas');
+    const gridAndamento = document.getElementById('grid-andamento');
+    const listaEncerradas = document.getElementById('lista-encerradas');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+
+    let showEncerradas = true;
+
+    function updateToggleUI(active) {
+      const knob = toggleEncerradas.querySelector('span');
+      toggleEncerradas.setAttribute('aria-checked', String(active));
+      if (active) {
+        toggleEncerradas.classList.remove('bg-surface-container-highest');
+        toggleEncerradas.classList.add('bg-primary-container');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+        listaEncerradas.classList.remove('hidden');
+      } else {
+        toggleEncerradas.classList.remove('bg-primary-container');
+        toggleEncerradas.classList.add('bg-surface-container-highest');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+        listaEncerradas.classList.add('hidden');
+      }
+    }
+
+    toggleEncerradas.addEventListener('click', () => {
+      showEncerradas = !showEncerradas;
+      updateToggleUI(showEncerradas);
+    });
+
+    tabAndamento.addEventListener('click', () => {
+      tabAndamento.setAttribute('aria-selected', 'true');
+      tabEncerradas.setAttribute('aria-selected', 'false');
+      tabAndamento.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabAndamento.classList.remove('text-on-surface-variant');
+      tabEncerradas.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabEncerradas.classList.add('text-on-surface-variant');
+      gridAndamento.classList.remove('hidden');
+      if (showEncerradas) listaEncerradas.classList.remove('hidden');
+    });
+
+    tabEncerradas.addEventListener('click', () => {
+      tabEncerradas.setAttribute('aria-selected', 'true');
+      tabAndamento.setAttribute('aria-selected', 'false');
+      tabEncerradas.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabEncerradas.classList.remove('text-on-surface-variant');
+      tabAndamento.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabAndamento.classList.add('text-on-surface-variant');
+      gridAndamento.classList.add('hidden');
+      showEncerradas = true;
+      updateToggleUI(true);
+    });
+
+    btnPrev.addEventListener('click', () => {
+      gridAndamento.scrollBy({ left: -304, behavior: 'smooth' });
+    });
+
+    btnNext.addEventListener('click', () => {
+      gridAndamento.scrollBy({ left: 304, behavior: 'smooth' });
+    });
+  </script>
+</body></html>

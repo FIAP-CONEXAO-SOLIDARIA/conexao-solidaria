@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Gestão de campanhas — Conexão Solidária</title>
+<link rel="stylesheet" href="assets/estilo.css"/>
+<style>
+  .topo { display: flex; justify-content: space-between; align-items: flex-end; }
+  .filtros { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; margin-bottom: 16px; }
+  .busca { width: 280px; height: 40px; }
+  .mini { width: 120px; }
+  .acoes { display: flex; gap: 4px; justify-content: flex-end; }
+  .acoes .btn { color: var(--texto); }
+  .camp { display: flex; align-items: center; gap: 14px; font-weight: 500; }
+  .camp img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; }
+  .camp .sem { width: 56px; height: 42px; border-radius: 8px; background: var(--trilho); }
+  .tabela td:nth-child(3), .tabela td:nth-child(4) > div:first-child { white-space: nowrap; }
+</style>
+</head><body>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="painel-transparencia-v3-2-desktop.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Conexão Solidária <span class="legenda" style="font-weight:500;margin-left:6px">Gestão</span></a>
+  <nav class="nav-links"><a href="gestao-campanhas.html" aria-current="page" style="color:var(--texto-2)">Campanhas</a><a href="#">Gestores</a><span class="nav-user">Ana Ribeiro<span class="avatar">AR</span></span></nav>
+</div></header>
+
+<main class="pagina" style="padding-top:64px">
+  <div class="topo">
+    <div><h1>Campanhas</h1><p class="sub">7 campanhas · R$ 211.770 arrecadados no total</p></div>
+    <a class="btn btn-primario" href="campanha-nova.html">Nova campanha</a>
+  </div>
+
+  <div class="filtros">
+    <div class="segmentado" role="tablist">
+      <button class="ativo" role="tab" aria-selected="true">Todas</button><button role="tab">Ativas</button><button role="tab">Pausadas</button><button role="tab">Inativas</button><button role="tab">Encerradas</button>
+    </div>
+    <input class="entrada busca" type="search" placeholder="Buscar campanha" aria-label="Buscar campanha"/>
+  </div>
+
+  <div class="cartao" style="padding:4px 12px">
+    <table class="tabela">
+      <thead><tr><th>Campanha</th><th>Status</th><th>Período</th><th>Arrecadado</th><th class="dir">Ações</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><div class="camp"><img alt="" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqSVJUyqJ5wStItGNNpMgXJ1cSNwsxEI1y5o1-RYSxNZTbbII7yl6MTXkdK4D047VoVcFIFlyfDO6rGyAg8raoIYjtFTsgtLOOy1SXiHvTkY72KqhNHwKHJPAysK6Urd60Sn0yhg5zcTuRFT88ZUARSZeM_FBBeMVtdt6hale1NohlSEsB7K0xYosci9UD0VJedH5JhZejsalhm7BL5v2WM0szX7OYNBQRqJHrukDxV6zKRf-iVB_sJcXLbYCCXyo"/>Reforma da brinquedoteca</div></td>
+          <td><span class="status">Ativa</span></td><td class="num legenda">01/10/26 – 20/04/27</td>
+          <td><div class="num" style="font-size:14px">R$ 44.000 <span class="legenda">de R$ 50.000</span></div><div class="trilho mini" style="margin-top:6px"><span style="width:88%"></span></div></td>
+          <td><div class="acoes"><a class="btn btn-texto btn-peq" href="campanha-editar.html">Editar</a><button class="btn btn-texto btn-peq">Pausar</button><button class="btn btn-texto btn-peq">Concluir</button><button class="btn btn-texto btn-peq">Cancelar</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="camp"><img alt="" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1f_IFPimsFHKD8M6qB4SjfxtjGM513JrqHZprZEApmZi1ZATjVq88vjOj4ejUay8xq7OlGc980rW19t1eybqeZwpqR6VE4mz4cnFUAU7zuoyNUOdZQcItws7Hl8WrHQYd9cyx7E5zrH6mjjP1r50pX9jJdNeKD5jllGgMGlk1TIKQQG2STgU4IC3n_gQWqYapYr56B0rgDA9ek3Bh_GdHAI9-pk6VPwDj6owgbCzWx64TZEJvIUloPwB8X8fQyjo"/>Cestas básicas para famílias</div></td>
+          <td><span class="status">Pausada</span></td><td class="num legenda">15/08/26 – 15/02/27</td>
+          <td><div class="num" style="font-size:14px">R$ 16.000 <span class="legenda">de R$ 40.000</span></div><div class="trilho mini" style="margin-top:6px"><span style="width:40%"></span></div></td>
+          <td><div class="acoes"><a class="btn btn-texto btn-peq" href="campanha-editar.html">Editar</a><button class="btn btn-texto btn-peq">Retomar</button><button class="btn btn-texto btn-peq">Concluir</button><button class="btn btn-texto btn-peq">Cancelar</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="camp"><img alt="" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6FReQ5GsCrWLVLe9ntPqWfyD6rHgB45_ov1-0OXb1EdJgmeJSqKjZQWuVt6KiLfNvMvehznqsT3qODwoa8wPttef1Z04Fx35OcFGmp-vX5uF1U1V8KXI2ufdu_eL14UExXUp3LKuFMRkQCHQKdjabSuRZzl8Epb312PCxWg7Tf3xev6_MahClSoBE4iY1HfI8Hrx2U-i7fFGiusC4pFsJ3N5UQOxHILCli1xyq4sjTttWBzbkSHrvRYvE0I7XuxM"/>Natal Solidário</div></td>
+          <td><span class="status">Ativa</span></td><td class="num legenda">01/11/26 – 20/12/26</td>
+          <td><div class="num" style="font-size:14px">R$ 33.600 <span class="legenda">de R$ 30.000</span></div><div class="trilho mini" style="margin-top:6px"><span style="width:100%"></span></div></td>
+          <td><div class="acoes"><a class="btn btn-texto btn-peq" href="campanha-editar.html">Editar</a><button class="btn btn-texto btn-peq">Pausar</button><button class="btn btn-texto btn-peq">Concluir</button><button class="btn btn-texto btn-peq">Cancelar</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="camp"><span class="sem" aria-hidden="true"></span>Mutirão de leitura 2027</div></td>
+          <td><span class="status">Inativa</span></td><td class="num legenda">01/02/27 – 30/06/27</td>
+          <td><div class="num legenda" style="font-size:14px">R$ 0 de R$ 15.000</div></td>
+          <td><div class="acoes"><a class="btn btn-texto btn-peq" href="campanha-editar.html">Editar</a><button class="btn btn-secundario btn-peq">Ativar</button><button class="btn btn-texto btn-peq">Cancelar</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="camp"><img alt="" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAtSFST2BoTejP6eGXWoeEUXxSwuZek_F19j4oZQ02Gg6aAobxi4oM0nBTy-qK5Leoe2aQhNaY9XBz2pNfBwwKdOZu3emO-K6edWAOw2D_nPvMXc8S6stHtPD1Gg0D4nMrLlBZ-WUAj2a6kOcj_XSad5iUN2yRCdy8VfgJ0G-AJqkAn0kydXQHna_QD2c7MTOXdVd0jTOmS9LJxh2gV6nhcOQzjQpiPSaUCH8a-5nU6YNIt1C9PA6SnXp2-LrT-As"/>Atendimento odontológico infantil</div></td>
+          <td><span class="status">Ativa</span></td><td class="num legenda">01/09/26 – 30/08/27</td>
+          <td><div class="num" style="font-size:14px">R$ 22.950 <span class="legenda">de R$ 45.000</span></div><div class="trilho mini" style="margin-top:6px"><span style="width:51%"></span></div></td>
+          <td><div class="acoes"><a class="btn btn-texto btn-peq" href="campanha-editar.html">Editar</a><button class="btn btn-texto btn-peq">Pausar</button><button class="btn btn-texto btn-peq">Concluir</button><button class="btn btn-texto btn-peq">Cancelar</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="camp"><span class="sem" aria-hidden="true"></span>Inverno Quentinho 2026</div></td>
+          <td><span class="status">Concluída</span></td><td class="num legenda">01/05/26 – 31/07/26</td>
+          <td><div class="num" style="font-size:14px">R$ 27.900 <span class="legenda">de R$ 27.900</span></div></td>
+          <td><div class="acoes"><button class="btn btn-texto btn-peq">Ver histórico</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="camp"><span class="sem" aria-hidden="true"></span>Passeio ao parque</div></td>
+          <td><span class="status vermelho">Cancelada</span></td><td class="num legenda">01/08/26 – 30/09/26</td>
+          <td><div class="num legenda" style="font-size:14px">R$ 3.420 estornados</div></td>
+          <td><div class="acoes"><button class="btn btn-texto btn-peq">Ver histórico</button></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="legenda" style="margin-top:16px">Concluir e cancelar pedem um motivo. Cancelar estorna automaticamente todas as doações pagas.</p>
+</main>
+</body></html>

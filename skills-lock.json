@@ -1,5 +1,19 @@
 {
   "skills": {
+    "accessibility": {
+      "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "computedHash": "c668809f5df57feb87cc06f1bc37fb340d1d92e26bacb6edbeab9258d22e76a5",
+      "skillPath": "skills/accessibility/SKILL.md",
+      "source": "addyosmani/web-quality-skills",
+      "sourceType": "github"
+    },
+    "apple-design": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "51f46a0bb090131ec3eaff35e66e931564d9064aaf053a0498e4667471627fee",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "bpmn": {
       "commit": "551e190fd84c65a4006e9a8e117f7e35abdf2f33",
       "computedHash": "4f899cd1af118c3174d05cec235c461b60478d2a2ce128468f88a5e8e50a1ae8",
@@ -8,10 +22,38 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "7887433f15139bd89e23094bcdbda0642805b16b",
+      "commit": "ebec9a7ada4686f13e322e5874f8754070adb0e6",
       "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "stitch::generate-design": {
+      "commit": "953d8f86cb1d19517afc93350e376b56778ee73e",
+      "computedHash": "1b13d859d86cf5977d369419c4a8ba6c5822f52e478742568b2d5cb912e0ebc3",
+      "skillPath": "plugins/stitch-design/skills/generate-design/SKILL.md",
+      "source": "google-labs-code/stitch-skills",
+      "sourceType": "github"
+    },
+    "stitch::manage-design-system": {
+      "commit": "953d8f86cb1d19517afc93350e376b56778ee73e",
+      "computedHash": "69d691b1c9b3d78e2cdc704e620e15586598ff7a31a400cbdbecc1592fc45ee1",
+      "skillPath": "plugins/stitch-design/skills/manage-design-system/SKILL.md",
+      "source": "google-labs-code/stitch-skills",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "95b29e8302d486bb41278b3e0d3602637d7e059a",
+      "computedHash": "5f678a8c5dc6cd73668cb1b69631dd0fd5b3d34570019d835bc60315f128ecaf",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github"
     }
   },

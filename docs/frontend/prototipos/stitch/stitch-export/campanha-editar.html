@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Editar campanha — Conexão Solidária</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed-dim": "#c7c6cb",
+            "surface-container-low": "#f3f3f5",
+            "on-tertiary-fixed-variant": "#004d62",
+            "outline-variant": "#bfc8cd",
+            "on-surface": "#1a1c1d",
+            "outline": "#6f787d",
+            "on-primary-fixed": "#001f29",
+            "on-primary-fixed-variant": "#004d62",
+            "background": "#f9f9fb",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed": "#001f29",
+            "surface-container": "#eeeef0",
+            "on-secondary-fixed-variant": "#46464b",
+            "on-background": "#1a1c1d",
+            "on-error-container": "#93000a",
+            "surface-tint": "#006782",
+            "on-tertiary-container": "#bdeaff",
+            "surface-variant": "#e2e2e4",
+            "primary-fixed-dim": "#84d1f0",
+            "secondary": "#5e5e63",
+            "surface": "#f9f9fb",
+            "on-surface-variant": "#3f484d",
+            "surface-container-high": "#e8e8ea",
+            "on-secondary-fixed": "#1a1b1f",
+            "tertiary-fixed-dim": "#84d1f0",
+            "on-secondary": "#ffffff",
+            "primary": "#00546b",
+            "surface-container-highest": "#e2e2e4",
+            "tertiary-container": "#0a6e8a",
+            "secondary-fixed": "#e3e2e7",
+            "tertiary": "#00546b",
+            "primary-fixed": "#baeaff",
+            "on-primary-container": "#bdeaff",
+            "primary-container": "#0a6e8a",
+            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#626267",
+            "secondary-container": "#e0dfe4",
+            "inverse-surface": "#2f3132",
+            "inverse-primary": "#84d1f0",
+            "inverse-on-surface": "#f0f0f2",
+            "tertiary-fixed": "#baeaff",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d9dadc",
+            "surface-bright": "#f9f9fb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col">
+<!-- Navegação fixa translúcida neutra no topo -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-6 py-4">
+<div class="flex items-center gap-3">
+<a class="font-headline-sm text-headline-sm font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-1" href="#" style="color: #1D1D1F;">
+          Conexão Solidária
+        </a>
+<span class="bg-surface-container text-on-surface-variant font-label-md text-label-md px-2.5 py-0.5 rounded-full">
+          Gestão
+        </span>
+</div>
+<nav aria-label="Navegação principal" class="flex items-center gap-6">
+<div class="hidden md:flex items-center gap-6">
+<a class="font-label-lg text-label-lg text-primary font-semibold border-b-2 border-primary pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" href="#">
+            Campanhas
+          </a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200 pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" href="#">
+            Gestores
+          </a>
+</div>
+<div class="flex items-center gap-3 pl-2">
+<span class="hidden sm:inline font-body-md text-body-md text-on-surface font-medium">
+            Ana Ribeiro
+          </span>
+<div aria-label="Avatar de Ana Ribeiro" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md font-semibold select-none">
+            AR
+          </div>
+</div>
+</nav>
+</div>
+</header>
+<!-- Conteúdo principal -->
+<main class="flex-1 w-full max-w-[880px] mx-auto px-6 pt-28 pb-16">
+<!-- Cabeçalho da página -->
+<div class="mb-6">
+<a class="inline-flex items-center gap-1 font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" href="#">
+<span aria-hidden="true">‹</span>
+<span>Campanhas</span>
+</a>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+          Editar campanha
+        </h1>
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-sm self-start sm:self-auto">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+</div>
+</div>
+<!-- Aviso informativo -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 mb-6 flex items-start gap-3 shadow-sm" role="status">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5" data-icon="info">info</span>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Esta campanha já recebeu 312 doações (R$ 44.000). Título, descrição e capa podem mudar com um motivo. A meta só pode aumentar, o fim só pode ser prorrogado e o início não muda mais.
+      </p>
+</div>
+<!-- Cartão principal do formulário -->
+<form action="#" class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden" method="post">
+<!-- Seção: Sobre -->
+<section class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-outline-variant/40">
+<div class="md:col-span-4">
+<h2 class="font-title-lg text-title-lg text-on-surface mb-1">
+            Sobre
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Mudanças ficam no histórico: quem, quando, antes e depois.
+          </p>
+</div>
+<div class="md:col-span-8 space-y-5">
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" for="campaign-title">
+              Título
+            </label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-lg text-body-lg text-on-surface focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="campaign-title" name="title" type="text" value="Reforma da brinquedoteca"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" for="campaign-description">
+              Descrição
+            </label>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-lg text-body-lg text-on-surface focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="campaign-description" name="description" rows="4">A brinquedoteca da ONG Esperança Solidária atende diariamente 45 crianças em atividades lúdicas e educativas. Esta campanha tem como objetivo renovar o piso, pintar as paredes e substituir as janelas para oferecer um ambiente mais seguro, iluminado e acolhedor.</textarea>
+</div>
+</div>
+</section>
+<!-- Seção: Meta e período -->
+<section class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-outline-variant/40">
+<div class="md:col-span-4">
+<h2 class="font-title-lg text-title-lg text-on-surface mb-1">
+            Meta e período
+          </h2>
+</div>
+<div class="md:col-span-8 space-y-5">
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" for="campaign-goal">
+              Meta financeira
+            </label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-lg text-body-lg text-on-surface focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="campaign-goal" name="goal" type="text" value="R$ 60.000,00"/>
+<p class="mt-1.5 font-body-md text-body-md text-on-surface-variant">
+              Mínimo de R$ 50.000,00 (a meta atual). Já arrecadado: R$ 44.000,00.
+            </p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" for="campaign-start">
+                Início
+              </label>
+<input class="w-full rounded-lg border border-outline-variant/60 bg-surface-container-low px-3.5 py-2.5 font-body-lg text-body-lg text-on-surface-variant cursor-not-allowed" disabled="" id="campaign-start" name="start_date" type="text" value="01/10/2026"/>
+<p class="mt-1.5 font-body-md text-body-md text-on-surface-variant">
+                Não muda depois que a campanha começou.
+              </p>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" for="campaign-end">
+                Fim
+              </label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-lg text-body-lg text-on-surface focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="campaign-end" name="end_date" type="text" value="31/05/2027"/>
+<p class="mt-1.5 font-body-md text-body-md text-on-surface-variant">
+                Só pode ser prorrogado. Atual: 20/04/2027.
+              </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Seção: Imagem de capa -->
+<section class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-outline-variant/40">
+<div class="md:col-span-4">
+<h2 class="font-title-lg text-title-lg text-on-surface mb-1">
+            Imagem de capa
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            JPG, PNG ou WebP, até 5 MB.
+          </p>
+</div>
+<div class="md:col-span-8">
+<div class="flex flex-col sm:flex-row sm:items-center gap-4">
+<img alt="Voluntários pintando a brinquedoteca" class="w-44 aspect-video object-cover rounded-lg bg-surface-container-low shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrAmYDXsW_zubj27m4OHNvPYXPl1h259SeCMGhsyr4-Kt2gqwPVBxF7B23UgC6WjnoatwzADLfauWj01P9Ba2ISN6MI1cmrdEnQKUPGMPeBfeBeIutK3xjvD6n5PnnsxMBjVqublTHmV9hnU4B9Onmy-0vdGsL8KXsOenyfCB30wQgDDIiolIm1bnjikIVvShA0Z1OLpclixYkCHFfWIbS4MnjIT_kO-oYLZinLUIK9k9w"/>
+<div class="space-y-2">
+<div>
+<button class="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" type="button">
+                  Trocar imagem
+                </button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                capa-brinquedoteca.jpg · 1,8 MB
+              </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Seção: Motivo da alteração -->
+<section class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 border-b border-outline-variant/40">
+<div class="md:col-span-4">
+<h2 class="font-title-lg text-title-lg text-on-surface mb-1">
+            Motivo da alteração
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Obrigatório porque a campanha já tem doações.
+          </p>
+</div>
+<div class="md:col-span-8">
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" for="change-reason">
+            Por que você está alterando?
+          </label>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-lg text-body-lg text-on-surface focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="change-reason" name="reason" rows="3">O orçamento do piso subiu e decidimos incluir a troca das janelas. Meta ampliada e prazo prorrogado em 40 dias.</textarea>
+</div>
+</section>
+<!-- Rodapé do formulário -->
+<div class="px-6 md:px-8 py-5 bg-surface-container-low/50 flex items-center justify-end gap-4">
+<a class="px-4 py-2.5 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" href="#">
+          Cancelar
+        </a>
+<button class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" type="submit">
+          Salvar alterações
+        </button>
+</div>
+</form>
+</main>
+<footer class="w-full bg-background border-t border-outline-variant/60"><div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4"><span class="font-body-md text-body-md text-on-surface-variant">ONG Esperança Solidária</span><div class="flex items-center gap-6"><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" href="#">Como usamos as doações</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" href="#">Prestação de contas</a></div></div></footer></body></html>

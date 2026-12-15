@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Criar conta — Conexão Solidária</title>
+<link rel="stylesheet" href="assets/estilo.css"/>
+</head><body>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="painel-transparencia-v3-2-desktop.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Conexão Solidária</a>
+  <nav class="nav-links"><a href="painel-transparencia-v3-2-desktop.html#campanhas">Campanhas</a><a href="login.html">Entrar</a></nav>
+</div></header>
+
+<main class="pagina">
+  <div class="estreita">
+    <h1>Criar conta</h1>
+    <p class="sub">Doe para as campanhas e acompanhe cada doação.</p>
+
+    <form class="cartao cartao-pad" style="margin-top:32px" novalidate>
+      <div class="campo" style="margin-top:0">
+        <label for="nome">Nome completo</label>
+        <input class="entrada" id="nome" autocomplete="name" value="Mariana Alves Costa"/>
+      </div>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input class="entrada" id="email" type="email" autocomplete="email" value="mariana.costa@email.com"/>
+      </div>
+      <div class="campo">
+        <label for="cpf">CPF</label>
+        <input class="entrada invalida" id="cpf" inputmode="numeric" placeholder="000.000.000-00" value="123.456.789-00" aria-describedby="cpf-erro"/>
+        <span class="erro-txt" id="cpf-erro">CPF inválido. Confira os números digitados.</span>
+      </div>
+      <div class="linha2">
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input class="entrada" id="senha" type="password" autocomplete="new-password" value="senhasegura"/>
+        </div>
+        <div class="campo">
+          <label for="senha2">Confirmar senha</label>
+          <input class="entrada" id="senha2" type="password" autocomplete="new-password" value="senhasegura"/>
+        </div>
+      </div>
+      <span class="ajuda" style="display:block;margin-top:8px">Mínimo de 8 caracteres.</span>
+
+      <button class="btn btn-primario btn-bloco" type="submit" style="margin-top:32px">Criar conta</button>
+      <p class="legenda" style="margin-top:16px;text-align:center">Seu CPF é usado só para identificar suas doações. Não aparece no painel.</p>
+    </form>
+
+    <p style="text-align:center;margin-top:24px;font-size:15px">Já tem conta? <a href="login.html">Entrar</a></p>
+  </div>
+</main>
+</body></html>

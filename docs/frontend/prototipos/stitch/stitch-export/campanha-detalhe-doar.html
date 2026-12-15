@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Reforma da brinquedoteca — Conexão Solidária</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#e2e2e4",
+            "on-tertiary-fixed-variant": "#004d62",
+            "secondary-fixed": "#e3e2e7",
+            "on-secondary-fixed": "#1a1b1f",
+            "primary-fixed-dim": "#84d1f0",
+            "on-tertiary-container": "#bdeaff",
+            "error-container": "#ffdad6",
+            "surface": "#f9f9fb",
+            "background": "#f9f9fb",
+            "surface-dim": "#d9dadc",
+            "tertiary-container": "#0a6e8a",
+            "on-primary-container": "#bdeaff",
+            "outline": "#6f787d",
+            "on-primary-fixed-variant": "#004d62",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#e8e8ea",
+            "primary-container": "#0a6e8a",
+            "inverse-on-surface": "#f0f0f2",
+            "secondary-container": "#e0dfe4",
+            "on-background": "#1a1c1d",
+            "on-primary": "#ffffff",
+            "tertiary": "#00546b",
+            "on-secondary-fixed-variant": "#46464b",
+            "inverse-primary": "#84d1f0",
+            "surface-tint": "#006782",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#626267",
+            "secondary": "#5e5e63",
+            "on-primary-fixed": "#001f29",
+            "primary-fixed": "#baeaff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#f3f3f5",
+            "error": "#ba1a1a",
+            "surface-container": "#eeeef0",
+            "tertiary-fixed": "#baeaff",
+            "on-surface-variant": "#3f484d",
+            "tertiary-fixed-dim": "#84d1f0",
+            "on-secondary": "#ffffff",
+            "on-surface": "#1a1c1d",
+            "secondary-fixed-dim": "#c7c6cb",
+            "outline-variant": "#bfc8cd",
+            "surface-bright": "#f9f9fb",
+            "surface-container-highest": "#e2e2e4",
+            "on-tertiary-fixed": "#001f29",
+            "inverse-surface": "#2f3132",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#00546b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body-lg antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Navegação fixa translúcida neutra no topo -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-sm">
+<nav aria-label="Navegação principal" class="flex justify-between items-center w-full max-w-7xl mx-auto px-6 py-4">
+<a class="flex items-center gap-2.5 font-headline-sm text-headline-sm font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded-full px-1 py-0.5 text-[#1D1D1F]" href="#">
+<span class="material-symbols-outlined" data-icon="volunteer_activism">volunteer_activism</span>
+<span>Conexão Solidária</span>
+</a>
+<div class="flex items-center gap-6 md:gap-8">
+<a class="font-label-lg text-label-lg text-primary font-semibold pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded-full px-2 py-1" href="#">
+          Campanhas
+        </a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded-full px-2 py-1" href="#">
+          Minhas doações
+        </a>
+<button aria-label="Perfil do doador MA" class="w-9 h-9 rounded-full bg-surface-container-highest text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center hover:bg-surface-dim transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" type="button">
+          MA
+        </button>
+</div>
+</nav>
+</header>
+<!-- Conteúdo Principal -->
+<main class="max-w-7xl mx-auto px-6 pt-24 pb-16">
+<!-- Link de voltar discreto -->
+<div class="mb-6">
+<a class="inline-flex items-center gap-1 font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded px-1 py-0.5" href="#">
+<span aria-hidden="true">‹</span>
+<span>Campanhas</span>
+</a>
+</div>
+<!-- Layout em duas colunas -->
+<div class="flex flex-col lg:flex-row items-start gap-10">
+<!-- Coluna esquerda (larga, ~62%) -->
+<div class="w-full lg:w-[62%]">
+<!-- Foto de capa 16:9 limpa, sem nada sobreposto -->
+<div class="aspect-video w-full overflow-hidden rounded-2xl bg-surface-container-low mb-6">
+<img alt="Voluntários adultos pintando uma parede azul-sálvia clara em uma brinquedoteca iluminada com estantes de madeira e brinquedos organizados" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlQnAFQGTuVPUWFtsbL_EZ-F6Scv8sICkp03IhTuGOTHxMRzLNbeJUdQtNlvLOoGrpa6QcffhXqK4dyzPYc_EgQ46UaFTOa76aFzteLf91C4yRpXD_Iu8n8sJzCGg0AAaeeFPAaK7BKiqwzZiYiVVq9ykYengDVVGVQtaz1TErsS-WQbvV8Cp53Ch-t1mtPGQiyNZDXh6xP2iN1M3qB6qkyADVmZ2CRLyQnmhFtqmexG20UKovLoxzpI6bg5rByxE"/>
+</div>
+<!-- Status: ponto cinza neutro + texto "Ativa" -->
+<div class="flex items-center gap-2 mb-3">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+<!-- Título grande -->
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-6">
+          Reforma da brinquedoteca
+        </h1>
+<!-- Valor arrecadado grande em destaque -->
+<div class="flex items-baseline gap-2 mb-3">
+<span class="font-headline-lg text-headline-lg text-on-surface">R$ 44.000</span>
+<span class="font-body-lg text-body-lg text-on-surface-variant">de R$ 50.000</span>
+</div>
+<!-- Barra de progresso fina (88% preenchida na cor primária #0a6e8a) -->
+<div aria-label="Progresso da arrecadação: 88%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="88" class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden mb-2.5" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 88%;"></div>
+</div>
+<!-- Abaixo da barra: "88%" à esquerda e "Faltam R$ 6.000" à direita -->
+<div class="flex justify-between items-center font-body-md text-body-md text-on-surface-variant mb-8">
+<span class="font-semibold text-on-surface">88%</span>
+<span>Faltam R$ 6.000</span>
+</div>
+<!-- Faixa horizontal com três fatos separados por linhas finas verticais -->
+<div class="grid grid-cols-3 py-5 border-y border-outline-variant/50 mb-10">
+<div class="pr-4">
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">Início</p>
+<p class="font-title-lg text-title-lg text-on-surface">01/10/2026</p>
+</div>
+<div class="px-6 border-l border-outline-variant/50">
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">Termina em</p>
+<p class="font-title-lg text-title-lg text-on-surface">20/04/2027</p>
+</div>
+<div class="pl-6 border-l border-outline-variant/50">
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">Doações</p>
+<p class="font-title-lg text-title-lg text-on-surface">312</p>
+</div>
+</div>
+<!-- Seção "Sobre a campanha" -->
+<section aria-labelledby="sobre-campanha">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-4" id="sobre-campanha">
+            Sobre a campanha
+          </h2>
+<div class="space-y-4 font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+<p>
+              A brinquedoteca da ONG Esperança Solidária é o espaço onde mais de 80 crianças atendidas diariamente encontram acolhimento, estímulo e segurança no contraturno escolar. Após anos de uso intenso, o ambiente precisa de uma renovação completa para continuar oferecendo um lugar seguro e acolhedor para as atividades lúdicas.
+            </p>
+<p>
+              Com os recursos arrecadados, faremos a instalação de piso emborrachado antiderrapante, a troca das estantes antigas por móveis acessíveis na altura das crianças, pintura completa com tintas atóxicas e a aquisição de novos brinquedos educativos e jogos pedagógicos adequados para cada faixa etária.
+            </p>
+</div>
+</section>
+</div>
+<!-- Coluna direita (400px de largura, fixa/sticky ao rolar) -->
+<aside class="w-full lg:w-[400px] lg:sticky lg:top-24 shrink-0">
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-6 shadow-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-5">
+            Fazer uma doação
+          </h2>
+<form id="donation-form" onsubmit="return false;">
+<!-- Campo "Valor" -->
+<div class="mb-3">
+<label class="block font-label-lg text-label-lg text-on-surface mb-2" for="donation-amount">
+                Valor
+              </label>
+<div class="flex items-center border border-outline-variant rounded-lg px-3.5 py-2.5 bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary-container focus-within:border-primary-container transition-shadow">
+<span class="font-headline-sm text-headline-sm text-on-surface-variant mr-2 select-none">R$</span>
+<input aria-describedby="amount-help" class="w-full border-0 p-0 font-headline-md text-headline-md text-on-surface bg-transparent focus:ring-0 focus:outline-none" id="donation-amount" inputmode="decimal" type="text" value="50,00"/>
+</div>
+</div>
+<!-- Quatro botões de sugestão em linha -->
+<div aria-label="Valores sugeridos" class="grid grid-cols-4 gap-2 mb-2.5" role="group">
+<button class="amount-preset py-2 px-3 rounded-lg border border-outline-variant/70 font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-value="20" type="button">
+                20
+              </button>
+<button class="amount-preset py-2 px-3 rounded-lg border-2 border-on-surface font-label-lg text-label-lg text-on-surface bg-surface-container-lowest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-value="50" type="button">
+                50
+              </button>
+<button class="amount-preset py-2 px-3 rounded-lg border border-outline-variant/70 font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-value="100" type="button">
+                100
+              </button>
+<button class="amount-preset py-2 px-3 rounded-lg border border-outline-variant/70 font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-value="200" type="button">
+                200
+              </button>
+</div>
+<!-- Texto de ajuda -->
+<p class="font-body-md text-body-md text-on-surface-variant mb-6" id="amount-help">
+              Valor mínimo de R$ 1,00.
+            </p>
+<!-- Seção "Forma de pagamento" -->
+<div class="mb-6">
+<p class="font-label-lg text-label-lg text-on-surface mb-2.5">
+                Forma de pagamento
+              </p>
+<div aria-label="Forma de pagamento" class="space-y-2.5" role="radiogroup">
+<button aria-checked="true" class="payment-option w-full text-left px-4 py-3 rounded-lg border-2 border-on-surface bg-surface-container-lowest font-body-md text-body-md text-on-surface font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-payment="pix" role="radio" type="button">
+                  Pix — Confirmação na hora
+                </button>
+<button aria-checked="false" class="payment-option w-full text-left px-4 py-3 rounded-lg border border-outline-variant/70 bg-surface-container-lowest font-body-md text-body-md text-on-surface font-medium hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-payment="card" role="radio" type="button">
+                  Cartão — Crédito
+                </button>
+</div>
+</div>
+<!-- Botão pílula de largura total na cor primária (#0a6e8a) -->
+<button class="w-full py-3.5 px-6 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" id="submit-donation" type="submit">
+              Doar R$ 50,00
+            </button>
+<!-- Nota discreta abaixo do botão -->
+<p class="font-label-md text-label-md text-on-surface-variant text-center mt-3">
+              A doação só entra no total depois que o pagamento é aprovado.
+            </p>
+</form>
+</div>
+</aside>
+</div>
+</main>
+<!-- Rodapé institucional simples -->
+<footer class="w-full mt-16 bg-surface border-t border-outline-variant/50">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-6 py-10 gap-6">
+<p class="font-body-md text-body-md text-on-surface-variant text-center md:text-left">ONG Esperança Solidária</p>
+<div class="flex flex-wrap justify-center items-center gap-6"><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" href="#">Como usamos as doações</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" href="#">Prestação de contas</a></div>
+</div>
+</footer>
+<script>
+    (function () {
+      const amountInput = document.getElementById('donation-amount');
+      const presetButtons = document.querySelectorAll('.amount-preset');
+      const paymentOptions = document.querySelectorAll('.payment-option');
+      const submitButton = document.getElementById('submit-donation');
+
+      function formatCurrencyDisplay(raw) {
+        const cleaned = raw.replace(/[^\d,]/g, '');
+        if (!cleaned) return '0,00';
+        if (cleaned.includes(',')) {
+          const [intPart, decPart] = cleaned.split(',');
+          const formattedInt = (intPart || '0').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+          const formattedDec = (decPart + '00').slice(0, 2);
+          return formattedInt + ',' + formattedDec;
+        }
+        const formattedInt = cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return formattedInt + ',00';
+      }
+
+      function updateSubmitText(valueStr) {
+        submitButton.textContent = 'Doar R$ ' + formatCurrencyDisplay(valueStr);
+      }
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-value');
+          amountInput.value = val + ',00';
+          updateSubmitText(val);
+
+          presetButtons.forEach((b) => {
+            b.classList.remove('border-2', 'border-on-surface');
+            b.classList.add('border', 'border-outline-variant/70');
+          });
+          btn.classList.remove('border', 'border-outline-variant/70');
+          btn.classList.add('border-2', 'border-on-surface');
+        });
+      });
+
+      amountInput.addEventListener('input', () => {
+        const val = amountInput.value.trim();
+        updateSubmitText(val);
+
+        presetButtons.forEach((b) => {
+          const presetVal = b.getAttribute('data-value');
+          if (val === presetVal || val === presetVal + ',00') {
+            b.classList.remove('border', 'border-outline-variant/70');
+            b.classList.add('border-2', 'border-on-surface');
+          } else {
+            b.classList.remove('border-2', 'border-on-surface');
+            b.classList.add('border', 'border-outline-variant/70');
+          }
+        });
+      });
+
+      paymentOptions.forEach((option) => {
+        option.addEventListener('click', () => {
+          paymentOptions.forEach((opt) => {
+            opt.setAttribute('aria-checked', 'false');
+            opt.classList.remove('border-2', 'border-on-surface');
+            opt.classList.add('border', 'border-outline-variant/70');
+          });
+          option.setAttribute('aria-checked', 'true');
+          option.classList.remove('border', 'border-outline-variant/70');
+          option.classList.add('border-2', 'border-on-surface');
+        });
+      });
+    })();
+  </script>
+</body></html>
