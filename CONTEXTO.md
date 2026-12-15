@@ -156,6 +156,7 @@
 | 2026-12-15 | Doações mantém **cópia local do doador** via `donor_profile_updated` (`donorId`, `fullName`, `cpf`) publicado pela `identity-api`; a API recusa a intenção de quem não tem CPF e o Worker confere de novo antes de cobrar. CPF mascarado nos logs | Regra no backend, sem chamada síncrona entre serviços; o gateway pode precisar do documento do pagador |
 | 2026-12-14 | Erros HTTP em todas as APIs com **Problem Details** (RFC 9457) e mensagem amigável: 400 entrada inválida, 401 sem token, 403 sem permissão, 409 conflito (ex.: CPF já usado) | Front mostra a mensagem; o status diz o tipo do erro |
 | 2026-12-11 | **Diagrama de arquitetura todo em inglês** (serviços, rotas, filas, contratos, rótulos); termo de domínio fora da seção 9 é combinado antes. Convenções na skill `arquiteto-drawio` | Código em inglês; o diagrama é a ponte para o código |
+| 2026-12-15 | Frontend em **Angular 22**, com o setup oficial de IA: MCP do Angular CLI no `.mcp.json` da raiz (fixado na versão 22) e skills oficiais `angular-developer` e `angular-new-app` | O Claude passa a usar a documentação e as boas práticas da versão atual do Angular |
 
 ## 7. Diário de bordo
 
@@ -237,6 +238,12 @@
 - **Próximos passos:**
   - [ ] Desenhar a raia de Identidade no draw.io (`docs/arquitetura/conexao-solidaria.drawio`)
   - [ ] Discutir Campanhas, depois Doações e pagamento, depois a plataforma (gateway, broker, observabilidade, bancos)
+
+### 2026-12-15: Setup do Angular com IA
+- **Feito:** Node 24.22.3 e Angular CLI 22.3.1 no PC; MCP do Angular (`angular-cli`) e skills oficiais no repositório. Testado com um projeto descartável (build, testes e chamadas ao MCP). O projeto Angular ainda não foi criado.
+- **Artefatos:** [`docs/frontend/setup-angular-ia.md`](docs/frontend/setup-angular-ia.md), `.mcp.json`, `.agents/skills/angular-*`.
+- **Próximos passos:**
+  - [ ] Definir a organização do projeto no repositório e criá-lo com `ng new --ai-config=claude-code`
 
 ## 8. Glossário (linguagem ubíqua)
 

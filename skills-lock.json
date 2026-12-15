@@ -7,6 +7,20 @@
       "source": "addyosmani/web-quality-skills",
       "sourceType": "github"
     },
+    "angular-developer": {
+      "commit": "0b500eb0463d6cb44f757126229749a2b4f38adb",
+      "computedHash": "66c997bf604f471bc99a1c2fdf47b4ec180d612114d9c33bb63eedfbb772327c",
+      "skillPath": "angular-developer/SKILL.md",
+      "source": "angular/skills",
+      "sourceType": "github"
+    },
+    "angular-new-app": {
+      "commit": "0b500eb0463d6cb44f757126229749a2b4f38adb",
+      "computedHash": "0be79572cc707eaf995feb4f3d767594765656edc5deda33b9afa5c7bb177d00",
+      "skillPath": "angular-new-app/SKILL.md",
+      "source": "angular/skills",
+      "sourceType": "github"
+    },
     "apple-design": {
       "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "computedHash": "51f46a0bb090131ec3eaff35e66e931564d9064aaf053a0498e4667471627fee",
