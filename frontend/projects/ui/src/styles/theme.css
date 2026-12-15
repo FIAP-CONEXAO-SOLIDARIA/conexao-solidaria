@@ -1,0 +1,142 @@
+/*
+ * Conexão Solidária — tokens do design system (diretiva visual v3.2)
+ *
+ * Estilo Apple simples: cinzas + um único acento azul-petróleo.
+ * Regra: "cor só com função, sem sobreposições".
+ *   - Azul (--primary) só em ação principal (Doar, Cadastrar, Salvar), barras de progresso, links e foco.
+ *   - Vermelho (--destructive) só em campanha Cancelada e erro de campo.
+ *   - Nada de gradiente, vidro tingido, glow ou overlay sobre foto. Translucidez só no menu fixo.
+ *
+ * Os nomes seguem o tema do Spartan (shadcn), que os componentes leem em tempo de execução.
+ * O mapeamento para classes do Tailwind (bg-primary, text-muted-foreground…) vem do
+ * preset do Spartan; os tokens extras do projeto estão no @theme abaixo.
+ *
+ * Quem importa: o app web, o Storybook e (depois) o tema do Keycloak.
+ * Ordem esperada no CSS de entrada: tailwind → preset do Spartan → este arquivo.
+ */
+@import '@fontsource-variable/inter';
+
+:root {
+  color-scheme: light;
+
+  /* Tipografia */
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Superfícies e texto */
+  --background: #f5f5f7; /* fundo da página */
+  --foreground: #1d1d1f; /* texto principal */
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+
+  /* Acento: único azul da interface */
+  --primary: #0a6e8a;
+  --primary-hover: #00546b;
+  --primary-foreground: #ffffff;
+
+  /* Cinzas de apoio (botão secundário, trilho da barra, hover) */
+  --secondary: #e8e8ed;
+  --secondary-foreground: #1d1d1f;
+  --muted: #e8e8ed;
+  --muted-foreground: #6e6e73; /* texto secundário, 4,6:1 sobre o fundo */
+  --accent: #e8e8ed;
+  --accent-foreground: #1d1d1f;
+
+  /* Erro e Cancelada */
+  --destructive: #c4291c;
+
+  /* Linhas */
+  --border: rgb(0 0 0 / 0.08); /* borda de card e divisórias */
+  --input: #d2d2d7; /* borda de campo */
+  --ring: #0a6e8a; /* foco */
+
+  /* Status (ponto pequeno, neutro) */
+  --status-dot: rgb(110 110 115 / 0.6);
+
+  /* Menu translúcido: branco neutro, nunca tingido */
+  --nav-background: rgb(255 255 255 / 0.72);
+
+  /* Raios: campos 12px; cards 24px; botões em pílula */
+  --radius: 0.75rem;
+
+  /* Gráficos (não usados no MVP; tons do acento) */
+  --chart-1: #0a6e8a;
+  --chart-2: #00546b;
+  --chart-3: #6e6e73;
+  --chart-4: #a1a1a6;
+  --chart-5: #d2d2d7;
+
+  /* Sidebar do Spartan (não usada no MVP) */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1d1d1f;
+  --sidebar-primary: #0a6e8a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8e8ed;
+  --sidebar-accent-foreground: #1d1d1f;
+  --sidebar-border: rgb(0 0 0 / 0.08);
+  --sidebar-ring: #0a6e8a;
+}
+
+/* Tokens extras do projeto, viram classes do Tailwind */
+@theme inline {
+  --color-primary-hover: var(--primary-hover);
+  --color-status-dot: var(--status-dot);
+  --color-nav: var(--nav-background);
+
+  --radius-card: 1.5rem;
+  --radius-field: 0.75rem;
+
+  /* Escala tipográfica (hierarquia por tamanho, peso e espaço) */
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 700;
+  --text-title-1: 2.5rem;
+  --text-title-1--line-height: 1.1;
+  --text-title-1--letter-spacing: -0.025em;
+  --text-title-1--font-weight: 700;
+  --text-title-2: 1.75rem;
+  --text-title-2--line-height: 1.2;
+  --text-title-2--letter-spacing: -0.02em;
+  --text-title-2--font-weight: 600;
+  --text-title-3: 1.125rem;
+  --text-title-3--line-height: 1.3;
+  --text-title-3--letter-spacing: -0.01em;
+  --text-title-3--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-callout: 0.9375rem; /* 15px: botões */
+  --text-callout--line-height: 1.4;
+  --text-caption: 0.8125rem; /* 13px: legendas, status */
+  --text-caption--line-height: 1.4;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

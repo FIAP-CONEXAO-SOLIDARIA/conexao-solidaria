@@ -72,6 +72,7 @@
 | **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | ✅ Pronta (ADR 0001 do Keycloak em 2026-12-15) |
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | 🟡 Em andamento (Identidade decidida) |
 | Protótipos do frontend | Telas desktop e mobile, design system no Figma | ✅ Telas prontas (falta a navegação clicável) |
+| Design system em código | Workspace Angular, tokens, componentes base e Storybook | 🟡 Núcleo pronto (demais componentes entram com as telas) |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
 | 5. Infra | Kubernetes (.yaml), broker, bancos | ⚪ Pendente |
@@ -157,6 +158,11 @@
 | 2026-12-14 | Erros HTTP em todas as APIs com **Problem Details** (RFC 9457) e mensagem amigável: 400 entrada inválida, 401 sem token, 403 sem permissão, 409 conflito (ex.: CPF já usado) | Front mostra a mensagem; o status diz o tipo do erro |
 | 2026-12-11 | **Diagrama de arquitetura todo em inglês** (serviços, rotas, filas, contratos, rótulos); termo de domínio fora da seção 9 é combinado antes. Convenções na skill `arquiteto-drawio` | Código em inglês; o diagrama é a ponte para o código |
 | 2026-12-15 | Frontend em **Angular 22**, com o setup oficial de IA: MCP do Angular CLI no `.mcp.json` da raiz (fixado na versão 22) e skills oficiais `angular-developer` e `angular-new-app` | O Claude passa a usar a documentação e as boas práticas da versão atual do Angular |
+| 2026-12-15 | Frontend num **Angular workspace em `frontend/`**: lib `ui` (design system, importada como `@cs/ui`), app `web` e, depois, o tema do Keycloak com **Keycloakify** usando a mesma lib | Um só lugar para tokens e componentes, usado pelo app e pelas páginas de login/cadastro |
+| 2026-12-15 | Design system sobre o **Spartan** (comportamento acessível no `@spartan-ng/brain`, visual *helm* copiado para o repo) com **Tailwind CSS 4**; tokens como **variáveis CSS** do tema do Spartan em `projects/ui/src/styles/theme.css`, sem Sass/Less. Descartados: Angular Aria e Angular Primitives (só comportamento, mais trabalho), PrimeNG sem estilo, Material e NG-ZORRO (visual próprio forte) | Menos esforço para ter o conjunto completo com visual minimalista; o Tailwind 4 não roda com pré-processadores e o tema do Spartan lê variáveis CSS em tempo de execução |
+| 2026-12-15 | Primeira leva do design system só com o **núcleo** (botão, campo com máscara de CPF e moeda, controle segmentado, barra, status, card de campanha, menu e rodapé); tabela, modal com motivo, upload, toast, estado vazio e bloco do Pix entram com as telas | O núcleo aparece em quase todas as telas; o resto nasce melhor junto da tela que o usa |
+| 2026-12-15 | Componentes documentados e testados no **Storybook 11** (angular-vite) com o addon de acessibilidade (axe falha como erro); testes de unidade com Vitest | Catálogo para o time e para o vídeo; WCAG AA é obrigatório |
+| 2026-12-15 | **"AI native" só no desenvolvimento** por enquanto (Claude + MCP do Angular + skills); nada de LLM, WebMCP ou servidor MCP no produto do MVP | Escopo do MVP; recursos de IA no produto ficam para depois |
 
 ## 7. Diário de bordo
 
@@ -243,7 +249,15 @@
 - **Feito:** Node 24.22.3 e Angular CLI 22.3.1 no PC; MCP do Angular (`angular-cli`) e skills oficiais no repositório. Testado com um projeto descartável (build, testes e chamadas ao MCP). O projeto Angular ainda não foi criado.
 - **Artefatos:** [`docs/frontend/setup-angular-ia.md`](docs/frontend/setup-angular-ia.md), `.mcp.json`, `.agents/skills/angular-*`.
 - **Próximos passos:**
-  - [ ] Definir a organização do projeto no repositório e criá-lo com `ng new --ai-config=claude-code`
+  - [x] Definir a organização do projeto no repositório e criá-lo com `ng new --ai-config=claude-code`
+
+### 2026-12-15: Design system em código (Angular + Spartan)
+- **Feito:** brainstorm da organização do frontend (decisões na seção 6). Workspace Angular 22 criado em [`frontend/`](frontend/README.md) com `--ai-config=claude-code`: lib `ui` e app `web`. Spartan (estilo `maia`) + Tailwind 4, tokens da v3.2 em `frontend/projects/ui/src/styles/theme.css`, fonte Inter local. Núcleo: botão, campo, máscaras e validação de CPF e moeda, controle segmentado, barra, status, card de campanha, menu com hambúrguer e rodapé. Storybook 11 com axe sem violações nas histórias; 14 testes passando; página inicial provisória do app usando os componentes.
+- **Artefatos:** [`frontend/README.md`](frontend/README.md) (como rodar, tokens, componentes), regras do design system para IA em `frontend/CLAUDE.md`.
+- **Próximos passos:**
+  - [ ] Telas do app a partir dos protótipos, começando pelo Painel de Transparência
+  - [ ] Tema do Keycloak com Keycloakify usando a lib `ui`
+  - [ ] Skill própria do design system quando houver regras além das do README
 
 ## 8. Glossário (linguagem ubíqua)
 
@@ -273,6 +287,8 @@
 | Convite de Gestor | E-mail enviado pelo Keycloak para um novo GestorONG definir a senha |
 | Bounded Context Canvas | Cartão (modelo DDD Crew) que descreve um bounded context por dentro: propósito, mensagens, linguagem e decisões |
 | Mapa de contextos | Diagrama das relações entre bounded contexts (upstream/downstream e padrões como OHS, ACL, Partnership) |
+| Design system | Conjunto de tokens e componentes reutilizáveis da interface (lib `ui` em `frontend/`) |
+| Token (de design) | Valor nomeado do visual (cor, fonte, raio) guardado como variável CSS e usado por todos os componentes |
 
 ## 9. Mapeamento PT → EN (código)
 
