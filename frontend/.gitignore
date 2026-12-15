@@ -45,3 +45,9 @@ Thumbs.db
 
 *storybook.log
 storybook-static
+
+# Cache do Nx (usado pelo CLI do Spartan)
+/.nx
+
+# Storybook
+debug-storybook.log
