@@ -1,0 +1,47 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@cs/ui": ["./projects/ui/src/public-api.ts"],
+      "@spartan-ng/helm/button": ["./projects/ui/src/helm/button/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./projects/ui/src/helm/utils/src/index.ts"],
+      "@spartan-ng/helm/input": ["./projects/ui/src/helm/input/src/index.ts"],
+      "@spartan-ng/helm/label": ["./projects/ui/src/helm/label/src/index.ts"],
+      "@spartan-ng/helm/field": ["./projects/ui/src/helm/field/src/index.ts"],
+      "@spartan-ng/helm/separator": ["./projects/ui/src/helm/separator/src/index.ts"],
+      "@spartan-ng/helm/progress": ["./projects/ui/src/helm/progress/src/index.ts"],
+      "@spartan-ng/helm/card": ["./projects/ui/src/helm/card/src/index.ts"],
+      "@spartan-ng/helm/sheet": ["./projects/ui/src/helm/sheet/src/index.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/ui/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ui/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/web/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/web/tsconfig.spec.json"
+    }
+  ]
+}

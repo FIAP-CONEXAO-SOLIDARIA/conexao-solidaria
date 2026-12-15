@@ -7,6 +7,7 @@ Protótipos das telas da Conexão Solidária, em desktop (1280 px) e mobile (390
 | **Figma** (versão de referência) | [Conexão Solidária - Protótipo](https://www.figma.com/design/4mZRkvugLAofpB7bcIbJul) | Depende do compartilhamento do arquivo no Figma |
 | Google Stitch (origem das telas) | [Projeto no Stitch](https://stitch.withgoogle.com/projects/17447280756310447945) | Privado |
 | HTMLs das telas | [`prototipos/stitch/`](prototipos/stitch/README.md) | Neste repositório |
+| **Código** (design system e app Angular) | [`frontend/`](../../frontend/README.md) | Neste repositório; catálogo com `npm run storybook` |
 
 No Figma, as páginas são **Público**, **Doador**, **Gestor** e **Design system** (cores, tipografia e componentes).
 

@@ -1,0 +1,94 @@
+# Frontend da Conexão Solidária
+
+Workspace **Angular 22** com o design system e o app web. É web responsivo (desktop e celular a partir de 390 px), não aplicativo.
+
+| Projeto | Pasta | O que é |
+|---|---|---|
+| `ui` | [`projects/ui`](projects/ui) | Design system: tokens, componentes base do Spartan e componentes do projeto. Importado como `@cs/ui` |
+| `web` | [`projects/web`](projects/web) | App web (Painel de Transparência, doação, Minhas Doações, gestão de campanhas) |
+| tema do Keycloak | (depois) | Páginas de login e cadastro com Keycloakify, usando a mesma lib `ui` |
+
+As telas de referência estão em [`docs/frontend`](../docs/frontend/README.md) e no Figma.
+
+## Como rodar
+
+Pré-requisitos: Node 24 e Angular CLI 22 (ver [`docs/frontend/setup-angular-ia.md`](../docs/frontend/setup-angular-ia.md)).
+
+```powershell
+cd frontend
+npm install
+npm start               # app web em http://localhost:4200
+npm run storybook       # catálogo do design system em http://localhost:6006
+npm test                # testes (Vitest) da lib ui e do app
+npm run build           # build de produção do app web
+npm run build-storybook # Storybook estático em dist/storybook/ui
+```
+
+## Design system
+
+### Base
+
+- **[Spartan](https://spartan.ng)** (o "shadcn do Angular"): o comportamento acessível vem do pacote `@spartan-ng/brain`, e o visual (*helm*) foi copiado para [`projects/ui/src/helm`](projects/ui/src/helm). O código é nosso e já está ajustado à diretiva v3.2.
+- **Tailwind CSS 4** para as classes. Sem Sass ou Less: o Tailwind 4 não foi feito para rodar com pré-processadores, e o tema do Spartan lê variáveis CSS em tempo de execução.
+- Estilo do Spartan: `maia` (botões em pílula, cards com borda fina e sem sombra), definido em [`components.json`](components.json).
+
+### Tokens
+
+Ficam em [`projects/ui/src/styles/theme.css`](projects/ui/src/styles/theme.css), com os nomes do tema do Spartan e os valores do protótipo aprovado (v3.2):
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--primary` | `#0a6e8a` | Único azul: botão principal (Doar, Cadastrar, Salvar), barras, links, foco |
+| `--background` | `#f5f5f7` | Fundo da página |
+| `--card` | `#ffffff` | Cards e campos |
+| `--foreground` / `--muted-foreground` | `#1d1d1f` / `#6e6e73` | Texto principal / secundário |
+| `--secondary` | `#e8e8ed` | Botão secundário, trilho da barra |
+| `--destructive` | `#c4291c` | Só campanha Cancelada e erro de campo |
+
+Fonte **Inter** (pacote `@fontsource-variable/inter`, sem depender do Google Fonts). Raios: campo 12 px, card 24 px, botão em pílula de 44 px.
+
+### Regra de cor
+
+**Cor só com função, sem sobreposições.** Nada de gradiente, vidro tingido, glow, overlay sobre foto ou selo colorido. Translucidez só no menu fixo. Status é um ponto cinza com texto; vermelho só em Cancelada.
+
+### Componentes
+
+| Componente | Import | Observação |
+|---|---|---|
+| Botão | `HlmButton` de `@spartan-ng/helm/button` | `variant`: `default` (azul), `secondary`, `ghost`; `size`: `default` (44 px), `sm`, `lg` |
+| Campo | `@spartan-ng/helm/field`, `/input`, `/label` | Rótulo, ajuda e erro com ARIA ligados |
+| Máscaras | `CpfMask`, `MoneyMask` de `@cs/ui` | `csCpfMask` (`000.000.000-00`) e `csMoneyMask` (`1.234,56`) |
+| Formatação | `formatCpf`, `isValidCpf`, `maskCpf`, `formatBrl`, `parseMoneyInput` de `@cs/ui` | Validação do CPF pelos dígitos verificadores |
+| Controle segmentado | `SegmentedControl` de `@cs/ui` | Rádios nativos (Pix/Cartão, Em andamento/Encerradas) |
+| Barra de progresso | `@spartan-ng/helm/progress` | Trilho cinza de 6 px |
+| Status da campanha | `CampaignStatusBadge` de `@cs/ui` | Recebe o status em inglês (`Active`…) e mostra em português |
+| Card de campanha | `CampaignCard` de `@cs/ui` | Foto limpa, valores, %, "Meta superada" e Doar/Indisponível |
+| Menu | `Navbar` de `@cs/ui` | Translúcido; hambúrguer com painel lateral abaixo de 768 px |
+| Rodapé | `Footer` de `@cs/ui` | |
+
+Tabela, modal com motivo, upload da capa, toast, estado vazio e bloco do Pix entram junto com as telas que os usam (`ng g @spartan-ng/cli:ui <nome>` adiciona o componente base em `projects/ui/src/helm`).
+
+### Acessibilidade
+
+- O Storybook roda o **axe** em cada história (addon `a11y`, falha como erro).
+- Botões têm 44 px de altura, o foco aparece com contorno azul e o status nunca depende só da cor.
+- Contraste conferido: azul sobre branco 5,8:1; texto secundário sobre o fundo 4,6:1.
+
+## Estrutura
+
+```
+frontend/
+├── components.json          # configuração do CLI do Spartan
+├── projects/
+│   ├── ui/
+│   │   ├── .storybook/      # Storybook 11 (angular-vite) + Tailwind
+│   │   └── src/
+│   │       ├── helm/        # componentes base do Spartan (código nosso)
+│   │       ├── lib/         # componentes e utilitários do projeto (@cs/ui)
+│   │       ├── stories/     # histórias do Storybook
+│   │       └── styles/      # theme.css (tokens)
+│   └── web/                 # app web
+└── CLAUDE.md                # regras do Angular para IA + regras do design system
+```
+
+A lib `ui` é consumida direto do código-fonte (caminhos no `tsconfig.json`), não é publicada como pacote.
