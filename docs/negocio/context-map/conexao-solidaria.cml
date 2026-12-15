@@ -12,8 +12,9 @@ ContextMap ConexaoSolidaria {
 	Identity [U,OHS,PL] -> [D,CF] Campaigns {
 		implementationTechnology = "JWT (roles GestorONG e Doador)"
 	}
+	/* JWT com o id do doador e o evento CPF do Doador Informado (cópia local do perfil) */
 	Identity [U,OHS,PL] -> [D,CF] Donations {
-		implementationTechnology = "JWT (id do doador)"
+		implementationTechnology = "JWT (id do doador) e evento CPF do Doador Informado"
 	}
 
 	/* Status da campanha -> Doações; Doação Recebida/Estornada -> Campanhas */
@@ -23,7 +24,7 @@ ContextMap ConexaoSolidaria {
 
 	/* Sistemas externos atrás de uma camada anticorrupção */
 	Keycloak [U,OHS] -> [D,ACL] Identity {
-		implementationTechnology = "Admin API e OIDC"
+		implementationTechnology = "OIDC (cadastro, login e Google nas páginas do Keycloak) e Admin API"
 	}
 	PaymentGateway [U,OHS] -> [D,ACL] Donations {
 		implementationTechnology = "Cobrança e estorno (simulado)"
@@ -41,14 +42,14 @@ Domain ConexaoSolidaria {
 	}
 	Subdomain IdentidadeEAcesso {
 		type = GENERIC_SUBDOMAIN
-		domainVisionStatement = "Cadastrar doadores, convidar gestores e autenticar com JWT."
+		domainVisionStatement = "Cadastrar doadores, guardar o CPF do doador, convidar gestores e autenticar com JWT."
 	}
 }
 
 BoundedContext Identity implements IdentidadeEAcesso {
 	type = FEATURE
-	domainVisionStatement = "Identidade e Acesso: cadastro de doador (CPF e e-mail único), convite de gestor e emissão do JWT com a role."
-	responsibilities = "RegisterDonor", "InviteManager", "AuthenticateUser"
+	domainVisionStatement = "Identidade e Acesso: cadastro e login no Keycloak (e-mail único, Google), CPF do doador informado na primeira doação (único e imutável), convite de gestor e JWT com a role."
+	responsibilities = "RegisterDonor", "ProvideDonorCpf", "InviteManager", "AuthenticateUser"
 	knowledgeLevel = CONCRETE
 }
 
@@ -68,7 +69,7 @@ BoundedContext Donations implements ProcessamentoDeDoacoes {
 
 BoundedContext Keycloak {
 	type = SYSTEM
-	domainVisionStatement = "Provedor de identidade externo (roda no cluster): guarda credenciais e emite tokens."
+	domainVisionStatement = "Provedor de identidade externo (roda no cluster): páginas de cadastro e login, credenciais, login com Google e emissão de tokens."
 }
 
 BoundedContext PaymentGateway {

@@ -69,8 +69,8 @@
 
 | Fase | Foco | Status |
 |---|---|---|
-| **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | 🟡 Quase pronta (falta o ADR do Keycloak) |
-| 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | ⚪ Pendente |
+| **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | ✅ Pronta (ADR 0001 do Keycloak em 2026-12-15) |
+| 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | 🟡 Em andamento (Identidade decidida) |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
 | 5. Infra | Kubernetes (.yaml), broker, bancos | ⚪ Pendente |
@@ -120,7 +120,7 @@
 | 2026-12-02 | Campanha nasce `Ativa` por padrão; aceita doação só entre `DataInicio` e `DataFim`; conclusão/cancelamento manual pelo GestorONG no MVP | Simplicidade do MVP |
 | 2026-12-02 | Novo status **`Inativa`** (além de `Ativa`/`Concluida`/`Cancelada` do enunciado): o gestor pode criar a campanha inativa; ela não aparece no painel nem aceita doação até o evento `CampanhaAtivada` | Requisito do grupo: preparar a campanha antes de publicar. Extensão do enunciado, justificar no vídeo/ADR |
 | 2026-12-02 | Hotspot resolvido não é apagado: o cartão fica marcado como concluído com a decisão; as regras viram Given-When-Then no evento e a decisão entra nesta tabela | Rastreabilidade das decisões |
-| 2026-12-02 | Identidade e acesso no **Keycloak** (pod no cluster). A API de Identidade expõe `POST /doadores`, valida CPF (dígito verificador) e e-mail e cria o usuário pela Admin API; o Keycloak guarda a senha com hash (Argon2 por padrão; extensão BCrypt opcional) e emite o JWT com as roles `GestorONG`/`Doador`. Login social (Google etc.) via identity brokering | Arquitetura mais robusta e login externo; Auth0 descartado por ser SaaS e não rodar no cluster local |
+| 2026-12-02 | *(Revisto em 2026-12-15: cadastro e login passam para as páginas do Keycloak, sem `POST /doadores`; ver ADR 0001.)* Identidade e acesso no **Keycloak** (pod no cluster). A API de Identidade expõe `POST /doadores`, valida CPF (dígito verificador) e e-mail e cria o usuário pela Admin API; o Keycloak guarda a senha com hash (Argon2 por padrão; extensão BCrypt opcional) e emite o JWT com as roles `GestorONG`/`Doador`. Login social (Google etc.) via identity brokering | Arquitetura mais robusta e login externo; Auth0 descartado por ser SaaS e não rodar no cluster local |
 | 2026-12-02 | Primeiro GestorONG vem no JSON de import do realm (ConfigMap, senha via Secret), com senha temporária (`UPDATE_PASSWORD` no primeiro login) | Cadastro público só cria `Doador`; dispensa código de seed |
 | 2026-12-02 | Novos GestorONG são convidados por e-mail (`execute-actions-email`); local com Mailpit como SMTP | Gestor define a própria senha; fluxo demonstrável no vídeo |
 | 2026-12-02 | ~~Pagamento real fora do escopo~~ → **Pagamento no escopo** com **gateway simulado** (Pix e Cartão). A intenção leva `MetodoPagamento`; fluxo: Intenção de Doação Registrada → ◆ campanha ativa? → Pagamento Solicitado → ◆ Pagamento aprovado? → Sim: Doação Recebida / Não ou Pix expirado: Pagamento Recusado. Só pagamento aprovado soma no total. Nunca guardar número de cartão/CVV (só token e id da transação) | Decisão do grupo: deixar o fluxo mais realista. Extensão do enunciado (RF5 fala só em intenção) |
@@ -148,6 +148,12 @@
 | 2026-12-08 | Doação e Ciclo de Vida da Campanha num **único `.bpmn`** (três pools), colorido por tipo de elemento e por raia | Pedido do grupo: um arquivo só para apresentar |
 | 2026-12-08 | Bounded contexts documentados com **Bounded Context Canvas** (DDD Crew) e **mapa de contextos no Context Mapper** (U/D, OHS, PL, CF, ACL, Partnership) | O diagrama Mermaid anterior não mostrava os padrões de relação |
 | 2026-12-08 | Spec oficial do Qlerify versionada em `docs/negocio/qlerify/qlerify-domain-model.json` (originalmente na raiz), via *Push spec to GitHub* | Guardar a fonte bruta do Event Storming (decisões, hotspots, critérios), não só o resumo em Markdown |
+| 2026-12-15 | **Cadastro, login e Google nas páginas do Keycloak** (com o tema da plataforma, OIDC Authorization Code + PKCE). Não há `POST /login` nem `POST /donors` nas nossas APIs; quem se cadastra recebe a role `Doador` por padrão. Login com Google **entra no MVP** | Senha nunca passa pelo nosso código; um caminho só para e-mail/senha e Google. Detalhes em [ADR 0001](docs/arquitetura/adr/0001-keycloak-identidade.md) |
+| 2026-12-15 | **Keycloak guarda só credencial, e-mail e roles**; o perfil do doador (`fullName`, `cpf`) fica no `identity-db` da `identity-api`, ligado pelo `sub` do JWT | Padrão de mercado; mantém o agregado `User` do contexto Identity |
+| 2026-12-15 | **CPF pedido uma única vez, na primeira doação**, se o perfil ainda não tiver (evento "CPF do Doador Informado", `PUT /donors/me`). Sem tela de perfil; o CPF **não pode ser alterado** pela plataforma (só pelo suporte, fora do MVP). **CPF único** por doador | Quem entra pelo Google não informa CPF. Desvio do RF3 (CPF no cadastro), justificar no vídeo/ADR |
+| 2026-12-15 | Doações mantém **cópia local do doador** via `donor_profile_updated` (`donorId`, `fullName`, `cpf`) publicado pela `identity-api`; a API recusa a intenção de quem não tem CPF e o Worker confere de novo antes de cobrar. CPF mascarado nos logs | Regra no backend, sem chamada síncrona entre serviços; o gateway pode precisar do documento do pagador |
+| 2026-12-14 | Erros HTTP em todas as APIs com **Problem Details** (RFC 9457) e mensagem amigável: 400 entrada inválida, 401 sem token, 403 sem permissão, 409 conflito (ex.: CPF já usado) | Front mostra a mensagem; o status diz o tipo do erro |
+| 2026-12-11 | **Diagrama de arquitetura todo em inglês** (serviços, rotas, filas, contratos, rótulos); termo de domínio fora da seção 9 é combinado antes. Convenções na skill `arquiteto-drawio` | Código em inglês; o diagrama é a ponte para o código |
 
 ## 7. Diário de bordo
 
@@ -213,6 +219,12 @@
 - **Próximos passos:**
   - [ ] ADR 0001: Keycloak como provedor de identidade (`docs/arquitetura/adr/`)
 
+### 2026-12-15: Identidade (Fase 2) e ADR 0001
+- **Feito:** discussão da arquitetura módulo a módulo começou por Identidade (decisões na seção 6). [ADR 0001: Keycloak como provedor de identidade](docs/arquitetura/adr/0001-keycloak-identidade.md). Event Storming, BPMN, mapa de contextos e canvases atualizados: cadastro e login no Keycloak, novo evento "CPF do Doador Informado" e relação Identity → Donations por evento. Skill `arquiteto-drawio` com contratos de mensagem e regra de inglês.
+- **Próximos passos:**
+  - [ ] Desenhar a raia de Identidade no draw.io (`docs/arquitetura/conexao-solidaria.drawio`)
+  - [ ] Discutir Campanhas, depois Doações e pagamento, depois a plataforma (gateway, broker, observabilidade, bancos)
+
 ## 8. Glossário (linguagem ubíqua)
 
 > Preencher durante o Event Storming. Usar exatamente estes termos no código.
@@ -225,7 +237,8 @@
 | Doação Recebida | Doação com pagamento **aprovado**, somada ao total arrecadado. Equivale à "doação processada" do RF4 |
 | Valor Total Arrecadado | Soma das doações processadas de uma campanha |
 | GestorONG | Usuário da ONG que gerencia campanhas |
-| Doador | Usuário público que se cadastra e faz doações |
+| Doador | Usuário público que se cadastra (e-mail e senha ou Google) e faz doações; informa o CPF uma única vez, na primeira doação |
+| CPF do Doador Informado | Momento em que o doador informa o CPF (só na primeira doação); a partir daí ele pode doar e o CPF não muda |
 | Visitante | Pessoa não autenticada que consulta o Painel de Transparência; não é uma role |
 | Campanha Inativa | Campanha criada mas ainda não publicada: fora do painel e sem aceitar doações |
 | Campanha Pausada | Campanha ativa que temporariamente não aceita doações, mas continua visível no painel |
@@ -256,7 +269,8 @@
 | Status da campanha: Inativa, Ativa, Pausada, Concluída, Cancelada | `Inactive`, `Active`, `Paused`, `Completed`, `Cancelled` |
 | IdCampanha, IdDoador, ValorDoacao, MetodoPagamento (Pix, Cartão) | `campaignId`, `donorId`, `amount`, `paymentMethod` (`Pix`, `Card`) |
 | Status da doação: Pendente, Recebida, Recusada, Rejeitada, Estornada | `Pending`, `Received`, `Declined`, `Rejected`, `Refunded` |
-| Comandos de Identidade | `ProvisionInitialManager`, `InviteManager`, `RegisterDonor`, `AuthenticateUser` |
+| Comandos de Identidade | `ProvisionInitialManager`, `InviteManager`, `RegisterDonor` (no Keycloak), `AuthenticateUser` (no Keycloak), `ProvideDonorCpf` |
+| Mensagens entre serviços (Fase 2) | `donor_profile_updated` (Identity → Donations) |
 | Comandos de Campanhas | `CreateCampaign`, `EditCampaign`, `ActivateCampaign`, `DeactivateCampaign`, `PauseCampaign`, `ResumeCampaign`, `UpdateTotalRaised`, `CloseExpiredCampaign`, `CompleteCampaign`, `CancelCampaign`, `PublishUpdateNote` (fora do MVP) |
 | Comandos de Doações | `RegisterDonationIntent`, `RequestPayment`, `ConfirmPayment`, `DeclinePayment`, `RejectDonation`, `RequestRefund`, `ConfirmRefund` |
 | Read models | `ListTransparencyPanelCampaigns`, `MyDonations`, `GetCampaignDetails`, `ListManagerCampaigns`, `ListExpiredActiveCampaigns`, `GetCampaignDonationStatus`, `ListPaidDonationsByCampaign` |

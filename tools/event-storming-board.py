@@ -22,8 +22,8 @@ LANES = [  # (nome, linha inicial, linha final, tipo)
     ("[Sistema] Worker de Doações", 6, 7, "sistema"),
     ("[Externo] Gateway de Pagamento (simulado)", 8, 8, "externo"),
 ]
-GROUPS = [("1. Acesso", 0, 3), ("2. Campanha", 4, 8), ("3. Doação", 9, 14),
-          ("4. Transparência", 15, 16), ("5. Encerramento", 17, 20)]
+GROUPS = [("1. Acesso", 0, 3), ("2. Campanha", 4, 8), ("3. Doação", 9, 15),
+          ("4. Transparência", 16, 17), ("5. Encerramento", 18, 21)]
 CONTEXTS = {"I": ("Identity", "User"), "C": ("Campaigns", "Campaign"), "D": ("Donations", "Donation")}
 
 # id: (tipo, texto, col, linha, contexto, comando, [read models], hotspots resolvidos, fora do MVP)
@@ -39,28 +39,29 @@ N = {
     "CP": ("E", "Campanha Pausada", 7, 3, "C", "PauseCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 0, False),
     "CI": ("E", "Campanha Inativada", 7, 4, "C", "DeactivateCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 0, False),
     "CR": ("E", "Campanha Retomada", 8, 3, "C", "ResumeCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 0, False),
-    "IN": ("E", "Intenção de Doação Registrada", 9, 1, "D", "RegisterDonationIntent", ["ListTransparencyPanelCampaigns", "GetCampaignDetails"], 1, False),
-    "Q1": ("D", "Campanha ainda está ativa?", 10, 6, "", "", [], 1, False),
-    "DR": ("E", "Doação Rejeitada", 11, 7, "D", "RejectDonation", [], 0, False),
-    "PS": ("E", "Pagamento Solicitado", 11, 8, "D", "RequestPayment", ["GetCampaignDonationStatus"], 2, False),
-    "Q2": ("D", "Pagamento aprovado?", 12, 8, "", "", [], 0, False),
-    "RC": ("E", "Doação Recebida", 13, 6, "D", "ConfirmPayment", [], 1, False),
-    "PR": ("E", "Pagamento Recusado", 13, 8, "D", "DeclinePayment", [], 0, False),
-    "VA": ("E", "Valor Arrecadado Atualizado", 14, 6, "C", "UpdateTotalRaised", [], 0, False),
-    "MD": ("E", "Minhas Doações Consultadas", 14, 1, "D", "", ["MyDonations"], 0, False),
-    "PA": ("E", "Painel de Transparência Atualizado", 15, 6, "C", "", [], 0, False),
-    "PC": ("E", "Painel de Transparência Consultado", 16, 0, "C", "", ["ListTransparencyPanelCampaigns"], 0, False),
-    "Q3": ("D", "Como a campanha termina?", 17, 2, "", "", [], 1, False),
-    "PZ": ("E", "Prazo da Campanha Encerrado", 18, 5, "C", "CloseExpiredCampaign", ["ListExpiredActiveCampaigns"], 0, False),
-    "CN": ("E", "Campanha Cancelada", 18, 3, "C", "CancelCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 1, False),
-    "CO": ("E", "Campanha Concluída", 19, 2, "C", "CompleteCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 0, False),
-    "RS": ("E", "Estorno Solicitado", 19, 8, "D", "RequestRefund", ["ListPaidDonationsByCampaign"], 0, False),
-    "ES": ("E", "Doação Estornada", 20, 6, "D", "ConfirmRefund", ["ListPaidDonationsByCampaign"], 0, False),
+    "CF": ("E", "CPF do Doador Informado (só na 1ª doação)", 9, 1, "I", "ProvideDonorCpf", [], 0, False),
+    "IN": ("E", "Intenção de Doação Registrada", 10, 1, "D", "RegisterDonationIntent", ["ListTransparencyPanelCampaigns", "GetCampaignDetails"], 1, False),
+    "Q1": ("D", "Campanha ainda está ativa?", 11, 6, "", "", [], 1, False),
+    "DR": ("E", "Doação Rejeitada", 12, 7, "D", "RejectDonation", [], 0, False),
+    "PS": ("E", "Pagamento Solicitado", 12, 8, "D", "RequestPayment", ["GetCampaignDonationStatus"], 2, False),
+    "Q2": ("D", "Pagamento aprovado?", 13, 8, "", "", [], 0, False),
+    "RC": ("E", "Doação Recebida", 14, 6, "D", "ConfirmPayment", [], 1, False),
+    "PR": ("E", "Pagamento Recusado", 14, 8, "D", "DeclinePayment", [], 0, False),
+    "VA": ("E", "Valor Arrecadado Atualizado", 15, 6, "C", "UpdateTotalRaised", [], 0, False),
+    "MD": ("E", "Minhas Doações Consultadas", 15, 1, "D", "", ["MyDonations"], 0, False),
+    "PA": ("E", "Painel de Transparência Atualizado", 16, 6, "C", "", [], 0, False),
+    "PC": ("E", "Painel de Transparência Consultado", 17, 0, "C", "", ["ListTransparencyPanelCampaigns"], 0, False),
+    "Q3": ("D", "Como a campanha termina?", 18, 2, "", "", [], 1, False),
+    "PZ": ("E", "Prazo da Campanha Encerrado", 19, 5, "C", "CloseExpiredCampaign", ["ListExpiredActiveCampaigns"], 0, False),
+    "CN": ("E", "Campanha Cancelada", 19, 3, "C", "CancelCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 1, False),
+    "CO": ("E", "Campanha Concluída", 20, 2, "C", "CompleteCampaign", ["GetCampaignDetails", "ListManagerCampaigns"], 0, False),
+    "RS": ("E", "Estorno Solicitado", 20, 8, "D", "RequestRefund", ["ListPaidDonationsByCampaign"], 0, False),
+    "ES": ("E", "Doação Estornada", 21, 6, "D", "ConfirmRefund", ["ListPaidDonationsByCampaign"], 0, False),
 }
 EDGES = [
     ("GP", "GC", ""), ("GC", "DC", ""), ("DC", "UA", ""), ("UA", "CC", ""),
     ("CC", "CE", ""), ("CE", "CA", ""), ("CE", "NA", ""), ("CA", "CP", ""), ("CA", "CI", ""),
-    ("CP", "CR", ""), ("CA", "IN", ""), ("IN", "Q1", ""), ("Q1", "DR", "Não"), ("Q1", "PS", "Sim"),
+    ("CP", "CR", ""), ("CA", "CF", ""), ("CF", "IN", ""), ("IN", "Q1", ""), ("Q1", "DR", "Não"), ("Q1", "PS", "Sim"),
     ("PS", "Q2", ""), ("Q2", "RC", "Sim"), ("Q2", "PR", "Não / Pix exp."), ("RC", "VA", ""),
     ("RC", "MD", ""), ("VA", "PA", ""), ("PA", "PC", ""), ("PC", "Q3", ""),
     ("Q3", "CO", "Objetivo cumprido"), ("Q3", "PZ", "DataFim atingida"), ("Q3", "CN", "Cancelamento"),
@@ -69,7 +70,7 @@ EDGES = [
 
 # --------------------------------------------------------------- layout ----
 LABEL_W, HEAD_H, CW, RH = 190, 96, 210, 190
-COLS = 21
+COLS = 22
 ROWS = 9
 W, H = LABEL_W + COLS * CW + 20, HEAD_H + ROWS * RH + 110
 EV_W, EV_H, NOTE_H = 160, 64, 22

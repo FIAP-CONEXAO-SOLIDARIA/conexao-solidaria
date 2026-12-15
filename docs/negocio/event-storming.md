@@ -35,7 +35,7 @@ O quadro é gerado por [`tools/event-storming-board.py`](../../tools/event-storm
 
 | Contexto (código) | Tipo | Agregado | Serviço previsto |
 |---|---|---|---|
-| Identidade e Acesso (`Identity`) | Generic | `User` | Keycloak + endpoint de cadastro |
+| Identidade e Acesso (`Identity`) | Generic | `User` | Keycloak (cadastro, login, Google) + `identity-api` (CPF e convite de gestor) |
 | Campanhas (`Campaigns`) | Core | `Campaign` (+ painel público como read model) | API de Campanhas |
 | Doações (`Donations`) | Core | `Donation` | API que recebe a intenção + Worker |
 
@@ -55,7 +55,8 @@ flowchart LR
     C3 --> C5[Campanha Pausada] --> C6[Campanha Retomada]
   end
   subgraph Doação
-    D1[Intenção de Doação Registrada] --> D2{Campanha ainda<br/>está ativa?}
+    D0{Doador já<br/>tem CPF?} -- Não --> DC[CPF do Doador Informado] --> D1
+    D0 -- Sim --> D1[Intenção de Doação Registrada] --> D2{Campanha ainda<br/>está ativa?}
     D2 -- Não --> D3[Doação Rejeitada]
     D2 -- Sim --> D4[Pagamento Solicitado] --> D5{Pagamento<br/>aprovado?}
     D5 -- Não / Pix expirado --> D6[Pagamento Recusado]
@@ -72,7 +73,7 @@ flowchart LR
     E0 -- Cancelamento --> E3[Campanha Cancelada] --> E5[Estorno Solicitado<br/>gateway] --> E4[Doação Estornada]
   end
   A4 --> C1
-  C3 --> D1
+  C3 --> D0
   D8 --> T1
   T2 --> E0
 ```
@@ -87,6 +88,7 @@ flowchart LR
 | Gestor ONG Convidado | Gestor ONG | `InviteManager` | — |
 | Doador Cadastrado | Doador | `RegisterDonor` | — |
 | Usuário Autenticado | Doador | `AuthenticateUser` | — |
+| CPF do Doador Informado | Doador | `ProvideDonorCpf` | — |
 
 ### Campanhas (`Campaigns`, agregado `Campaign`)
 
@@ -123,15 +125,16 @@ flowchart LR
 
 | Entidade | Campos |
 |---|---|
-| `User` | `id`, `fullName`, `email` (único), `cpf` (validado), `role` (`Doador` \| `GestorONG`). Senha só no Keycloak |
+| `User` | `id` (= id do usuário no Keycloak), `fullName`, `email` (único), `cpf` (validado, único, informado uma vez só), `role` (`Doador` \| `GestorONG`). Senha só no Keycloak |
 | `Campaign` | `id`, `title`, `description`, `startDate`, `endDate`, `financialGoal`, `status` (`Inactive`, `Active`, `Paused`, `Completed`, `Cancelled`), `totalRaised`, `coverImageUrl`, `closingReason` |
 | `Donation` | `id`, `campaignId`, `donorId`, `amount` (≥ R$ 1,00), `paymentMethod` (`Pix` \| `Card`), `status` (`Pending`, `Received`, `Declined`, `Rejected`, `Refunded`), `gatewayTransactionId`, `createdAt` |
 
 ## 5. Regras de negócio (Given-When-Then)
 
 ### Acesso
-- Cadastro de doador com nome, e-mail, CPF e senha válidos cria usuário com role `Doador`; a senha é guardada só como hash.
-- E-mail já cadastrado é recusado. CPF com formato ou dígito verificador inválido é recusado. O cadastro público nunca gera `GestorONG`.
+- Cadastro de doador (nas páginas do Keycloak) com nome, e-mail e senha, ou com a conta Google, cria usuário com role `Doador`; a senha é guardada só como hash, no Keycloak.
+- E-mail já cadastrado é recusado. O cadastro público nunca gera `GestorONG`.
+- **CPF do Doador Informado:** o CPF é pedido uma única vez, na primeira doação, se o doador ainda não tiver. CPF com formato ou dígito verificador inválido é recusado; CPF já usado por outra conta é recusado. Depois de informado, o CPF não muda (correção só pelo suporte).
 - O primeiro `GestorONG` vem no import do realm, com senha temporária. Novos gestores são convidados por e-mail.
 - Login válido gera JWT com a role. Visitante sem JWT acessa o painel (200); sem JWT, doar ou gerenciar retorna 401; `Doador` tentando gerenciar campanha recebe 403.
 
@@ -147,7 +150,8 @@ flowchart LR
 - `Completed` e `Cancelled` são estados finais.
 
 ### Doação
-- Doador autenticado, campanha `Active` dentro do período, `amount` ≥ R$ 1,00 e `paymentMethod` `Pix` ou `Card` → intenção registrada, doação `Pending`.
+- Doador sem CPF → intenção recusada; a tela pede o CPF (CPF do Doador Informado) e a doação segue.
+- Doador autenticado com CPF, campanha `Active` dentro do período, `amount` ≥ R$ 1,00 e `paymentMethod` `Pix` ou `Card` → intenção registrada, doação `Pending`.
 - Campanha `Paused`, `Inactive`, `Completed`, `Cancelled` ou fora do período → intenção recusada.
 - Antes de cobrar, a campanha é conferida de novo; se não aceita mais doação → `Rejected`, nada é cobrado.
 - Pix gera QR Code com validade de **30 minutos**; cartão é tokenizado. Nunca se guarda número de cartão nem CVV.
@@ -163,6 +167,7 @@ flowchart LR
 ## 6. Extensões ao enunciado (justificar no vídeo/ADR)
 
 - Status `Inactive` e `Paused`, além de `Active`, `Completed` e `Cancelled`.
+- Cadastro nas páginas do Keycloak (com login Google) e CPF pedido na primeira doação, não no cadastro (o RF3 pede CPF no cadastro). Ver [ADR 0001](../arquitetura/adr/0001-keycloak-identidade.md).
 - O painel mostra `Paused` por padrão e tem filtro de encerradas (o RF4 fala só em `Ativa`).
 - Pagamento simulado (Pix e Cartão) com estorno; o RF5 fala só em intenção.
 - A API publica `IntencaoDoacaoRegistradaEvent` no broker; "Doação Recebida" significa pagamento aprovado (o enunciado cita `DoacaoRecebidaEvent` apenas como exemplo).
