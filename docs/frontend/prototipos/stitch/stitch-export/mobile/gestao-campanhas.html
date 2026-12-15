@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gestão de campanhas — Conexão Solidária</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#baeaff",
+            "primary-fixed-dim": "#84d1f0",
+            "secondary-container": "#e0dfe4",
+            "inverse-primary": "#84d1f0",
+            "tertiary": "#00546b",
+            "surface-container-highest": "#e2e2e4",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#1a1b1f",
+            "background": "#f9f9fb",
+            "secondary-fixed-dim": "#c7c6cb",
+            "inverse-on-surface": "#f0f0f2",
+            "on-error-container": "#93000a",
+            "surface-container-high": "#e8e8ea",
+            "tertiary-fixed-dim": "#84d1f0",
+            "on-surface": "#1a1c1d",
+            "surface-variant": "#e2e2e4",
+            "on-primary-fixed": "#001f29",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#2f3132",
+            "on-tertiary-container": "#bdeaff",
+            "surface": "#f9f9fb",
+            "on-background": "#1a1c1d",
+            "surface-bright": "#f9f9fb",
+            "on-secondary-container": "#626267",
+            "tertiary-container": "#0a6e8a",
+            "on-primary-container": "#bdeaff",
+            "secondary": "#5e5e63",
+            "outline-variant": "#bfc8cd",
+            "outline": "#6f787d",
+            "on-secondary-fixed-variant": "#46464b",
+            "surface-container-low": "#f3f3f5",
+            "on-error": "#ffffff",
+            "surface-tint": "#006782",
+            "on-tertiary-fixed": "#001f29",
+            "primary-container": "#0a6e8a",
+            "primary-fixed": "#baeaff",
+            "on-tertiary-fixed-variant": "#004d62",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed-variant": "#004d62",
+            "on-surface-variant": "#3f484d",
+            "on-secondary": "#ffffff",
+            "primary": "#00546b",
+            "surface-container": "#eeeef0",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#e3e2e7",
+            "surface-dim": "#d9dadc"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-background flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full px-[20px] h-16 bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight">Conexão Solidária</span>
+<span class="bg-surface-container text-on-surface-variant font-label-md text-label-md px-2 py-0.5 rounded-full">Gestão</span>
+</div>
+<button aria-label="Abrir menu" class="p-2 -mr-2 rounded-lg text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" type="button">
+<span class="material-symbols-outlined text-[24px]" data-icon="menu">menu</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-[20px] pt-6 pb-8 flex flex-col gap-5">
+<!-- Cabeçalho -->
+<section class="flex flex-col gap-4">
+<div class="flex flex-col gap-1">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">Campanhas</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">7 campanhas · R$ 211.770 arrecadados no total</p>
+</div>
+<button class="w-full bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary active:scale-[0.99] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+<span>Nova campanha</span>
+</button>
+</section>
+<!-- Busca e filtros -->
+<section class="flex flex-col gap-3">
+<div class="relative">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl pl-10 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-transparent" id="search-input" placeholder="Buscar campanha" type="search"/>
+</div>
+<div aria-label="Filtrar campanhas por status" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-[20px] px-[20px]" id="filter-pills" role="tablist">
+<button aria-selected="true" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-on-surface text-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-filter="todas" role="tab" type="button">Todas</button>
+<button aria-selected="false" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-filter="ativa" role="tab" type="button">Ativas</button>
+<button aria-selected="false" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-filter="pausada" role="tab" type="button">Pausadas</button>
+<button aria-selected="false" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-filter="inativa" role="tab" type="button">Inativas</button>
+<button aria-selected="false" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" data-filter="encerrada" role="tab" type="button">Encerradas</button>
+</div>
+</section>
+<!-- Lista de cards -->
+<section class="flex flex-col gap-3" id="campaigns-list">
+<!-- Card 1 -->
+<article class="campaign-card bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-3 shadow-sm" data-status="ativa" data-title="reforma da brinquedoteca">
+<div class="flex items-start gap-3">
+<img alt="Reforma da brinquedoteca" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container" src="https://lh3.googleusercontent.com/aida/ALJJyrAmYDXsW_zubj27m4OHNvPYXPl1h259SeCMGhsyr4-Kt2gqwPVBxF7B23UgC6WjnoatwzADLfauWj01P9Ba2ISN6MI1cmrdEnQKUPGMPeBfeBeIutK3xjvD6n5PnnsxMBjVqublTHmV9hnU4B9Onmy-0vdGsL8KXsOenyfCB30wQgDDIiolIm1bnjikIVvShA0Z1OLpclixYkCHFfWIbS4MnjIT_kO-oYLZinLUIK9k9w"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-label-lg text-label-lg text-on-surface leading-snug">Reforma da brinquedoteca</h2>
+<button aria-label="Mais ações" class="p-1 -mr-1 -mt-1 rounded-lg text-on-surface-variant hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+</div>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Período: 01/10/26 – 20/04/27</p>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface font-medium">R$ 44.000 de R$ 50.000</span>
+<span class="font-label-md text-label-md text-on-surface-variant">88%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 88%"></div>
+</div>
+</div>
+<div class="flex items-center gap-4 pt-1 border-t border-outline-variant/25">
+<button class="font-label-md text-label-md text-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Pausar</button>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="campaign-card bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-3 shadow-sm" data-status="pausada" data-title="cestas básicas para famílias">
+<div class="flex items-start gap-3">
+<img alt="Cestas básicas para famílias" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container" src="https://lh3.googleusercontent.com/aida/ALJJyrD84zaunVfWXxEA-W-C2YMMCxrGrOHTlms8Do7hLD2jltJ1N8VhQIzM8EvnKQuqqW-PhLEHwm_ipivMjmbMoS95eAX5EMdCuOcUF-AFeUPvRbgy6IG3z0W_Mb8brtG53cA03tw6D2rw0EKAy3YXxio7gLIde0tq18-bmlWTxbE4fmXggBLa3pogoKdzRpIid3K72JDgix8ElJPFdSly5ePx2ogKzkobdCTC5ueMGffM"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-label-lg text-label-lg text-on-surface leading-snug">Cestas básicas para famílias</h2>
+<button aria-label="Mais ações" class="p-1 -mr-1 -mt-1 rounded-lg text-on-surface-variant hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Pausada</span>
+</div>
+</div>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Período: 15/08/26 – 15/02/27</p>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface font-medium">R$ 16.000 de R$ 40.000</span>
+<span class="font-label-md text-label-md text-on-surface-variant">40%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 40%"></div>
+</div>
+</div>
+<div class="flex items-center gap-4 pt-1 border-t border-outline-variant/25">
+<button class="font-label-md text-label-md text-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Retomar</button>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="campaign-card bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-3 shadow-sm" data-status="ativa" data-title="natal solidário">
+<div class="flex items-start gap-3">
+<img alt="Natal Solidário" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container" src="https://lh3.googleusercontent.com/aida/ALJJyrBnTJA0K0pg-aRmBcnnH_8iportSl3ZigJFQBo6ZWIBAmWAKN4RMqduVNHaKjSkGLPrynDFsKb1n4xgrY-i4DPHnqBIst-dNd6rre1vpWh1esKBrvDKR0jTtPzzORBeMcJENR1rdMRtO3WgzpUGSzeUCuuupLucSmq3kYGaUrJ7MT51_QnLOrfdR9gTlXKUmxWYl8l5PZp1w3khlAEVgxlZjsiVU9yCAPDlwS3GsZoV"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-label-lg text-label-lg text-on-surface leading-snug">Natal Solidário</h2>
+<button aria-label="Mais ações" class="p-1 -mr-1 -mt-1 rounded-lg text-on-surface-variant hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+</div>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Período: 01/11/26 – 20/12/26</p>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface font-medium">R$ 33.600 de R$ 30.000</span>
+<span class="font-label-md text-label-md text-on-surface-variant">100%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 100%"></div>
+</div>
+</div>
+<div class="flex items-center gap-4 pt-1 border-t border-outline-variant/25">
+<button class="font-label-md text-label-md text-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Pausar</button>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="campaign-card bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-3 shadow-sm" data-status="inativa" data-title="mutirão de leitura 2027">
+<div class="flex items-start gap-3">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-on-surface-variant">
+<span class="material-symbols-outlined text-[22px]" data-icon="image">image</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-label-lg text-label-lg text-on-surface leading-snug">Mutirão de leitura 2027</h2>
+<button aria-label="Mais ações" class="p-1 -mr-1 -mt-1 rounded-lg text-on-surface-variant hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Inativa</span>
+</div>
+</div>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Período: 01/02/27 – 30/06/27</p>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface font-medium">R$ 0 de R$ 15.000</span>
+<span class="font-label-md text-label-md text-on-surface-variant">0%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 0%"></div>
+</div>
+</div>
+<div class="flex items-center gap-4 pt-1 border-t border-outline-variant/25">
+<button class="font-label-md text-label-md text-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Ativar</button>
+</div>
+</article>
+<!-- Card 5 -->
+<article class="campaign-card bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-3 shadow-sm" data-status="ativa" data-title="atendimento odontológico infantil">
+<div class="flex items-start gap-3">
+<img alt="Atendimento odontológico infantil" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container" src="https://lh3.googleusercontent.com/aida/ALJJyrDp2PfagPt76lqT_0c-H7blPMijP4nbEFRL5pAHOWNhJVz2J9SJbRn0iG7D46Ulb61ZFNefuKqjWy-mWHYpFqW11Wt-h4NHBr5LgPKDGjJ2ZYgjvvMWJP-nrNx3l__m-amCDiRuylc8m0wHRospLWJ25M8b0n4NiXGMkJrvU5F_OR93nu8xrC1oMY9WPkEaH3uPhkZw-mkE6GvtXd0E55z8EOAnxr7zbMIS2WQC2xWTNQ"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-label-lg text-label-lg text-on-surface leading-snug">Atendimento odontológico infantil</h2>
+<button aria-label="Mais ações" class="p-1 -mr-1 -mt-1 rounded-lg text-on-surface-variant hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+</div>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Período: 01/09/26 – 30/08/27</p>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface font-medium">R$ 22.950 de R$ 45.000</span>
+<span class="font-label-md text-label-md text-on-surface-variant">51%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 51%"></div>
+</div>
+</div>
+<div class="flex items-center gap-4 pt-1 border-t border-outline-variant/25">
+<button class="font-label-md text-label-md text-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Pausar</button>
+</div>
+</article>
+<!-- Card 6 -->
+<article class="campaign-card bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-3 shadow-sm" data-status="encerrada" data-title="inverno quentinho 2026">
+<div class="flex items-start gap-3">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container" data-alt="Clean, natural daylight realistic photography of neatly folded warm winter sweaters, coats, and knitwear in soft neutral and teal tones stacked on a light wooden table in a bright room. No people, no faces, no text. Warm editorial documentary style, crisp focus, light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsZA97aLbwz-iZkPETRGBbhJ5j-J51E0lgLapfTBvkPnZMGUlT0G16DbTGN1oE7hVXjGX_Hu4JBSQQ5yO1zOpfto3VQzY0o89LdfqPkz8QGqBaWnBkTIPwH2WBpeziIhX6Od4m7C-kR0dic2XDM5zJvbCye8lWLrmIuVKDrs568HS_wg5hq6y613nUZYzSbOQSLVTJnXaFGFiz7H5K86uHAEldiM6rgkyWM5LNWQlm9Gqv3y2YzupQXBEyHjn4U20"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-label-lg text-label-lg text-on-surface leading-snug">Inverno Quentinho 2026</h2>
+<button aria-label="Mais ações" class="p-1 -mr-1 -mt-1 rounded-lg text-on-surface-variant hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Concluída</span>
+</div>
+</div>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Período: 01/05/26 – 31/07/26</p>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface font-medium">R$ 27.900 de R$ 27.900</span>
+<span class="font-label-md text-label-md text-on-surface-variant">100%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 100%"></div>
+</div>
+</div>
+<div class="flex items-center gap-4 pt-1 border-t border-outline-variant/25">
+<button class="font-label-md text-label-md text-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Ver histórico</button>
+</div>
+</article>
+<!-- Card 7 -->
+<article class="campaign-card bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 flex flex-col gap-3 shadow-sm" data-status="encerrada" data-title="passeio ao parque">
+<div class="flex items-start gap-3">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container" data-alt="Clean, natural daylight realistic photography of a peaceful, sunlit public park with tall green trees, a clean paved walking path, and soft morning light filtering through leaves. No people, no faces, no text. Crisp focus, warm natural editorial style, light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_syf6TFmPY49yTMXhy86So47gXp2jkcij2fNJB5DXf23eg80Mnu4M76KfNZhKLdn1MIwbyp3Nm1U4dCYjf4EL_lWazqena1Ngj0zu8q9ZIfnr7IWJ1fGLZDa-870bOIOuiptpGyou26KIsTaSfGWACoxUWtUKdzW89KKZGkek-Qd9obSDcWcNlo3pCD2dxOsFqT9kBy5lGFKtXJ6ahMqxQxHcwohxlTrZl9ecWJKu0MYfstzk_QNVuwMWWcD7IuI"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-label-lg text-label-lg text-on-surface leading-snug">Passeio ao parque</h2>
+<button aria-label="Mais ações" class="p-1 -mr-1 -mt-1 rounded-lg text-on-surface-variant hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-error shrink-0"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Cancelada</span>
+</div>
+</div>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Período: 01/08/26 – 30/09/26</p>
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface-variant">R$ 3.420 estornados</span>
+</div>
+<div class="flex items-center gap-4 pt-1 border-t border-outline-variant/25">
+<button class="font-label-md text-label-md text-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" type="button">Ver histórico</button>
+</div>
+</article>
+</section>
+<!-- Nota abaixo dos cards -->
+<p class="font-label-md text-label-md text-on-surface-variant leading-relaxed">
+        Concluir e cancelar pedem um motivo. Cancelar estorna automaticamente todas as doações pagas.
+      </p>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low flex flex-col items-start gap-space-sm w-full px-[20px] py-space-lg">
+<span class="font-title-lg text-title-lg text-on-surface">ONG Esperança Solidária</span>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary active:opacity-80 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" href="#">Como usamos as doações</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary active:opacity-80 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" href="#">Prestação de contas</a>
+</div>
+</footer>
+</div>
+<script>
+    (function () {
+      const searchInput = document.getElementById('search-input');
+      const filterPills = document.querySelectorAll('.filter-pill');
+      const cards = document.querySelectorAll('.campaign-card');
+
+      let activeFilter = 'todas';
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        cards.forEach((card) => {
+          const status = card.getAttribute('data-status');
+          const title = card.getAttribute('data-title') || '';
+          const matchesFilter = activeFilter === 'todas' || status === activeFilter;
+          const matchesSearch = !query || title.includes(query);
+          card.style.display = matchesFilter && matchesSearch ? 'flex' : 'none';
+        });
+      }
+
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeFilter = pill.getAttribute('data-filter');
+          filterPills.forEach((p) => {
+            const isSelected = p === pill;
+            p.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              p.classList.remove('bg-surface-container', 'text-on-surface-variant', 'hover:bg-surface-container-high');
+              p.classList.add('bg-on-surface', 'text-surface');
+            } else {
+              p.classList.remove('bg-on-surface', 'text-surface');
+              p.classList.add('bg-surface-container', 'text-on-surface-variant', 'hover:bg-surface-container-high');
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+</body></html>

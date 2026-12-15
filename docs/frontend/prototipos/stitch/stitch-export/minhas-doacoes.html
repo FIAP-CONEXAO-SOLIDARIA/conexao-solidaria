@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Minhas doações — Conexão Solidária</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#93000a",
+            "background": "#f9f9fb",
+            "surface-bright": "#f9f9fb",
+            "on-surface": "#1a1c1d",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "outline": "#6f787d",
+            "surface-variant": "#e2e2e4",
+            "primary-fixed": "#baeaff",
+            "on-primary-fixed-variant": "#004d62",
+            "on-secondary-fixed-variant": "#46464b",
+            "surface-container": "#eeeef0",
+            "tertiary-container": "#0a6e8a",
+            "on-primary-container": "#bdeaff",
+            "surface-container-low": "#f3f3f5",
+            "tertiary-fixed-dim": "#84d1f0",
+            "inverse-surface": "#2f3132",
+            "on-tertiary-container": "#bdeaff",
+            "error": "#ba1a1a",
+            "inverse-primary": "#84d1f0",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed-variant": "#004d62",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed": "#001f29",
+            "on-background": "#1a1c1d",
+            "tertiary-fixed": "#baeaff",
+            "secondary": "#5e5e63",
+            "surface": "#f9f9fb",
+            "error-container": "#ffdad6",
+            "outline-variant": "#bfc8cd",
+            "tertiary": "#00546b",
+            "on-secondary-container": "#626267",
+            "on-secondary-fixed": "#1a1b1f",
+            "secondary-container": "#e0dfe4",
+            "surface-dim": "#d9dadc",
+            "on-surface-variant": "#3f484d",
+            "primary-fixed-dim": "#84d1f0",
+            "primary": "#00546b",
+            "surface-tint": "#006782",
+            "surface-container-high": "#e8e8ea",
+            "secondary-fixed": "#e3e2e7",
+            "surface-container-highest": "#e2e2e4",
+            "on-primary-fixed": "#001f29",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#0a6e8a",
+            "inverse-on-surface": "#f0f0f2",
+            "secondary-fixed-dim": "#c7c6cb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col antialiased">
+<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center w-full max-w-[1200px] mx-auto px-6 py-4">
+<a class="font-headline-sm text-headline-sm font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded text-[#1D1D1F]" href="#">
+        Conexão Solidária
+      </a>
+<nav aria-label="Navegação principal" class="flex items-center gap-6 md:gap-8">
+<a class="font-body-md text-body-md text-on-surface hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" href="#">
+          Campanhas
+        </a>
+<a aria-current="page" class="font-body-md text-body-md text-on-surface-variant font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" href="#">
+          Minhas doações
+        </a>
+<button aria-label="Conta de MA" class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface font-label-lg text-label-lg flex items-center justify-center hover:bg-surface-container-highest transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" type="button">
+          MA
+        </button>
+</nav>
+</div>
+</header>
+<main class="flex-1 w-full max-w-[1200px] mx-auto px-6 pt-28 pb-16">
+<section aria-labelledby="page-title" class="mb-10">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight" id="page-title">
+        Minhas doações
+      </h1>
+<p class="mt-2 font-body-lg text-body-lg text-on-surface-variant">
+        Acompanhe cada doação, do pagamento até o total da campanha.
+      </p>
+</section>
+<section aria-label="Resumo de doações" class="mb-12 flex flex-wrap gap-x-14 gap-y-6">
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface tabular-nums">
+          R$ 420,00
+        </div>
+<div class="mt-1 font-body-md text-body-md text-on-surface-variant">
+          Total doado
+        </div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface tabular-nums">
+          4
+        </div>
+<div class="mt-1 font-body-md text-body-md text-on-surface-variant">
+          Doações recebidas
+        </div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface tabular-nums">
+          4
+        </div>
+<div class="mt-1 font-body-md text-body-md text-on-surface-variant">
+          Campanhas apoiadas
+        </div>
+</div>
+</section>
+<section aria-labelledby="history-title">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="history-title">
+          Histórico
+        </h2>
+<div aria-label="Filtrar doações" class="inline-flex items-center bg-surface-container-low p-1 rounded-lg self-start sm:self-auto" role="tablist">
+<button aria-selected="true" class="filter-tab px-3.5 py-1.5 rounded-md font-label-lg text-label-lg bg-surface-container-lowest text-on-surface shadow-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-filter="todas" role="tab" type="button">
+            Todas
+          </button>
+<button aria-selected="false" class="filter-tab px-3.5 py-1.5 rounded-md font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-filter="pendentes" role="tab" type="button">
+            Pendentes
+          </button>
+<button aria-selected="false" class="filter-tab px-3.5 py-1.5 rounded-md font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-filter="recebidas" role="tab" type="button">
+            Recebidas
+          </button>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/50 bg-surface-container-lowest">
+<th class="py-3.5 px-6 font-label-md text-label-md text-on-surface-variant" scope="col">Campanha</th>
+<th class="py-3.5 px-4 font-label-md text-label-md text-on-surface-variant whitespace-nowrap" scope="col">Data</th>
+<th class="py-3.5 px-4 font-label-md text-label-md text-on-surface-variant whitespace-nowrap" scope="col">Método</th>
+<th class="py-3.5 px-4 font-label-md text-label-md text-on-surface-variant whitespace-nowrap" scope="col">Status</th>
+<th class="py-3.5 px-6 font-label-md text-label-md text-on-surface-variant text-right whitespace-nowrap" scope="col">Valor</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/40" id="donations-tbody">
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-status="pendente">
+<td class="py-4 px-6">
+<div class="font-body-md text-body-md font-medium text-on-surface">Reforma da brinquedoteca</div>
+<div class="mt-0.5 font-label-md text-label-md text-on-surface-variant">Aguardando o pagamento do Pix</div>
+</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap tabular-nums">14/12/2026</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Pix</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+                    Pendente
+                  </span>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md font-medium text-on-surface text-right whitespace-nowrap tabular-nums">R$ 50,00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-status="recebida">
+<td class="py-4 px-6">
+<div class="font-body-md text-body-md font-medium text-on-surface">Natal Solidário</div>
+</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap tabular-nums">02/12/2026</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Cartão</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+                    Recebida
+                  </span>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md font-medium text-on-surface text-right whitespace-nowrap tabular-nums">R$ 100,00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-status="rejeitada">
+<td class="py-4 px-6">
+<div class="font-body-md text-body-md font-medium text-on-surface">Cestas básicas para famílias</div>
+<div class="mt-0.5 font-label-md text-label-md text-on-surface-variant">A campanha estava pausada quando processamos a doação</div>
+</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap tabular-nums">20/11/2026</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Pix</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+                    Rejeitada
+                  </span>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md font-medium text-on-surface text-right whitespace-nowrap tabular-nums">R$ 30,00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-status="recebida">
+<td class="py-4 px-6">
+<div class="font-body-md text-body-md font-medium text-on-surface">Atendimento odontológico infantil</div>
+</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap tabular-nums">05/11/2026</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Pix</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+                    Recebida
+                  </span>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md font-medium text-on-surface text-right whitespace-nowrap tabular-nums">R$ 120,00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-status="recusada">
+<td class="py-4 px-6">
+<div class="font-body-md text-body-md font-medium text-on-surface">Material escolar para 2027</div>
+<div class="mt-0.5 font-label-md text-label-md text-on-surface-variant">O cartão foi recusado pelo banco</div>
+</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap tabular-nums">28/10/2026</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Cartão</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+                    Recusada
+                  </span>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md font-medium text-on-surface text-right whitespace-nowrap tabular-nums">R$ 80,00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-status="estornada">
+<td class="py-4 px-6">
+<div class="font-body-md text-body-md font-medium text-on-surface">Passeio ao parque</div>
+<div class="mt-0.5 font-label-md text-label-md text-on-surface-variant">Campanha cancelada. O valor voltou para o seu cartão</div>
+</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap tabular-nums">12/09/2026</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Cartão</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+                    Estornada
+                  </span>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md font-medium text-on-surface text-right whitespace-nowrap tabular-nums">R$ 50,00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-status="recebida">
+<td class="py-4 px-6">
+<div class="font-body-md text-body-md font-medium text-on-surface">Material escolar para 2027</div>
+</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap tabular-nums">03/09/2026</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Pix</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+                    Recebida
+                  </span>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md font-medium text-on-surface text-right whitespace-nowrap tabular-nums">R$ 100,00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-status="recebida">
+<td class="py-4 px-6">
+<div class="font-body-md text-body-md font-medium text-on-surface">Reforma da brinquedoteca</div>
+</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap tabular-nums">18/08/2026</td>
+<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Pix</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+                    Recebida
+                  </span>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md font-medium text-on-surface text-right whitespace-nowrap tabular-nums">R$ 100,00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+<footer class="w-full mt-16 bg-background border-t border-outline-variant/50">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-[1200px] mx-auto px-6 py-10 gap-6">
+<p class="font-body-md text-body-md text-on-surface-variant text-center md:text-left">ONG Esperança Solidária</p>
+<nav aria-label="Links institucionais" class="flex flex-wrap justify-center gap-x-6 gap-y-2"><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" href="#">Como usamos as doações</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" href="#">Prestação de contas</a></nav>
+</div>
+</footer>
+<script>
+    (function () {
+      const tabs = document.querySelectorAll('.filter-tab');
+      const rows = document.querySelectorAll('#donations-tbody tr');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const filter = tab.getAttribute('data-filter');
+
+          tabs.forEach((t) => {
+            const isSelected = t === tab;
+            t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              t.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+              t.classList.remove('text-on-surface-variant');
+            } else {
+              t.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+              t.classList.add('text-on-surface-variant');
+            }
+          });
+
+          rows.forEach((row) => {
+            const status = row.getAttribute('data-status');
+            if (filter === 'todas') {
+              row.classList.remove('hidden');
+            } else if (filter === 'pendentes') {
+              row.classList.toggle('hidden', status !== 'pendente');
+            } else if (filter === 'recebidas') {
+              row.classList.toggle('hidden', status !== 'recebida');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body></html>

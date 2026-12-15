@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Painel de Transparência v3.2 — Conexão Solidária</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-container": "#bdeaff",
+            "on-surface": "#1a1c1d",
+            "secondary": "#5e5e63",
+            "inverse-primary": "#84d1f0",
+            "inverse-surface": "#2f3132",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#006782",
+            "on-secondary-fixed-variant": "#46464b",
+            "on-primary-fixed": "#001f29",
+            "on-background": "#1a1c1d",
+            "on-secondary-fixed": "#1a1b1f",
+            "primary": "#00546b",
+            "error-container": "#ffdad6",
+            "on-primary-container": "#bdeaff",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#00546b",
+            "inverse-on-surface": "#f0f0f2",
+            "on-secondary-container": "#626267",
+            "on-primary-fixed-variant": "#004d62",
+            "surface-bright": "#f9f9fb",
+            "outline-variant": "#bfc8cd",
+            "surface": "#f9f9fb",
+            "secondary-fixed": "#e3e2e7",
+            "secondary-container": "#e0dfe4",
+            "tertiary-container": "#0a6e8a",
+            "surface-container-low": "#f3f3f5",
+            "surface-container-high": "#e8e8ea",
+            "primary-fixed": "#baeaff",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#e2e2e4",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#004d62",
+            "tertiary-fixed": "#baeaff",
+            "primary-container": "#0a6e8a",
+            "secondary-fixed-dim": "#c7c6cb",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed": "#001f29",
+            "tertiary-fixed-dim": "#84d1f0",
+            "on-surface-variant": "#3f484d",
+            "primary-fixed-dim": "#84d1f0",
+            "background": "#f9f9fb",
+            "outline": "#6f787d",
+            "on-error": "#ffffff",
+            "surface-container": "#eeeef0",
+            "surface-variant": "#e2e2e4",
+            "surface-dim": "#d9dadc"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .focus-ring:focus-visible {
+      outline: 2px solid #0a6e8a;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col items-center">
+<!-- Mobile Shell Container (390px max width centered for desktop preview, full width on mobile) -->
+<div class="w-full max-w-[390px] min-h-screen bg-surface flex flex-col relative">
+<!-- 1. Barra superior fixa e limpa -->
+<header class="sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-md px-[20px] h-16 flex items-center justify-between">
+<a class="flex items-center gap-2 focus-ring rounded-lg py-1" href="#">
+<span class="material-symbols-outlined text-on-surface text-[22px]" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight whitespace-nowrap">Conexão Solidária</span>
+</a>
+<button aria-label="Abrir menu" class="focus-ring p-2 -mr-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" id="menu-btn" type="button">
+<span class="material-symbols-outlined text-[24px]" data-icon="menu">menu</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-[20px] pt-8 pb-16 flex flex-col gap-12">
+<!-- 2. Chamada centralizada -->
+<section class="text-center flex flex-col items-center pt-2">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">
+          Cada real,<br/>à vista.
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-3 max-w-[300px]">
+          Veja quanto cada campanha já arrecadou, em tempo real.
+        </p>
+<div class="mt-8 flex flex-col items-center">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight">R$ 184.320</span>
+<span class="font-body-md text-body-md text-on-surface-variant mt-1">arrecadados este mês</span>
+</div>
+<div class="mt-6 flex items-center justify-center gap-6 w-full">
+<span class="font-label-md text-label-md text-on-surface-variant">1.248 doações</span>
+<span aria-hidden="true" class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">6 campanhas em andamento</span>
+</div>
+</section>
+<!-- 3. Campanha em destaque (card de largura total) -->
+<section aria-label="Campanha em destaque">
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+<img alt="Mãos segurando um lápis escrevendo em um caderno aberto sobre mesa de madeira com materiais escolares" class="w-full aspect-video object-cover block" src="https://lh3.googleusercontent.com/aida/ALJJyrA7PDrred6Yrg3of5ShVyTkgIZut4vk8iHzklmdfUXB12Rj5g0E-YPOPjEf94I0SxgfW4bbh8vXm1LBti9GdSqABJanAmERnAcysezuvsDSHXG1OR73KoyBNdoZaCfWyN4EX0SFOV3toC5NuQkrEnBrOhpjk8lqXFUGM4jRtkoHRJv2dcTbilAFiPQ8mvpvp9OTCK1NmWVZ1WypfJUG1kLx26Vahh1Kas3kx3c0OXFh"/>
+<div class="p-5 flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Material escolar para 2027</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1.5">
+                Cadernos, mochilas e livros para 320 crianças iniciarem o ano letivo.
+              </p>
+</div>
+<div class="flex flex-col gap-2 pt-1">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 32.400 de R$ 50.000</span>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="65" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 65%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span>65%</span>
+<span>Termina em 12/03/2027</span>
+</div>
+</div>
+<button class="focus-ring w-full h-11 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary active:scale-[0.98] transition-all mt-1" onclick="openDonateModal('Material escolar para 2027')" type="button">
+              Doar
+            </button>
+</div>
+</article>
+</section>
+<!-- 4. Seção de Campanhas -->
+<section aria-label="Campanhas" class="flex flex-col gap-6">
+<h2 class="font-headline-md text-headline-md text-on-surface">Campanhas</h2>
+<!-- Controle segmentado de largura total -->
+<div class="w-full bg-surface-container p-1 rounded-lg grid grid-cols-2 gap-1" role="tablist">
+<button aria-selected="true" class="focus-ring h-9 rounded-md bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm transition-all" id="tab-andamento" onclick="switchTab('andamento')" role="tab" type="button">
+            Em andamento
+          </button>
+<button aria-selected="false" class="focus-ring h-9 rounded-md text-on-surface-variant font-label-lg text-label-lg hover:text-on-surface transition-all" id="tab-encerradas" onclick="switchTab('encerradas')" role="tab" type="button">
+            Encerradas
+          </button>
+</div>
+<!-- 5. Cards de campanha EMPILHADOS na vertical -->
+<div class="flex flex-col gap-6" id="panel-andamento">
+<!-- Card 1 -->
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+<img alt="Voluntários adultos pintando parede em brinquedoteca infantil" class="w-full aspect-video object-cover block" src="https://lh3.googleusercontent.com/aida/ALJJyrAmYDXsW_zubj27m4OHNvPYXPl1h259SeCMGhsyr4-Kt2gqwPVBxF7B23UgC6WjnoatwzADLfauWj01P9Ba2ISN6MI1cmrdEnQKUPGMPeBfeBeIutK3xjvD6n5PnnsxMBjVqublTHmV9hnU4B9Onmy-0vdGsL8KXsOenyfCB30wQgDDIiolIm1bnjikIVvShA0Z1OLpclixYkCHFfWIbS4MnjIT_kO-oYLZinLUIK9k9w"/>
+<div class="p-5 flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Reforma da brinquedoteca</h3>
+<div class="flex flex-col gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 44.000 de R$ 50.000</span>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="88" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 88%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span>88%</span>
+</div>
+</div>
+<button class="focus-ring w-full h-11 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary active:scale-[0.98] transition-all" onclick="openDonateModal('Reforma da brinquedoteca')" type="button">
+                Doar
+              </button>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+<img alt="Cestas de vime organizadas com alimentos básicos sobre mesa de madeira" class="w-full aspect-video object-cover block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFUJZCnf1E-oxTJk3jfjQSXC9zMcHrBovXnpyxfsFvlI04bostN-uMdJ_ztIukouOg9U37VY7xbUWB_HCe6p9MOFEkU9h3EiacgfIW-nzwKCJ1-FcNM5gPJTidMpYMdrLRu6ssGnd3epxYdagpPYItSCb1DK1ltWsZzX4zS_sjOQVVwX4PaVWAzX4RLTf5lQkpVOybxtQHueCdogQ42mD6SQRevd0fol8oKmFOKLNbP7AynEDftBoLjDXn6ZrCzkM"/>
+<div class="p-5 flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Pausada</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Cestas básicas para famílias</h3>
+<div class="flex flex-col gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 16.000 de R$ 40.000</span>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="40" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 40%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span>40%</span>
+</div>
+</div>
+<button class="w-full h-11 bg-surface-container text-on-surface-variant font-label-lg text-label-lg rounded-lg cursor-not-allowed" disabled="" type="button">
+                Indisponível
+              </button>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+<img alt="Caixas de presente embrulhadas em papel kraft com fitas verdes e vermelhas" class="w-full aspect-video object-cover block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCN3vb-MmNHsVbSrwRIyR3ZqxAbUgY2tcbg_2CQPt5pmOD7-AL2oxv_YtbnmPPaPd6rRfcpgH5bkwCBJDy6wJ9B-xx-BMyIPd5oApld60HdrPLZnintLUPpkWETv1h10u2I9LKz_XTwEu60EB3n8k-mZhCH3hUt8hbMjtC2hjJeKI2RCzJdhxoJUb9Jeaqhafg5hSu4-HHYWUh5R8TZk74KxUFnAowdsvZgaXYDGBEvxEgi0bJ5ICe0NhfuC3_0r3s"/>
+<div class="p-5 flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Natal Solidário</h3>
+<div class="flex flex-col gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 33.600 de R$ 30.000</span>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="100" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 100%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span>112%</span>
+<span>Meta superada</span>
+</div>
+</div>
+<button class="focus-ring w-full h-11 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary active:scale-[0.98] transition-all" onclick="openDonateModal('Natal Solidário')" type="button">
+                Doar
+              </button>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+<img alt="Livros de histórias e cadernos abertos sobre mesa de madeira em sala de leitura" class="w-full aspect-video object-cover block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDO7gkVAuJ9gjSTN6Dpmsmo0nC4ECR-4QXbdoGpqQGZfiicEVzHqpOOPIOm1PqcKePBRBV8HgjfN2QUc3lqQ_4XRXzFQKFexrqeoN0B1sRsTcM8ELP1nvh3wdZAcYKF8IYIwSj8jiGmhQB8UyuffytRa61MCmgIGwgljOkMGzxr-3Nemlp6Yho92OFnFQNlhXzVDHYUwLVqqxStouMOPVlUuer-5cq0Qe3GJbrgCx3vXQ6bqf1CgB7tdxXhnLZVkGc"/>
+<div class="p-5 flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Aulas de reforço e leitura</h3>
+<div class="flex flex-col gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 6.900 de R$ 30.000</span>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="23" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 23%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span>23%</span>
+</div>
+</div>
+<button class="focus-ring w-full h-11 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary active:scale-[0.98] transition-all" onclick="openDonateModal('Aulas de reforço e leitura')" type="button">
+                Doar
+              </button>
+</div>
+</article>
+<!-- Card 5 -->
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+<img alt="Consultório odontológico pediátrico iluminado com cadeira azul-petróleo" class="w-full aspect-video object-cover block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2lxvkuvowzwlLd6I6R10VRUI7UtwtORpbDqSD1pJLFEODrUx2UmJ-srBfGwKfrXszFIBR1nRfKXNMQZth8o0heAAQL-e9eNE2fD2ubpr5Kvo2dl6_Er1C3sSpNfYJGIMlim8F97RPeFTVmoFIux1G2cR4R4LsKsIYw1fvDaHdci9t-RXS9VXTE4rYFs1WvS0efU9eXE6OOy0pI5btDv5Bbc9f_k4Pu_EDg5YXvwfNkkZtCgiPVuGksFtHKK-ymOM"/>
+<div class="p-5 flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ativa</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Atendimento odontológico infantil</h3>
+<div class="flex flex-col gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 22.950 de R$ 45.000</span>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="51" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 51%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span>51%</span>
+</div>
+</div>
+<button class="focus-ring w-full h-11 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary active:scale-[0.98] transition-all" onclick="openDonateModal('Atendimento odontológico infantil')" type="button">
+                Doar
+              </button>
+</div>
+</article>
+</div>
+</section>
+<!-- 6. Seção "Encerradas" -->
+<section aria-label="Encerradas" class="flex flex-col gap-4 pt-2" id="sec-encerradas">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Encerradas</h2>
+<div class="flex flex-col divide-y divide-outline-variant/40">
+<!-- Item 1 -->
+<div class="py-4 flex flex-col gap-1.5">
+<div class="flex items-center justify-between gap-3">
+<h3 class="font-title-lg text-title-lg text-on-surface">Inverno Quentinho 2026</h3>
+<div class="flex items-center gap-1.5 shrink-0">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Concluída</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              R$ 27.900 arrecadados · meta atingida
+            </p>
+</div>
+<!-- Item 2 -->
+<div class="py-4 flex flex-col gap-1.5">
+<div class="flex items-center justify-between gap-3">
+<h3 class="font-title-lg text-title-lg text-on-surface">Passeio ao parque</h3>
+<div class="flex items-center gap-1.5 shrink-0">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Cancelada</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Todas as doações foram estornadas aos doadores.
+            </p>
+</div>
+</div>
+</section>
+</main>
+<!-- 7. Rodapé simples -->
+<footer class="w-full bg-surface border-t border-outline-variant/40 px-[20px] py-8 flex flex-col items-start gap-3">
+<span class="font-title-lg text-title-lg text-on-surface">ONG Esperança Solidária</span>
+<nav aria-label="Rodapé" class="flex flex-col gap-2">
+<a class="focus-ring font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors rounded" href="#">Como usamos as doações</a>
+<a class="focus-ring font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors rounded" href="#">Prestação de contas</a>
+</nav>
+</footer>
+</div>
+<!-- Modal simples de doação -->
+<div aria-labelledby="modal-title" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/40 px-5" id="donate-modal" role="dialog">
+<div class="w-full max-w-[350px] bg-surface-container-lowest rounded-xl p-6 shadow-lg flex flex-col gap-4">
+<div class="flex items-start justify-between gap-4">
+<h3 class="font-title-lg text-title-lg text-on-surface" id="modal-title">Doar para campanha</h3>
+<button aria-label="Fechar" class="focus-ring p-1 -mr-1 rounded-lg text-on-surface-variant hover:bg-surface-container" onclick="closeDonateModal()" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant" id="modal-campaign-name"></p>
+<div class="grid grid-cols-3 gap-2">
+<button class="focus-ring h-10 rounded-lg bg-surface-container text-on-surface font-label-lg text-label-lg hover:bg-primary-fixed" type="button">R$ 30</button>
+<button class="focus-ring h-10 rounded-lg bg-surface-container text-on-surface font-label-lg text-label-lg hover:bg-primary-fixed" type="button">R$ 50</button>
+<button class="focus-ring h-10 rounded-lg bg-surface-container text-on-surface font-label-lg text-label-lg hover:bg-primary-fixed" type="button">R$ 100</button>
+</div>
+<button class="focus-ring w-full h-11 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary transition-colors" onclick="closeDonateModal()" type="button">
+        Continuar
+      </button>
+</div>
+</div>
+<script>
+    function switchTab(tab) {
+      const tabAndamento = document.getElementById('tab-andamento');
+      const tabEncerradas = document.getElementById('tab-encerradas');
+      const panelAndamento = document.getElementById('panel-andamento');
+      const secEncerradas = document.getElementById('sec-encerradas');
+
+      if (tab === 'andamento') {
+        tabAndamento.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        tabAndamento.classList.remove('text-on-surface-variant');
+        tabAndamento.setAttribute('aria-selected', 'true');
+
+        tabEncerradas.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        tabEncerradas.classList.add('text-on-surface-variant');
+        tabEncerradas.setAttribute('aria-selected', 'false');
+
+        panelAndamento.classList.remove('hidden');
+      } else {
+        tabEncerradas.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        tabEncerradas.classList.remove('text-on-surface-variant');
+        tabEncerradas.setAttribute('aria-selected', 'true');
+
+        tabAndamento.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        tabAndamento.classList.add('text-on-surface-variant');
+        tabAndamento.setAttribute('aria-selected', 'false');
+
+        secEncerradas.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function openDonateModal(campaignName) {
+      const modal = document.getElementById('donate-modal');
+      const nameEl = document.getElementById('modal-campaign-name');
+      nameEl.textContent = campaignName;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDonateModal() {
+      const modal = document.getElementById('donate-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  </script>
+</body></html>

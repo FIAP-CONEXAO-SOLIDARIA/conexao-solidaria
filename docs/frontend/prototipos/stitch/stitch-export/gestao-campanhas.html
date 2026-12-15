@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gestão de campanhas · Conexão Solidária</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#006782",
+            "on-secondary-fixed": "#1a1b1f",
+            "inverse-surface": "#2f3132",
+            "on-background": "#1a1c1d",
+            "secondary": "#5e5e63",
+            "primary-fixed": "#baeaff",
+            "surface": "#f9f9fb",
+            "on-error": "#ffffff",
+            "surface-dim": "#d9dadc",
+            "secondary-fixed": "#e3e2e7",
+            "tertiary-fixed-dim": "#84d1f0",
+            "outline-variant": "#bfc8cd",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#004d62",
+            "on-primary-fixed": "#001f29",
+            "primary-fixed-dim": "#84d1f0",
+            "surface-container-low": "#f3f3f5",
+            "tertiary": "#00546b",
+            "surface-variant": "#e2e2e4",
+            "on-tertiary-fixed-variant": "#004d62",
+            "on-tertiary-fixed": "#001f29",
+            "on-secondary-fixed-variant": "#46464b",
+            "tertiary-container": "#0a6e8a",
+            "primary": "#00546b",
+            "on-tertiary-container": "#bdeaff",
+            "error-container": "#ffdad6",
+            "on-secondary": "#ffffff",
+            "inverse-primary": "#84d1f0",
+            "on-primary-container": "#bdeaff",
+            "secondary-fixed-dim": "#c7c6cb",
+            "primary-container": "#0a6e8a",
+            "on-secondary-container": "#626267",
+            "surface-container-high": "#e8e8ea",
+            "on-tertiary": "#ffffff",
+            "outline": "#6f787d",
+            "on-surface-variant": "#3f484d",
+            "on-surface": "#1a1c1d",
+            "on-error-container": "#93000a",
+            "background": "#f9f9fb",
+            "surface-container-highest": "#e2e2e4",
+            "surface-bright": "#f9f9fb",
+            "surface-container-lowest": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-container": "#eeeef0",
+            "tertiary-fixed": "#baeaff",
+            "inverse-on-surface": "#f0f0f2",
+            "secondary-container": "#e0dfe4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/85 backdrop-blur-md shadow-sm">
+<div class="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<a class="font-title-lg text-title-lg text-primary tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" href="#">
+          Conexão Solidária
+        </a>
+<span class="bg-surface-container text-on-surface-variant font-label-md text-label-md px-2.5 py-0.5 rounded-full">
+          Gestão
+        </span>
+</div>
+<div class="flex items-center gap-6">
+<nav aria-label="Navegação da gestão" class="hidden md:flex items-center gap-6">
+<a aria-current="page" class="font-label-lg text-label-lg text-primary font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-1" href="#">
+            Campanhas
+          </a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-1" href="#">
+            Gestores
+          </a>
+</nav>
+<div class="flex items-center gap-2.5 pl-4 border-l border-outline-variant/40">
+<span class="hidden sm:inline font-body-md text-body-md text-on-surface-variant">Ana Ribeiro</span>
+<div aria-label="Avatar de Ana Ribeiro" class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center select-none">
+            AR
+          </div>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 pt-24 pb-16">
+<div class="max-w-[1200px] mx-auto px-6">
+<section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Campanhas</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+            7 campanhas · R$ 211.770 arrecadados no total
+          </p>
+</div>
+<button class="inline-flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg px-5 py-2.5 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 self-start sm:self-auto" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
+<span>Nova campanha</span>
+</button>
+</section>
+<section aria-label="Filtros de campanhas" class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+<div aria-label="Filtrar por status" class="inline-flex flex-wrap items-center bg-surface-container p-1 rounded-lg gap-1" role="tablist">
+<button aria-selected="true" class="filter-tab bg-surface-container-lowest text-on-surface font-label-lg text-label-lg px-3.5 py-1.5 rounded shadow-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-filter="todas" role="tab" type="button">
+            Todas
+          </button>
+<button aria-selected="false" class="filter-tab text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg px-3.5 py-1.5 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-filter="ativa" role="tab" type="button">
+            Ativas
+          </button>
+<button aria-selected="false" class="filter-tab text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg px-3.5 py-1.5 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-filter="pausada" role="tab" type="button">
+            Pausadas
+          </button>
+<button aria-selected="false" class="filter-tab text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg px-3.5 py-1.5 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-filter="inativa" role="tab" type="button">
+            Inativas
+          </button>
+<button aria-selected="false" class="filter-tab text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg px-3.5 py-1.5 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-filter="encerrada" role="tab" type="button">
+            Encerradas
+          </button>
+</div>
+<div class="relative w-full md:w-72">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input aria-label="Buscar campanha" class="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 font-body-md text-body-md pl-9 pr-3 py-2 rounded-lg border border-outline-variant/60 focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="campaign-search" placeholder="Buscar campanha" type="search"/>
+</div>
+</section>
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/40 bg-surface-container-low/60">
+<th class="py-3.5 pl-5 pr-4 font-label-md text-label-md text-on-surface-variant" scope="col">Campanha</th>
+<th class="py-3.5 px-4 font-label-md text-label-md text-on-surface-variant" scope="col">Status</th>
+<th class="py-3.5 px-4 font-label-md text-label-md text-on-surface-variant" scope="col">Período</th>
+<th class="py-3.5 px-4 font-label-md text-label-md text-on-surface-variant" scope="col">Arrecadado</th>
+<th class="py-3.5 pl-4 pr-5 font-label-md text-label-md text-on-surface-variant text-right" scope="col">Ações</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30" id="campaigns-tbody">
+<tr class="campaign-row hover:bg-surface-container-low/40 transition-colors duration-150" data-name="reforma da brinquedoteca" data-status="ativa">
+<td class="py-3.5 pl-5 pr-4">
+<div class="flex items-center gap-3.5">
+<img class="w-14 aspect-[4/3] rounded object-cover shrink-0 bg-surface-container" data-alt="Natural light documentary photograph of a bright children's playroom in a community center in Brazil, wooden shelves with colorful toys and books, warm welcoming atmosphere, clean modern editorial photography style matching a light-mode institutional platform with soft neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqlxM45x5y57sQI2AtS-MvMtxreLqgko2EE-tvdfKukf3Z8r2D6uwa7yq87Sl0DB9bR2-jJ85e47aFz6Ig1m7XEPsO8ljG5mrJE6tKGHqG04JfqbHMR5jNvuuKXpQr8xwyNtQSYr2-A5W6Cwh2D3KtgbWax3stZxXSeT7S8tKULa98yxOULJ1ZNW7k6ho7dHKwG1D4aUR9SHanizVwKgxeZt2bWRqR9pcgWS2PF3zbtcx3mDghwhlmruTGkulCFWA"/>
+<span class="font-label-lg text-label-lg text-on-surface">Reforma da brinquedoteca</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span>Ativa</span>
+</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-body-md text-body-md text-on-surface-variant">
+                  01/10/26 – 20/04/27
+                </td>
+<td class="py-3.5 px-4 min-w-[200px]">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 44.000</span>
+<span class="font-label-md text-label-md text-on-surface-variant">de R$ 50.000</span>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="88" class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-1.5" role="progressbar">
+<div class="h-full bg-primary rounded-full" style="width: 88%"></div>
+</div>
+</td>
+<td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Pausar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Concluir</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Cancelar</button>
+</div>
+</td>
+</tr>
+<tr class="campaign-row hover:bg-surface-container-low/40 transition-colors duration-150" data-name="cestas básicas para famílias" data-status="pausada">
+<td class="py-3.5 pl-5 pr-4">
+<div class="flex items-center gap-3.5">
+<img class="w-14 aspect-[4/3] rounded object-cover shrink-0 bg-surface-container" data-alt="Natural light documentary photograph of organized food baskets with rice, beans, and fresh produce on a wooden table at a Brazilian NGO, warm daylight, trustworthy and humane editorial photography style matching a clean light-mode interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlNXBwySqQIGVXWq53oB8htF6yi2Oh03Dziv4M5GMZ74WU7BTTZA7J8_mYnwpv_7azwWTeQAneplrHOGk-k1yuJcr2uaq_WGXK5LK6FCvaSyW2TAnFK3E1RtDKWjfgt-RgZMdWG8ubwhzi9HMyzyTFPY68VmkzwHjk_g851my__rKtMgB_SinUarivOc-yquO0o3v_mNwh8oUdNt80MIbaHh2V3MnQc70hgRiP_QrR7PDtQgv2ZpOo9gWrDo-JBb0"/>
+<span class="font-label-lg text-label-lg text-on-surface">Cestas básicas para famílias</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span>Pausada</span>
+</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-body-md text-body-md text-on-surface-variant">
+                  15/08/26 – 15/02/27
+                </td>
+<td class="py-3.5 px-4 min-w-[200px]">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 16.000</span>
+<span class="font-label-md text-label-md text-on-surface-variant">de R$ 40.000</span>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="40" class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-1.5" role="progressbar">
+<div class="h-full bg-primary rounded-full" style="width: 40%"></div>
+</div>
+</td>
+<td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Retomar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Concluir</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Cancelar</button>
+</div>
+</td>
+</tr>
+<tr class="campaign-row hover:bg-surface-container-low/40 transition-colors duration-150" data-name="natal solidário" data-status="ativa">
+<td class="py-3.5 pl-5 pr-4">
+<div class="flex items-center gap-3.5">
+<img class="w-14 aspect-[4/3] rounded object-cover shrink-0 bg-surface-container" data-alt="Natural light photograph of wrapped gift boxes with simple kraft paper and ribbons prepared for children at a community center in Brazil, soft daylight, warm and sincere editorial photography style matching a clean light-mode platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDX-SM0v7xVPOrIqzrA8uai1pe0QP7n4KpkFPFNSzNjprFSro_lun8ZT6VQePHLLXdwAjsdY2ZxuFhpqTq9BK6VYWFjriEbEMGWDY6MNqcFtWyxuejxvZYVFGnt-ktcIRnvQLCxgfxziAqiUwwvhcKANz71jTwDSFvDEIMwQEclYr-e3qxYMG56mLA8vRb3ab4krJoI82yL4SlzV0PKw_HZfC6SXNrFD6UmPZqHlrsde7kKjgdxW4X-7B5H3baijv4"/>
+<span class="font-label-lg text-label-lg text-on-surface">Natal Solidário</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span>Ativa</span>
+</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-body-md text-body-md text-on-surface-variant">
+                  01/11/26 – 20/12/26
+                </td>
+<td class="py-3.5 px-4 min-w-[200px]">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 33.600</span>
+<span class="font-label-md text-label-md text-on-surface-variant">de R$ 30.000</span>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="100" class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-1.5" role="progressbar">
+<div class="h-full bg-primary rounded-full" style="width: 100%"></div>
+</div>
+</td>
+<td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Pausar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Concluir</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Cancelar</button>
+</div>
+</td>
+</tr>
+<tr class="campaign-row hover:bg-surface-container-low/40 transition-colors duration-150" data-name="mutirão de leitura 2027" data-status="inativa">
+<td class="py-3.5 pl-5 pr-4">
+<div class="flex items-center gap-3.5">
+<div aria-hidden="true" class="w-14 aspect-[4/3] rounded bg-surface-container-high shrink-0 flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[18px]">image</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface">Mutirão de leitura 2027</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span>Inativa</span>
+</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-body-md text-body-md text-on-surface-variant">
+                  01/02/27 – 30/06/27
+                </td>
+<td class="py-3.5 px-4 min-w-[200px]">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 0</span>
+<span class="font-label-md text-label-md text-on-surface-variant">de R$ 15.000</span>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-1.5" role="progressbar">
+<div class="h-full bg-primary rounded-full" style="width: 0%"></div>
+</div>
+</td>
+<td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Editar</button>
+<button class="font-label-md text-label-md bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-2.5 py-1" type="button">Ativar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Cancelar</button>
+</div>
+</td>
+</tr>
+<tr class="campaign-row hover:bg-surface-container-low/40 transition-colors duration-150" data-name="atendimento odontológico infantil" data-status="ativa">
+<td class="py-3.5 pl-5 pr-4">
+<div class="flex items-center gap-3.5">
+<img class="w-14 aspect-[4/3] rounded object-cover shrink-0 bg-surface-container" data-alt="Natural light documentary photograph of a friendly Brazilian pediatric dentist showing a toothbrush model to a smiling child in a clean, bright clinic room, soft neutral tones, trustworthy editorial photography style matching a light-mode institutional platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKpWWW247h6KID4qfehdcl_hXqUTs4mHnacr5GQwuErpoWoffl1__hH4sNAmxbumfe8rRWRlxFyBMGuZms8ut7b5r62YUjHkrUdvqNqSW8AssptxeLg73RwyGrJP8E3bhqx-M_niyyg4bnQyENlN1DrLCo9klQQWhrYUO4ckkrQJPf9m3zu6MreGOSnN_r3VgNYFKzZj-a___VZnSOuAAUU7DPbyGQPDeOhXnSVO2MSu_epbSMDoRQUineSoy6OlU"/>
+<span class="font-label-lg text-label-lg text-on-surface">Atendimento odontológico infantil</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span>Ativa</span>
+</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-body-md text-body-md text-on-surface-variant">
+                  01/09/26 – 30/08/27
+                </td>
+<td class="py-3.5 px-4 min-w-[200px]">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 22.950</span>
+<span class="font-label-md text-label-md text-on-surface-variant">de R$ 45.000</span>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="51" class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-1.5" role="progressbar">
+<div class="h-full bg-primary rounded-full" style="width: 51%"></div>
+</div>
+</td>
+<td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Editar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Pausar</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Concluir</button>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Cancelar</button>
+</div>
+</td>
+</tr>
+<tr class="campaign-row hover:bg-surface-container-low/40 transition-colors duration-150" data-name="inverno quentinho 2026" data-status="encerrada">
+<td class="py-3.5 pl-5 pr-4">
+<div class="flex items-center gap-3.5">
+<img class="w-14 aspect-[4/3] rounded object-cover shrink-0 bg-surface-container" data-alt="Natural light documentary photograph of neatly folded warm blankets and children's winter coats stacked on wooden shelves in a Brazilian community center, soft daylight, calm and trustworthy editorial photography style matching a light-mode platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZDSF3Uyda-q-5kA7tQrrKviV0UHefq8J_nfpvaPBGjaic8cCbhbVERibAgtj_xDXPvyEeqxqofQJwjPkYpQ32be1m2IKdekicefcteNy9pEQGCPBjLjo9YM2G6SnNcXkNruDa8rLFN8Mm5CDoIf9REQl239YYHR8FiZk8cLO7FOSA2V5wpAVbdo5cgSr4yoChBeqJ4j0wypyIdeAedN04h84v8bmgmfGxY2MicMTUmfBfjsVaEqbXDIB5XXjNMYE"/>
+<span class="font-label-lg text-label-lg text-on-surface">Inverno Quentinho 2026</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span>Concluída</span>
+</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-body-md text-body-md text-on-surface-variant">
+                  01/05/26 – 31/07/26
+                </td>
+<td class="py-3.5 px-4 min-w-[200px]">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">R$ 27.900</span>
+<span class="font-label-md text-label-md text-on-surface-variant">de R$ 27.900</span>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="100" class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mt-1.5" role="progressbar">
+<div class="h-full bg-primary rounded-full" style="width: 100%"></div>
+</div>
+</td>
+<td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Ver histórico</button>
+</td>
+</tr>
+<tr class="campaign-row hover:bg-surface-container-low/40 transition-colors duration-150" data-name="passeio ao parque" data-status="encerrada">
+<td class="py-3.5 pl-5 pr-4">
+<div class="flex items-center gap-3.5">
+<img class="w-14 aspect-[4/3] rounded object-cover shrink-0 bg-surface-container" data-alt="Natural light documentary photograph of a sunlit public green park with trees and a walking path in Brazil, peaceful morning light, clean neutral editorial photography style matching a light-mode institutional platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbiZA1fylaWlbiNQwSSYpDyrSutUpjuGI3YBpR621N4Ec5pQqnsyvOYxIhIS-ucj01fY8QTZd8pvl_P377qxMJ1zfaaJAGNZUNh5LwOYzOpx-IjRlP6RTarG7Z72mGL1lDmXrwLqD-BtoQaKvzXFr-duPmlYmqfiWsik60adEWpNbtBLVRC3FfnArv8BBiaxbYEor-qrMprutlquHGs7Hm30jpUSIpZDahqmkq7h5UNLymBaGT9tApnlmjRx20O7g"/>
+<span class="font-label-lg text-label-lg text-on-surface">Passeio ao parque</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-error shrink-0"></span>
+<span>Cancelada</span>
+</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-body-md text-body-md text-on-surface-variant">
+                  01/08/26 – 30/09/26
+                </td>
+<td class="py-3.5 px-4 min-w-[200px]">
+<span class="font-body-md text-body-md text-on-surface-variant">R$ 3.420 estornados</span>
+</td>
+<td class="py-3.5 pl-4 pr-5 text-right whitespace-nowrap">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5" type="button">Ver histórico</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<p class="font-body-md text-body-md text-on-surface-variant mt-4">
+        Concluir e cancelar pedem um motivo. Cancelar estorna automaticamente todas as doações pagas.
+      </p>
+</div>
+</main>
+<script>
+    (function () {
+      const tabs = document.querySelectorAll('.filter-tab');
+      const searchInput = document.getElementById('campaign-search');
+      const rows = document.querySelectorAll('.campaign-row');
+      let activeFilter = 'todas';
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        rows.forEach((row) => {
+          const status = row.getAttribute('data-status');
+          const name = row.getAttribute('data-name') || '';
+          const matchesStatus = activeFilter === 'todas' || status === activeFilter;
+          const matchesQuery = !query || name.includes(query);
+          row.style.display = matchesStatus && matchesQuery ? '' : 'none';
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeFilter = tab.getAttribute('data-filter');
+          tabs.forEach((t) => {
+            const isSelected = t === tab;
+            t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              t.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+              t.classList.remove('text-on-surface-variant');
+            } else {
+              t.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+              t.classList.add('text-on-surface-variant');
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+</body></html>

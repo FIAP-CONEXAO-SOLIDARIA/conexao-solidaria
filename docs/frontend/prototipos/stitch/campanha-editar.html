@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Editar campanha — Conexão Solidária</title>
+<link rel="stylesheet" href="assets/estilo.css"/>
+<style>
+  .secao { padding: 32px 0; border-top: 1px solid var(--linha); display: grid; grid-template-columns: 220px 1fr; gap: 32px; }
+  .secao:first-of-type { border-top: 0; padding-top: 0; }
+  .secao h3 { margin-top: 4px; }
+  .secao > div > .campo:first-child { margin-top: 0; }
+  .aviso { display: flex; gap: 12px; padding: 16px 20px; border: 1px solid var(--linha); border-radius: 16px; background: #fff; margin-top: 24px; font-size: 14px; }
+  .aviso strong { font-weight: 600; }
+  .capa-atual { display: flex; align-items: center; gap: 16px; }
+  .capa-atual img { width: 160px; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; }
+  .prefixo { position: relative; } .prefixo span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--texto-2); }
+  .prefixo .entrada { padding-left: 44px; }
+  .entrada:disabled { background: var(--fundo); color: var(--texto-2); }
+  .rodape-form { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--linha); }
+</style>
+</head><body>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="gestao-campanhas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Conexão Solidária <span class="legenda" style="font-weight:500;margin-left:6px">Gestão</span></a>
+  <nav class="nav-links"><a href="gestao-campanhas.html">Campanhas</a><a href="#">Gestores</a><span class="nav-user">Ana Ribeiro<span class="avatar">AR</span></span></nav>
+</div></header>
+
+<main class="pagina" style="padding-top:48px">
+  <div class="media" style="max-width:880px">
+    <a href="gestao-campanhas.html" style="font-size:14px">‹ Campanhas</a>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px">
+      <h1>Editar campanha</h1><span class="status">Ativa</span>
+    </div>
+
+    <div class="aviso" role="note">
+      <span aria-hidden="true">ⓘ</span>
+      <div><strong>Esta campanha já recebeu 312 doações (R$ 44.000).</strong> Título, descrição e capa podem mudar com um motivo. A meta só pode aumentar, o fim só pode ser prorrogado e o início não muda mais.</div>
+    </div>
+
+    <form class="cartao cartao-pad" style="margin-top:24px">
+      <section class="secao">
+        <div><h3>Sobre</h3><p class="legenda">Mudanças ficam no histórico: quem, quando, antes e depois.</p></div>
+        <div>
+          <div class="campo"><label for="titulo">Título</label><input class="entrada" id="titulo" value="Reforma da brinquedoteca"/></div>
+          <div class="campo"><label for="desc">Descrição</label><textarea class="entrada" id="desc">A brinquedoteca atende 80 crianças por semana no contraturno escolar. Com a reforma, o espaço ganha piso emborrachado, estantes na altura das crianças e jogos educativos novos.</textarea></div>
+        </div>
+      </section>
+
+      <section class="secao">
+        <div><h3>Meta e período</h3></div>
+        <div>
+          <div class="campo"><label for="meta">Meta financeira</label><div class="prefixo"><span>R$</span><input class="entrada num" id="meta" inputmode="decimal" value="60.000,00"/></div><span class="ajuda">Mínimo de R$ 50.000,00 (a meta atual). Já arrecadado: R$ 44.000,00.</span></div>
+          <div class="linha2">
+            <div class="campo"><label for="ini">Início</label><input class="entrada num" id="ini" value="01/10/2026" disabled/><span class="ajuda">Não muda depois que a campanha começou.</span></div>
+            <div class="campo"><label for="fim">Fim</label><input class="entrada num" id="fim" value="31/05/2027"/><span class="ajuda">Só pode ser prorrogado. Atual: 20/04/2027.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao">
+        <div><h3>Imagem de capa</h3><p class="legenda">JPG, PNG ou WebP, até 5 MB.</p></div>
+        <div class="capa-atual">
+          <img alt="Capa atual da campanha" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqSVJUyqJ5wStItGNNpMgXJ1cSNwsxEI1y5o1-RYSxNZTbbII7yl6MTXkdK4D047VoVcFIFlyfDO6rGyAg8raoIYjtFTsgtLOOy1SXiHvTkY72KqhNHwKHJPAysK6Urd60Sn0yhg5zcTuRFT88ZUARSZeM_FBBeMVtdt6hale1NohlSEsB7K0xYosci9UD0VJedH5JhZejsalhm7BL5v2WM0szX7OYNBQRqJHrukDxV6zKRf-iVB_sJcXLbYCCXyo"/>
+          <div><button class="btn btn-secundario btn-peq" type="button">Trocar imagem</button><p class="legenda" style="margin-top:6px">capa-brinquedoteca.jpg · 1,8 MB</p></div>
+        </div>
+      </section>
+
+      <section class="secao">
+        <div><h3>Motivo da alteração</h3><p class="legenda">Obrigatório porque a campanha já tem doações.</p></div>
+        <div class="campo"><label for="motivo" class="legenda" style="font-size:14px;color:var(--texto)">Por que você está alterando?</label><textarea class="entrada" id="motivo" style="min-height:96px">O orçamento do piso subiu e decidimos incluir a troca das janelas. Meta ampliada e prazo prorrogado em 40 dias.</textarea></div>
+      </section>
+
+      <div class="rodape-form"><a class="btn btn-texto" href="gestao-campanhas.html">Cancelar</a><button class="btn btn-primario" type="submit">Salvar alterações</button></div>
+    </form>
+  </div>
+</main>
+</body></html>

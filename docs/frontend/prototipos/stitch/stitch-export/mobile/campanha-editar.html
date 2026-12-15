@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<!-- Exportado do Google Stitch e ajustado para web responsivo: sem barra inferior fixa, menu hambúrguer, ações no fluxo da página e rodapé. -->
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Editar campanha — Conexão Solidária</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#baeaff",
+            "secondary-container": "#e0dfe4",
+            "on-tertiary-fixed-variant": "#004d62",
+            "on-secondary-fixed-variant": "#46464b",
+            "on-surface": "#1a1c1d",
+            "tertiary-container": "#0a6e8a",
+            "secondary-fixed": "#e3e2e7",
+            "on-background": "#1a1c1d",
+            "surface-variant": "#e2e2e4",
+            "surface-container-highest": "#e2e2e4",
+            "background": "#f9f9fb",
+            "on-error-container": "#93000a",
+            "on-error": "#ffffff",
+            "tertiary-fixed": "#baeaff",
+            "secondary": "#5e5e63",
+            "on-secondary-container": "#626267",
+            "on-primary-fixed-variant": "#004d62",
+            "inverse-surface": "#2f3132",
+            "surface-container-high": "#e8e8ea",
+            "surface-dim": "#d9dadc",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed": "#001f29",
+            "on-primary-container": "#bdeaff",
+            "outline": "#6f787d",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "outline-variant": "#bfc8cd",
+            "secondary-fixed-dim": "#c7c6cb",
+            "on-primary-fixed": "#001f29",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#1a1b1f",
+            "surface-bright": "#f9f9fb",
+            "surface-container": "#eeeef0",
+            "inverse-on-surface": "#f0f0f2",
+            "tertiary-fixed-dim": "#84d1f0",
+            "on-tertiary-container": "#bdeaff",
+            "primary-fixed-dim": "#84d1f0",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#0a6e8a",
+            "surface-tint": "#006782",
+            "primary": "#00546b",
+            "on-surface-variant": "#3f484d",
+            "tertiary": "#00546b",
+            "surface": "#f9f9fb",
+            "surface-container-low": "#f3f3f5",
+            "inverse-primary": "#84d1f0",
+            "on-primary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col">
+<!-- Barra superior fixa e limpa -->
+<header class="sticky top-0 z-50 w-full bg-surface shadow-sm">
+<div class="max-w-[390px] mx-auto px-[20px] h-16 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight">Conexão Solidária</span>
+<span class="bg-surface-container text-on-surface-variant font-label-md text-label-md px-2 py-0.5 rounded-full">Gestão</span>
+</div>
+<button aria-label="Abrir menu" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container focus:outline-none focus:ring-2 focus:ring-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[24px]" data-icon="menu">menu</span>
+</button>
+</div>
+</header>
+<!-- Conteúdo principal -->
+<main class="flex-1 w-full max-w-[390px] mx-auto px-[20px] pt-space-md pb-space-lg">
+<!-- Navegação de retorno e cabeçalho da página -->
+<div class="mb-space-lg">
+<a class="inline-flex items-center gap-1 min-h-[44px] -ml-1 px-1 text-primary font-label-lg text-label-lg rounded-lg hover:bg-surface-container focus:outline-none focus:ring-2 focus:ring-primary transition-colors" href="#">
+<span aria-hidden="true" class="text-[20px] leading-none">‹</span>
+<span>Campanhas</span>
+</a>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mt-1">Editar campanha</h1>
+<div class="flex items-center gap-2 mt-1.5">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-outline inline-block"></span>
+<span class="font-body-md text-body-md text-on-surface-variant">Ativa</span>
+</div>
+</div>
+<!-- Aviso neutro -->
+<div class="bg-surface-container-low rounded-xl p-space-md mb-space-lg flex items-start gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0 mt-0.5" data-icon="info">info</span>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Esta campanha já recebeu 312 doações (R$ 44.000). Título, descrição e capa podem mudar com um motivo. A meta só pode aumentar, o fim só pode ser prorrogado e o início não muda mais.
+      </p>
+</div>
+<!-- Formulário em quatro seções empilhadas -->
+<form class="flex flex-col gap-space-lg" onsubmit="event.preventDefault();">
+<!-- Seção 1: Sobre -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Sobre</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Mudanças ficam no histórico: quem, quando, antes e depois.</p>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="campaign-title">Título</label>
+<input class="w-full min-h-[44px] px-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" id="campaign-title" type="text" value="Reforma da brinquedoteca"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="campaign-description">Descrição</label>
+<textarea class="w-full px-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" id="campaign-description" rows="5">A brinquedoteca da ONG Esperança Solidária atende diariamente 45 crianças em atividades lúdicas e educativas. Esta campanha tem como objetivo renovar o piso, pintar as paredes e substituir as janelas.</textarea>
+</div>
+</section>
+<!-- Seção 2: Meta e período -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<h2 class="font-title-lg text-title-lg text-on-surface">Meta e período</h2>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="campaign-goal">Meta financeira</label>
+<div class="flex items-center w-full min-h-[44px] bg-surface-container-lowest border border-outline-variant rounded-lg focus-within:ring-2 focus-within:ring-primary focus-within:border-primary transition-shadow overflow-hidden">
+<span class="pl-3 pr-2 font-body-lg text-body-lg text-on-surface-variant select-none">R$</span>
+<input class="w-full min-h-[44px] pr-3 py-2.5 bg-transparent border-0 font-body-lg text-body-lg text-on-surface focus:ring-0 focus:outline-none" id="campaign-goal" inputmode="decimal" type="text" value="60.000,00"/>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Mínimo de R$ 50.000,00 (a meta atual). Já arrecadado: R$ 44.000,00.</p>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="campaign-start">Início</label>
+<input class="w-full min-h-[44px] px-3 py-2.5 bg-surface-container border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface-variant cursor-not-allowed" disabled="" id="campaign-start" type="text" value="01/10/2026"/>
+<p class="font-label-md text-label-md text-on-surface-variant">Não muda depois que a campanha começou.</p>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="campaign-end">Fim</label>
+<input class="w-full min-h-[44px] px-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" id="campaign-end" type="text" value="31/05/2027"/>
+<p class="font-label-md text-label-md text-on-surface-variant">Só pode ser prorrogado. Atual: 20/04/2027.</p>
+</div>
+</section>
+<!-- Seção 3: Imagem de capa -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Imagem de capa</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">JPG, PNG ou WebP, até 5 MB.</p>
+</div>
+<div class="flex flex-col gap-2">
+<div class="w-full aspect-video rounded-lg overflow-hidden bg-surface-container">
+<img alt="Voluntários pintando parede da brinquedoteca" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrAmYDXsW_zubj27m4OHNvPYXPl1h259SeCMGhsyr4-Kt2gqwPVBxF7B23UgC6WjnoatwzADLfauWj01P9Ba2ISN6MI1cmrdEnQKUPGMPeBfeBeIutK3xjvD6n5PnnsxMBjVqublTHmV9hnU4B9Onmy-0vdGsL8KXsOenyfCB30wQgDDIiolIm1bnjikIVvShA0Z1OLpclixYkCHFfWIbS4MnjIT_kO-oYLZinLUIK9k9w"/>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">capa-brinquedoteca.jpg · 1,8 MB</p>
+</div>
+<button class="w-full min-h-[44px] px-4 py-2.5 bg-surface-container text-on-surface font-label-lg text-label-lg rounded-lg hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors" type="button">
+          Trocar imagem
+        </button>
+</section>
+<!-- Seção 4: Motivo da alteração -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Motivo da alteração</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Obrigatório porque a campanha já tem doações.</p>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="campaign-reason">Por que você está alterando?</label>
+<textarea class="w-full px-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" id="campaign-reason" rows="3">O orçamento do piso subiu e decidimos incluir a troca das janelas. Meta ampliada e prazo prorrogado em 40 dias.</textarea>
+</div>
+</section>
+<div class="flex flex-col gap-2 pt-2"><button class="w-full min-h-[44px] px-5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg" type="submit">Salvar alterações</button><button class="w-full min-h-[44px] px-4 rounded-lg font-label-lg text-label-lg text-on-surface-variant" type="button">Cancelar</button></div>
+</form>
+</main>
+<!-- Barra de ações fixa no rodapé -->
+<footer class="w-full bg-surface-container-low border-t border-outline-variant/40 px-[20px] py-6 flex flex-col gap-2 text-center"><p class="font-label-lg text-label-lg text-on-surface">ONG Esperança Solidária</p><div class="flex items-center justify-center gap-4 flex-wrap"><a class="font-body-md text-body-md text-on-surface-variant" href="#">Como usamos as doações</a><a class="font-body-md text-body-md text-on-surface-variant" href="#">Prestação de contas</a></div></footer>
+</body></html>
