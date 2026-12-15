@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Minhas doações — Conexão Solidária</title>
+<link rel="stylesheet" href="assets/estilo.css"/>
+<style>
+  .resumo { display: flex; gap: 64px; margin-top: 40px; }
+  .resumo strong { display: block; font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+  .topo { display: flex; justify-content: space-between; align-items: center; margin-top: 56px; margin-bottom: 16px; }
+  .camp { font-weight: 500; }
+  .nota { display: block; font-size: 13px; color: var(--texto-2); margin-top: 2px; }
+</style>
+</head><body>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="painel-transparencia-v3-2-desktop.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Conexão Solidária</a>
+  <nav class="nav-links"><a href="painel-transparencia-v3-2-desktop.html#campanhas">Campanhas</a><a href="minhas-doacoes.html" aria-current="page" style="color:var(--texto-2)">Minhas doações</a><span class="nav-user"><span class="avatar">MA</span></span></nav>
+</div></header>
+
+<main class="pagina" style="padding-top:64px">
+  <h1>Minhas doações</h1>
+  <p class="sub">Acompanhe cada doação, do pagamento até o total da campanha.</p>
+
+  <div class="resumo">
+    <div><span class="legenda">Total doado</span><strong class="num">R$ 420,00</strong></div>
+    <div><span class="legenda">Doações recebidas</span><strong class="num">4</strong></div>
+    <div><span class="legenda">Campanhas apoiadas</span><strong class="num">4</strong></div>
+  </div>
+
+  <div class="topo">
+    <h2>Histórico</h2>
+    <div class="segmentado" role="tablist"><button class="ativo" role="tab" aria-selected="true">Todas</button><button role="tab">Pendentes</button><button role="tab">Recebidas</button></div>
+  </div>
+
+  <div class="cartao" style="padding:4px 12px">
+    <table class="tabela">
+      <thead><tr><th>Campanha</th><th>Data</th><th>Método</th><th>Status</th><th class="dir">Valor</th></tr></thead>
+      <tbody>
+        <tr><td class="camp">Reforma da brinquedoteca<span class="nota">Aguardando o pagamento do Pix</span></td><td class="num">14/12/2026</td><td>Pix</td><td><span class="status">Pendente</span></td><td class="dir num">R$ 50,00</td></tr>
+        <tr><td class="camp">Natal Solidário</td><td class="num">02/12/2026</td><td>Cartão</td><td><span class="status">Recebida</span></td><td class="dir num">R$ 100,00</td></tr>
+        <tr><td class="camp">Cestas básicas para famílias<span class="nota">A campanha estava pausada quando processamos a doação</span></td><td class="num">20/11/2026</td><td>Pix</td><td><span class="status">Rejeitada</span></td><td class="dir num">R$ 30,00</td></tr>
+        <tr><td class="camp">Atendimento odontológico infantil</td><td class="num">05/11/2026</td><td>Pix</td><td><span class="status">Recebida</span></td><td class="dir num">R$ 120,00</td></tr>
+        <tr><td class="camp">Material escolar para 2027<span class="nota">O cartão foi recusado pelo banco</span></td><td class="num">28/10/2026</td><td>Cartão</td><td><span class="status">Recusada</span></td><td class="dir num">R$ 80,00</td></tr>
+        <tr><td class="camp">Passeio ao parque<span class="nota">Campanha cancelada. O valor voltou para o seu cartão</span></td><td class="num">12/09/2026</td><td>Cartão</td><td><span class="status">Estornada</span></td><td class="dir num">R$ 50,00</td></tr>
+        <tr><td class="camp">Material escolar para 2027</td><td class="num">03/09/2026</td><td>Pix</td><td><span class="status">Recebida</span></td><td class="dir num">R$ 100,00</td></tr>
+        <tr><td class="camp">Reforma da brinquedoteca</td><td class="num">18/08/2026</td><td>Pix</td><td><span class="status">Recebida</span></td><td class="dir num">R$ 100,00</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body></html>

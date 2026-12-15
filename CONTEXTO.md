@@ -71,6 +71,7 @@
 |---|---|---|
 | **1. Negócio** | Event Storming, BPMN, regras, glossário, bounded contexts | ✅ Pronta (ADR 0001 do Keycloak em 2026-12-15) |
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | 🟡 Em andamento (Identidade decidida) |
+| Protótipos do frontend | Telas desktop e mobile, design system no Figma | ✅ Telas prontas (falta a navegação clicável) |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
 | 5. Infra | Kubernetes (.yaml), broker, bancos | ⚪ Pendente |
@@ -148,6 +149,7 @@
 | 2026-12-08 | Doação e Ciclo de Vida da Campanha num **único `.bpmn`** (três pools), colorido por tipo de elemento e por raia | Pedido do grupo: um arquivo só para apresentar |
 | 2026-12-08 | Bounded contexts documentados com **Bounded Context Canvas** (DDD Crew) e **mapa de contextos no Context Mapper** (U/D, OHS, PL, CF, ACL, Partnership) | O diagrama Mermaid anterior não mostrava os padrões de relação |
 | 2026-12-08 | Spec oficial do Qlerify versionada em `docs/negocio/qlerify/qlerify-domain-model.json` (originalmente na raiz), via *Push spec to GitHub* | Guardar a fonte bruta do Event Storming (decisões, hotspots, critérios), não só o resumo em Markdown |
+| 2026-12-14 | Protótipos no **Google Stitch** com diretiva visual **estilo Apple simples**: fonte Inter, fundo cinza-claro e branco, um único acento azul-petróleo `#0A6E8A` só onde tem função (botão principal, barra de progresso, links, foco); nada de gradientes, vidro, overlays ou selos coloridos; vermelho só para Cancelada | Versões anteriores (v1 genérica; v3/v3.1 com cor sobreposta) foram rejeitadas por chamar atenção demais |
 | 2026-12-15 | **Cadastro, login e Google nas páginas do Keycloak** (com o tema da plataforma, OIDC Authorization Code + PKCE). Não há `POST /login` nem `POST /donors` nas nossas APIs; quem se cadastra recebe a role `Doador` por padrão. Login com Google **entra no MVP** | Senha nunca passa pelo nosso código; um caminho só para e-mail/senha e Google. Detalhes em [ADR 0001](docs/arquitetura/adr/0001-keycloak-identidade.md) |
 | 2026-12-15 | **Keycloak guarda só credencial, e-mail e roles**; o perfil do doador (`fullName`, `cpf`) fica no `identity-db` da `identity-api`, ligado pelo `sub` do JWT | Padrão de mercado; mantém o agregado `User` do contexto Identity |
 | 2026-12-15 | **CPF pedido uma única vez, na primeira doação**, se o perfil ainda não tiver (evento "CPF do Doador Informado", `PUT /donors/me`). Sem tela de perfil; o CPF **não pode ser alterado** pela plataforma (só pelo suporte, fora do MVP). **CPF único** por doador | Quem entra pelo Google não informa CPF. Desvio do RF3 (CPF no cadastro), justificar no vídeo/ADR |
@@ -218,6 +220,17 @@
 - **Atenção:** no próximo *Push spec to GitHub* do Qlerify, informar o caminho `docs/negocio/qlerify/qlerify-domain-model.json` (ou mover o arquivo se ele cair na raiz).
 - **Próximos passos:**
   - [ ] ADR 0001: Keycloak como provedor de identidade (`docs/arquitetura/adr/`)
+
+### 2026-12-14: Protótipos do frontend (Google Stitch)
+- **Feito:** MCP do Google Stitch conectado; skills de design instaladas (`frontend-design`, `ui-ux-pro-max`, `stitch-generate-design`, `stitch-manage-design-system`, `accessibility`, `apple-design`). Painel de Transparência iterado no Stitch até a **v3.2**, aprovada: estilo Apple simples, campanha em destaque + faixa horizontal de cards, "cor só com função, sem sobreposições". Com a diretiva aprovada, telas de cadastro, login (referência do tema do Keycloak), detalhe + doar, Pix, Minhas Doações, gestão de campanhas, nova campanha e edição com doações (R2/R3 + motivo).
+- **Artefatos:** [`docs/frontend/prototipos/stitch/`](docs/frontend/prototipos/stitch/README.md) (HTML + PNG de cada tela, CSS base em `assets/estilo.css`); projeto Stitch "Conexão Solidária - Protótipo" (id `17447280756310447945`).
+- **Próximos passos:**
+  - [x] Versões mobile das telas
+  - [x] Levar os protótipos para o Figma
+- **Atualização (mesmo dia):** 9 telas desktop levadas para o Figma a partir do HTML das telas do **Google Stitch** (versão mais recente de cada uma, salva em `docs/frontend/prototipos/stitch/stitch-export/`): [Conexão Solidária - Protótipo](https://www.figma.com/design/4mZRkvugLAofpB7bcIbJul), com as páginas Público, Doador, Gestor e Design system (variáveis, estilos de texto e componentes). Menu, rodapé, botão principal (`#0a6e8a`) e Cancelada em vermelho foram unificados, porque variavam entre as telas do Stitch.
+- **Atualização (mesmo dia):** versão mobile das 9 telas (390 px) gerada no Stitch e montada no mesmo arquivo do Figma, ao lado das desktop. É **web responsivo, não aplicativo**: menu hambúrguer no cabeçalho, sem barra de abas inferior, tabelas viram cards ou listas e os cards de campanha ficam empilhados. HTMLs em `docs/frontend/prototipos/stitch/stitch-export/mobile/`. O botão "Continuar com Google" também entrou no Cadastro.
+- **Atualização (2026-12-15):** Cadastro e Login viraram as páginas do **Keycloak com o tema do projeto** (cadastro sem CPF), no Stitch, no Figma e nos HTMLs. O CPF entrou na **primeira doação**: estados "Primeira doação" e "CPF inválido" no Detalhe + doar (`campanha-detalhe-doar-primeira-doacao.html`). A versão anterior do cadastro, com CPF, está em `docs/frontend/prototipos/stitch/arquivo-2026-12-15-cadastro-com-cpf/`, caso a banca exija. **Próximo passo:** perguntar à banca sobre o uso do Keycloak no RF3.
+- **Atualização (2026-12-15):** documentação publicada: [`README.md`](README.md) com a visão do projeto e [`docs/frontend/README.md`](docs/frontend/README.md) com as telas, a diretiva visual e os links do Figma e do Stitch.
 
 ### 2026-12-15: Identidade (Fase 2) e ADR 0001
 - **Feito:** discussão da arquitetura módulo a módulo começou por Identidade (decisões na seção 6). [ADR 0001: Keycloak como provedor de identidade](docs/arquitetura/adr/0001-keycloak-identidade.md). Event Storming, BPMN, mapa de contextos e canvases atualizados: cadastro e login no Keycloak, novo evento "CPF do Doador Informado" e relação Identity → Donations por evento. Skill `arquiteto-drawio` com contratos de mensagem e regra de inglês.

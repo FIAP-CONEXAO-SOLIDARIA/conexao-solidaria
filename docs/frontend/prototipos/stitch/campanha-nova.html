@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Nova campanha — Conexão Solidária</title>
+<link rel="stylesheet" href="assets/estilo.css"/>
+<style>
+  .secao { padding: 32px 0; border-top: 1px solid var(--linha); display: grid; grid-template-columns: 220px 1fr; gap: 32px; }
+  .secao:first-of-type { border-top: 0; padding-top: 0; }
+  .secao h3 { margin-top: 4px; }
+  .secao > div > .campo:first-child { margin-top: 0; }
+  .upload { border: 1px dashed #c7c7cc; border-radius: 16px; padding: 32px; text-align: center; background: #fafafa; }
+  .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opcao { border: 1px solid #d2d2d7; border-radius: 12px; padding: 14px 16px; }
+  .opcao.sel { border: 2px solid var(--texto); }
+  .opcao strong { display: block; font-size: 15px; }
+  .prefixo { position: relative; } .prefixo span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--texto-2); }
+  .prefixo .entrada { padding-left: 44px; }
+  .rodape-form { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--linha); }
+</style>
+</head><body>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="gestao-campanhas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Conexão Solidária <span class="legenda" style="font-weight:500;margin-left:6px">Gestão</span></a>
+  <nav class="nav-links"><a href="gestao-campanhas.html">Campanhas</a><a href="#">Gestores</a><span class="nav-user">Ana Ribeiro<span class="avatar">AR</span></span></nav>
+</div></header>
+
+<main class="pagina" style="padding-top:48px">
+  <div class="media" style="max-width:880px">
+    <a href="gestao-campanhas.html" style="font-size:14px">‹ Campanhas</a>
+    <h1 style="margin-top:16px">Nova campanha</h1>
+    <p class="sub">Você pode publicar agora ou deixar inativa para revisar antes.</p>
+
+    <form class="cartao cartao-pad" style="margin-top:32px">
+      <section class="secao">
+        <div><h3>Sobre</h3><p class="legenda">O que o doador vê no painel.</p></div>
+        <div>
+          <div class="campo"><label for="titulo">Título</label><input class="entrada" id="titulo" value="Mutirão de leitura 2027"/></div>
+          <div class="campo"><label for="desc">Descrição</label><textarea class="entrada" id="desc">Compra de 400 livros infantis e montagem de cantinhos de leitura nas três casas de acolhimento.</textarea></div>
+        </div>
+      </section>
+
+      <section class="secao">
+        <div><h3>Meta e período</h3><p class="legenda">A data de fim não pode estar no passado.</p></div>
+        <div>
+          <div class="campo"><label for="meta">Meta financeira</label><div class="prefixo"><span>R$</span><input class="entrada num" id="meta" inputmode="decimal" value="15.000,00"/></div><span class="ajuda">Precisa ser maior que zero.</span></div>
+          <div class="linha2">
+            <div class="campo"><label for="ini">Início</label><input class="entrada num" id="ini" type="date" value="2027-02-01"/></div>
+            <div class="campo"><label for="fim">Fim</label><input class="entrada num" id="fim" type="date" value="2027-06-30"/></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao">
+        <div><h3>Imagem de capa</h3><p class="legenda">Opcional. Sem imagem, o painel usa uma capa padrão.</p></div>
+        <div class="upload">
+          <p style="font-weight:500">Arraste uma imagem ou <a href="#">escolha um arquivo</a></p>
+          <p class="legenda" style="margin-top:4px">JPG, PNG ou WebP, até 5 MB</p>
+        </div>
+      </section>
+
+      <section class="secao">
+        <div><h3>Publicação</h3></div>
+        <div class="opcoes" role="radiogroup">
+          <div class="opcao" role="radio" aria-checked="false" tabindex="-1"><strong>Ativa</strong><span class="legenda">Aparece no painel e aceita doações a partir do início.</span></div>
+          <div class="opcao sel" role="radio" aria-checked="true" tabindex="0"><strong>Inativa</strong><span class="legenda">Fica guardada até você ativar.</span></div>
+        </div>
+      </section>
+
+      <div class="rodape-form"><a class="btn btn-texto" href="gestao-campanhas.html">Cancelar</a><button class="btn btn-primario" type="submit">Criar campanha</button></div>
+    </form>
+  </div>
+</main>
+</body></html>

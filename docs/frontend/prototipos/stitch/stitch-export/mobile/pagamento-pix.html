@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<!-- Exportado do Google Stitch e ajustado para web responsivo: sem barra inferior fixa, menu hambúrguer, ações no fluxo da página e rodapé. -->
+
+<html class="light" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pagamento via Pix - Conexão Solidária</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-highest": "#e2e2e4",
+            "on-tertiary-container": "#bdeaff",
+            "on-background": "#1a1c1d",
+            "error": "#ba1a1a",
+            "surface-container": "#eeeef0",
+            "on-tertiary-fixed": "#001f29",
+            "on-tertiary-fixed-variant": "#004d62",
+            "background": "#f9f9fb",
+            "secondary-fixed": "#e3e2e7",
+            "inverse-primary": "#84d1f0",
+            "secondary": "#5e5e63",
+            "primary-fixed": "#baeaff",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9fb",
+            "outline-variant": "#bfc8cd",
+            "surface": "#f9f9fb",
+            "surface-container-high": "#e8e8ea",
+            "surface-variant": "#e2e2e4",
+            "on-primary-container": "#bdeaff",
+            "surface-dim": "#d9dadc",
+            "on-primary-fixed-variant": "#004d62",
+            "primary": "#00546b",
+            "inverse-surface": "#2f3132",
+            "outline": "#6f787d",
+            "secondary-container": "#e0dfe4",
+            "on-surface": "#1a1c1d",
+            "on-error-container": "#93000a",
+            "inverse-on-surface": "#f0f0f2",
+            "primary-fixed-dim": "#84d1f0",
+            "secondary-fixed-dim": "#c7c6cb",
+            "primary-container": "#0a6e8a",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#626267",
+            "tertiary-fixed-dim": "#84d1f0",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#0a6e8a",
+            "on-secondary-fixed-variant": "#46464b",
+            "on-error": "#ffffff",
+            "surface-tint": "#006782",
+            "surface-container-low": "#f3f3f5",
+            "on-surface-variant": "#3f484d",
+            "tertiary": "#00546b",
+            "tertiary-fixed": "#baeaff",
+            "on-secondary-fixed": "#1a1b1f",
+            "error-container": "#ffdad6",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#001f29"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- Barra superior fixa -->
+<header class="sticky top-0 z-50 w-full bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="max-w-[390px] mx-auto px-[20px] h-16 flex justify-between items-center">
+<a class="flex items-center gap-space-sm text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded-lg" href="#">
+<span class="material-symbols-outlined text-on-surface" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-title-lg text-title-lg tracking-tight whitespace-nowrap">Conexão Solidária</span>
+</a>
+<button aria-label="Abrir menu" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[24px]">menu</span></button>
+</div>
+</header>
+<!-- Conteúdo principal -->
+<main class="flex-1 w-full max-w-[390px] mx-auto px-[20px] pt-space-lg pb-space-lg">
+<!-- Cabeçalho centralizado -->
+<section class="text-center mb-space-lg">
+<p class="font-label-lg text-label-lg text-primary-container mb-space-xs">
+        Reforma da brinquedoteca
+      </p>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-space-xs">
+        Pague R$ 50,00 com Pix
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Copie o código e cole no app do seu banco.
+      </p>
+</section>
+<!-- Card principal limpo -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm p-space-lg mb-space-lg">
+<!-- Indicador de espera discreto -->
+<div class="flex items-center justify-center gap-space-sm mb-space-md">
+<span aria-hidden="true" class="w-4 h-4 rounded-full border-2 border-outline-variant border-t-primary-container animate-spin"></span>
+<span class="font-label-lg text-label-lg text-on-surface-variant">Aguardando pagamento</span>
+</div>
+<!-- Contador -->
+<div class="text-center mb-space-lg">
+<p class="font-body-md text-body-md text-on-surface-variant mb-1">O código expira em</p>
+<p class="font-headline-lg text-headline-lg text-on-surface tabular-nums" id="countdown">29:41</p>
+</div>
+<!-- Campo com código Pix truncado -->
+<div class="bg-surface-container-low rounded-lg px-space-md py-3 mb-space-md border border-outline-variant/30">
+<p class="font-body-md text-body-md text-on-surface-variant truncate select-all" id="pix-code">
+          00020126580014br.gov.bcb.pix0136a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6
+        </p>
+</div>
+<!-- Botão principal -->
+<button class="w-full bg-primary-container text-on-primary font-label-lg text-label-lg py-3.5 px-space-md rounded-lg transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2" id="copy-btn" type="button">
+        Copiar código Pix
+      </button>
+<!-- Divisor fino horizontal -->
+<div class="h-px w-full bg-outline-variant/40 my-space-lg" role="separator"></div>
+<!-- QR code médio centralizado -->
+<div class="flex flex-col items-center">
+<div class="p-3 bg-surface-container-lowest rounded-lg border border-outline-variant/40 mb-space-sm">
+<svg aria-label="QR Code Pix" class="text-on-surface" fill="none" height="144" viewbox="0 0 36 36" width="144" xmlns="http://www.w3.org/2000/svg">
+<rect fill="white" height="36" width="36"></rect>
+<path d="M2 2H12V12H2V2ZM4 4V10H10V4H4ZM6 6H8V8H6V6Z" fill="currentColor"></path>
+<path d="M24 2H34V12H24V2ZM26 4V10H32V4H26ZM28 6H30V8H28V6Z" fill="currentColor"></path>
+<path d="M2 24H12V34H2V24ZM4 26V32H10V26H4ZM6 28H8V30H6V28Z" fill="currentColor"></path>
+<path d="M14 2H16V6H14V2ZM18 2H22V4H18V2ZM16 6H20V8H16V6ZM14 8H16V12H14V8ZM18 10H22V12H18V10ZM2 14H6V16H2V14ZM8 14H12V16H8V14ZM14 14H18V18H14V14ZM20 14H24V16H20V14ZM26 14H30V16H26V14ZM32 14H34V18H32V14ZM4 16H8V18H4V16ZM10 18H14V20H10V18ZM18 18H22V22H18V18ZM24 18H28V20H24V18ZM30 20H34V22H30V20ZM2 20H6V22H2V20ZM14 22H16V26H14V22ZM22 22H26V24H22V22ZM28 24H32V26H28V24ZM16 26H20V28H16V26ZM22 26H26V30H22V26ZM28 28H34V30H28V28ZM14 30H18V34H14V30ZM20 32H24V34H20V32ZM26 32H30V34H26V32ZM32 32H34V34H32V32Z" fill="currentColor"></path>
+</svg>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-center">
+          Ou escaneie com outro aparelho
+        </p>
+</div>
+</section>
+<!-- Passos numerados -->
+<section class="mb-space-lg px-space-xs">
+<ol class="space-y-3">
+<li class="flex items-start gap-3">
+<span class="w-6 h-6 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center shrink-0 mt-0.5">1</span>
+<span class="font-body-md text-body-md text-on-surface-variant">No app do banco, escolha pagar com Pix.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-6 h-6 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center shrink-0 mt-0.5">2</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Cole o código ou escaneie o QR code.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-6 h-6 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center shrink-0 mt-0.5">3</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Confirme o valor e o recebedor: Esperança Solidária.</span>
+</li>
+</ol>
+</section>
+<!-- Nota centralizada -->
+<section class="text-center px-space-xs">
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-sm">
+        Esta página atualiza sozinha quando o pagamento for confirmado. Se o prazo acabar, a doação é cancelada e você pode gerar um novo código.
+      </p>
+<a class="inline-block font-label-lg text-label-lg text-primary-container hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded" href="#">
+        Ver minhas doações
+      </a>
+</section>
+</main>
+<footer class="w-full bg-surface-container-low border-t border-outline-variant/40 px-[20px] py-6 flex flex-col gap-2 text-center"><p class="font-label-lg text-label-lg text-on-surface">ONG Esperança Solidária</p><div class="flex items-center justify-center gap-4 flex-wrap"><a class="font-body-md text-body-md text-on-surface-variant" href="#">Como usamos as doações</a><a class="font-body-md text-body-md text-on-surface-variant" href="#">Prestação de contas</a></div></footer>
+<!-- Barra de navegação inferior fixa -->
+
+<script>
+    const copyBtn = document.getElementById('copy-btn');
+    const pixCode = document.getElementById('pix-code').textContent.trim();
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pixCode);
+      } catch (err) {
+        // Fallback silencioso
+      }
+      const originalText = 'Copiar código Pix';
+      copyBtn.textContent = 'Código copiado';
+      setTimeout(() => {
+        copyBtn.textContent = originalText;
+      }, 2500);
+    });
+
+    let totalSeconds = 29 * 60 + 41;
+    const countdownEl = document.getElementById('countdown');
+
+    setInterval(() => {
+      if (totalSeconds <= 0) return;
+      totalSeconds--;
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      countdownEl.textContent = `${minutes}:${seconds}`;
+    }, 1000);
+  </script>
+</body></html>

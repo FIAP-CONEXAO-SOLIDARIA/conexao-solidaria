@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Reforma da brinquedoteca — Conexão Solidária</title>
+<link rel="stylesheet" href="assets/estilo.css"/>
+<style>
+  .grade { display: grid; grid-template-columns: 1fr 400px; gap: 48px; align-items: start; margin-top: 40px; }
+  .capa { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--raio); }
+  .fatos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; padding: 24px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+  .fatos strong { display: block; font-size: 20px; font-weight: 600; }
+  .texto p { margin-top: 16px; font-size: 17px; line-height: 1.6; }
+  .doar { position: sticky; top: 96px; padding: 32px; }
+  .sugestoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .sugestoes button { height: 44px; border-radius: 12px; border: 1px solid #d2d2d7; background: #fff; font: 500 15px Inter, sans-serif; color: var(--texto); cursor: pointer; }
+  .sugestoes .sel { border: 2px solid var(--texto); font-weight: 600; }
+  .valor { position: relative; }
+  .valor span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--texto-2); font-size: 16px; }
+  .valor .entrada { padding-left: 44px; font-size: 20px; font-weight: 600; }
+  .metodos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .metodo { border: 1px solid #d2d2d7; border-radius: 12px; padding: 14px 16px; cursor: pointer; }
+  .metodo.sel { border: 2px solid var(--texto); }
+  .metodo strong { display: block; font-size: 15px; font-weight: 600; }
+</style>
+</head><body>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="painel-transparencia-v3-2-desktop.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Conexão Solidária</a>
+  <nav class="nav-links"><a href="painel-transparencia-v3-2-desktop.html#campanhas">Campanhas</a><a href="minhas-doacoes.html">Minhas doações</a><span class="nav-user"><span class="avatar">MA</span></span></nav>
+</div></header>
+
+<main class="pagina" style="padding-top:48px">
+  <a href="painel-transparencia-v3-2-desktop.html#campanhas" style="font-size:14px">‹ Campanhas</a>
+
+  <div class="grade">
+    <article>
+      <img class="capa" alt="Voluntários pintando a parede da brinquedoteca ao lado de estantes com brinquedos de madeira" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqSVJUyqJ5wStItGNNpMgXJ1cSNwsxEI1y5o1-RYSxNZTbbII7yl6MTXkdK4D047VoVcFIFlyfDO6rGyAg8raoIYjtFTsgtLOOy1SXiHvTkY72KqhNHwKHJPAysK6Urd60Sn0yhg5zcTuRFT88ZUARSZeM_FBBeMVtdt6hale1NohlSEsB7K0xYosci9UD0VJedH5JhZejsalhm7BL5v2WM0szX7OYNBQRqJHrukDxV6zKRf-iVB_sJcXLbYCCXyo"/>
+      <div style="margin-top:32px"><span class="status">Ativa</span></div>
+      <h1 style="margin-top:8px">Reforma da brinquedoteca</h1>
+
+      <div style="margin-top:28px">
+        <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:32px;font-weight:700;letter-spacing:-0.02em">R$ 44.000</span><span class="legenda num" style="font-size:15px">de R$ 50.000</span></div>
+        <div class="trilho" style="margin-top:12px"><span style="width:88%"></span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px"><strong class="num">88%</strong><span class="legenda">Faltam R$ 6.000</span></div>
+      </div>
+
+      <div class="fatos">
+        <div><span class="legenda">Início</span><strong class="num">01/10/2026</strong></div>
+        <div><span class="legenda">Termina em</span><strong class="num">20/04/2027</strong></div>
+        <div><span class="legenda">Doações</span><strong class="num">312</strong></div>
+      </div>
+
+      <div class="texto" style="margin-top:32px">
+        <h2>Sobre a campanha</h2>
+        <p>A brinquedoteca atende 80 crianças por semana no contraturno escolar. Com a reforma, o espaço ganha piso emborrachado, estantes na altura das crianças e jogos educativos novos.</p>
+        <p>Todo valor arrecadado aparece no Painel de Transparência assim que o pagamento é confirmado.</p>
+      </div>
+    </article>
+
+    <aside class="cartao doar">
+      <h2>Fazer uma doação</h2>
+
+      <div class="campo" style="margin-top:24px">
+        <label for="valor">Valor</label>
+        <div class="valor"><span>R$</span><input class="entrada num" id="valor" inputmode="decimal" value="50,00"/></div>
+        <div class="sugestoes" role="group" aria-label="Valores sugeridos">
+          <button type="button">20</button><button type="button" class="sel" aria-pressed="true">50</button><button type="button">100</button><button type="button">200</button>
+        </div>
+        <span class="ajuda">Valor mínimo de R$ 1,00.</span>
+      </div>
+
+      <div class="campo" style="margin-top:24px">
+        <label>Forma de pagamento</label>
+        <div class="metodos" role="radiogroup">
+          <div class="metodo sel" role="radio" aria-checked="true" tabindex="0"><strong>Pix</strong><span class="legenda">Confirmação na hora</span></div>
+          <div class="metodo" role="radio" aria-checked="false" tabindex="-1"><strong>Cartão</strong><span class="legenda">Crédito</span></div>
+        </div>
+      </div>
+
+      <a class="btn btn-primario btn-bloco" href="pagamento-pix.html" style="margin-top:28px">Doar R$ 50,00</a>
+      <p class="legenda" style="margin-top:14px;text-align:center">A doação só entra no total depois que o pagamento é aprovado.</p>
+    </aside>
+  </div>
+</main>
+</body></html>

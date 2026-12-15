@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Pagamento via Pix — Conexão Solidária</title>
+<link rel="stylesheet" href="assets/estilo.css"/>
+<style>
+  .qr { width: 232px; height: 232px; margin: 32px auto 0; padding: 16px; border: 1px solid var(--linha); border-radius: 20px; background: #fff; }
+  .copia { display: flex; gap: 8px; margin-top: 24px; }
+  .copia .entrada { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--texto-2); }
+  .tempo { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }
+  .passos { margin-top: 32px; padding-left: 20px; color: var(--texto-2); font-size: 15px; }
+  .passos li { margin-top: 6px; }
+  .aguardando { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+  .giro { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--trilho); border-top-color: var(--texto-2); animation: g 1s linear infinite; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .giro { animation: none; } }
+</style>
+</head><body>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="painel-transparencia-v3-2-desktop.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Conexão Solidária</a>
+  <nav class="nav-links"><a href="minhas-doacoes.html">Minhas doações</a><span class="nav-user"><span class="avatar">MA</span></span></nav>
+</div></header>
+
+<main class="pagina" style="padding-top:56px">
+  <div class="estreita" style="max-width:480px;text-align:center">
+    <p class="legenda">Reforma da brinquedoteca</p>
+    <h1 style="margin-top:6px">Pague R$ 50,00 com Pix</h1>
+    <p class="sub">Abra o app do seu banco e escaneie o código.</p>
+
+    <section class="cartao cartao-pad" style="margin-top:32px">
+      <div class="aguardando" role="status" aria-live="polite"><span class="giro" aria-hidden="true"></span>Aguardando pagamento</div>
+
+      <svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code do Pix">
+        <rect width="29" height="29" fill="#fff"/>
+        <g fill="#1d1d1f">
+          <path d="M1 1h7v7H1zM21 1h7v7h-7zM1 21h7v7H1z"/>
+        </g>
+        <g fill="#fff"><path d="M2 2h5v5H2zM22 2h5v5h-5zM2 22h5v5H2z"/></g>
+        <g fill="#1d1d1f"><path d="M3 3h3v3H3zM23 3h3v3h-3zM3 23h3v3H3z"/>
+          <path d="M10 1h1v2h-1zM12 2h2v1h-2zM15 1h1v3h-1zM17 2h2v2h-2zM10 5h2v1h-2zM13 4h1v3h-1zM16 6h3v1h-3zM10 8h1v2h-1zM12 9h3v1h-3zM17 8h1v3h-1zM19 9h2v1h-2zM1 10h2v1H1zM4 11h3v1H4zM8 10h1v3H8zM22 10h3v1h-3zM26 11h2v2h-2zM2 13h1v2H2zM5 14h2v1H5zM10 12h2v2h-2zM13 12h1v4h-1zM15 13h3v1h-3zM20 12h1v3h-1zM23 13h2v2h-2zM1 16h3v1H1zM6 17h2v2H6zM10 16h2v1h-2zM15 15h2v2h-2zM19 16h3v1h-3zM24 16h1v3h-1zM26 17h2v1h-2zM10 19h1v3h-1zM12 18h3v1h-3zM16 19h2v2h-2zM20 19h2v1h-2zM22 21h3v1h-3zM26 20h2v3h-2zM12 21h1v2h-1zM14 22h3v1h-3zM18 23h1v3h-1zM20 23h2v2h-2zM23 24h3v1h-3zM10 25h2v1h-2zM13 25h2v3h-2zM16 26h2v2h-2zM20 26h1v2h-1zM22 27h4v1h-4zM27 25h1v2h-1z"/>
+        </g>
+      </svg>
+
+      <div style="margin-top:28px"><span class="legenda">O código expira em</span><div class="tempo num">29:41</div></div>
+
+      <div class="copia">
+        <input class="entrada" readonly aria-label="Pix copia e cola" value="00020126580014br.gov.bcb.pix0136a1f4c2e8-7d3b-4e9a-b6f1-2c8d0e5a9b745204000053039865405 50.005802BR5925ESPERANCA SOLIDARIA"/>
+        <button class="btn btn-secundario" type="button">Copiar</button>
+      </div>
+
+      <ol class="passos" style="text-align:left">
+        <li>No app do banco, escolha pagar com Pix.</li>
+        <li>Escaneie o QR code ou cole o código.</li>
+        <li>Confirme o valor e o recebedor: Esperança Solidária.</li>
+      </ol>
+    </section>
+
+    <p class="legenda" style="margin-top:20px">Esta página atualiza sozinha quando o pagamento for confirmado. Se o prazo acabar, a doação é cancelada e você pode gerar um novo código.</p>
+    <a class="btn btn-texto" href="minhas-doacoes.html" style="margin-top:12px">Ver minhas doações</a>
+  </div>
+</main>
+</body></html>
