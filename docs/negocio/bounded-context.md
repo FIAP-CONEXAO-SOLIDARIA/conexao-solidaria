@@ -22,7 +22,8 @@
 
 | Quem | Mensagem |
 |---|---|
-| Visitante | Cadastrar doador (RegisterDonor) |
+| Visitante | Cadastrar doador nas páginas do Keycloak (RegisterDonor) |
+| Doador | Informar CPF na primeira doação (ProvideDonorCpf) |
 | Gestor ONG | Convidar gestor (InviteManager) |
 | Doador / Gestor ONG | Autenticar (AuthenticateUser) |
 | Implantação | Provisionar primeiro gestor (ProvisionInitialManager) |
@@ -33,6 +34,7 @@
 |---|---|
 | Campanhas | JWT com a role GestorONG ou Doador |
 | Doações | JWT com o id do doador |
+| Doações | Evento CPF do Doador Informado (id, nome e CPF) |
 | Keycloak | Criar usuário e enviar convite por e-mail |
 
 **Linguagem ubíqua**
@@ -47,13 +49,14 @@
 
 **Decisões de negócio**
 
-- E-mail único; CPF com formato e dígito verificador válidos
+- E-mail único; CPF com dígito verificador válido e único
+- CPF pedido uma vez só, na primeira doação; não muda depois
 - Cadastro público só cria Doador, nunca GestorONG
 - Primeiro GestorONG vem no import do realm, com senha temporária
 - Novos gestores só entram por convite
 - Senha guardada só como hash, no Keycloak
 
-**Premissas:** Keycloak roda no próprio cluster; Login social (Google) é opcional
+**Premissas:** Keycloak roda no próprio cluster; Login com Google entra no MVP
 
 **Métricas de verificação:** Cadastros recusados por CPF ou e-mail repetido; Tentativas de acesso negadas (401/403)
 
@@ -139,6 +142,7 @@
 
 | Quem | Mensagem |
 |---|---|
+| Identidade | CPF do Doador Informado (cópia local do doador) |
 | Doador | Registrar intenção de doação (RegisterDonationIntent) |
 | Doador | Consultar Minhas Doações |
 | Gateway de Pagamento | Pagamento aprovado ou recusado; estorno confirmado |
@@ -166,6 +170,7 @@
 
 **Decisões de negócio**
 
+- Só doa quem já informou o CPF
 - Valor mínimo de R$ 1,00
 - Só aceita doação para campanha Ativa, não pausada, dentro do período
 - Pix expira em 30 minutos

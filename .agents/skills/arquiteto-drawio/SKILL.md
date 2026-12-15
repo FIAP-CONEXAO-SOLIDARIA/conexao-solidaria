@@ -5,7 +5,7 @@ description: Use ao desenhar, alterar ou revisar a arquitetura do Conexão Solid
 
 # Arquiteto draw.io
 
-Desenha a arquitetura como fluxo de serviços: quem chama, qual API recebe, qual mensagem sai (e com quais dados), qual worker consome e o que é salvo. Para CLI e XML, use também a skill `drawio:drawio`.
+Desenha a arquitetura (em inglês) como fluxo de serviços: quem chama, qual API recebe, qual mensagem sai (e com quais dados), qual worker consome e o que é salvo. Para CLI e XML, use também a skill `drawio:drawio`.
 
 ## Como trabalhar
 1. Leia `CONTEXTO.md` (seções 6 e 9) e `docs/negocio/`. O desenho não pode contrariar uma decisão registrada; se precisar, aponte o conflito e pergunte.
@@ -40,12 +40,15 @@ O ícone representa o **papel**, não um produto Azure: a fila é RabbitMQ, mesm
 
 "Proposta" ainda não foi aprovada. Para um papel novo, busque com `find-shapes.js "azure2 <termo>"` (skill drawio) e troque `https://app.diagrams.net/img/` por `img/`.
 
-## Nomes
-- Serviço: kebab-case em inglês, `<modulo>-api`, `<modulo>-worker`, `<modulo>-db`.
-- Fila e evento: snake_case em inglês. Fila (algo a processar) termina em `_event` (`donation_intent_event`); evento publicado é o fato no passado (`donation_received`).
-- Campo de contrato: camelCase em inglês, conforme `CONTEXTO.md` seção 9 (`campaignId`, `amount`, `paymentMethod`).
-- Entrada: verbo e rota (`POST /doacoes`).
-- Rótulo de seta: curto, em português, dizendo a ação (`Salva doação pendente`).
+## Idioma e nomes
+**Todo o diagrama é em inglês:** serviços, rotas, filas, eventos, campos de contrato, rótulos de seta, títulos de raia e de fluxo de referência. A conversa com o usuário e a documentação continuam em português.
+- Use os nomes em inglês já decididos em `CONTEXTO.md` (seção 9).
+- **Termo de domínio que ainda não está na seção 9:** pare e avise o usuário antes de usar, propondo o nome em inglês, porque ele pode quebrar a linguagem ubíqua. Só desenhe depois do ok; se aprovado, registre na seção 9 do `CONTEXTO.md` (e no glossário, se for termo novo).
+- Serviço: kebab-case, `<module>-api`, `<module>-worker`, `<module>-db`.
+- Fila e evento: snake_case. Fila (algo a processar) termina em `_event` (`donation_intent_event`); evento publicado é o fato no passado (`donation_received`).
+- Campo de contrato: camelCase (`campaignId`, `amount`, `paymentMethod`).
+- Entrada: verbo e rota REST no plural (`POST /donations`, `POST /donors`).
+- Rótulo de seta: curto, verbo no presente dizendo a ação (`Saves pending donation`).
 
 ## Contratos de mensagem
 Toda fila e todo evento do board tem contrato. A regra de posição é: **contrato em cima, persistência embaixo**.
@@ -65,7 +68,7 @@ O ícone da mensagem vira um `<object>` com uma propriedade por campo (no draw.i
 
 ### Cartão de contrato (aparece no PNG e no vídeo)
 - Fica **acima** do ícone da mensagem, centralizado, a cerca de 40 px; ligado a ele por linha tracejada sem seta.
-- Cabeçalho: nome da mensagem, versão e exchange. Corpo: só os campos de `data`, um por linha, `campo: tipo`. Campo opcional leva `?`.
+- Cabeçalho (em inglês): nome da mensagem, versão e exchange. Corpo: só os campos de `data`, um por linha, `campo: tipo`. Campo opcional leva `?`.
 - O envelope comum (abaixo) aparece **uma vez**, num cartão "Envelope" na legenda do board, e não se repete nos cartões.
 - Até 7 campos; passou disso, a mensagem provavelmente faz coisa demais.
 
@@ -91,7 +94,7 @@ endArrow=none;dashed=1;html=1;strokeColor=#9673a6;strokeWidth=1;
 | `version` | int | evolução do contrato |
 
 ### Regras do contrato
-- Nunca dados de cartão (número, CVV) nem senha. Dado pessoal, só o id (`donorId`).
+- Nunca dados de cartão (número, CVV) nem senha. Dado pessoal só quando o consumidor precisa dele (ex.: `cpf` em `donor_profile_updated`, para o pagamento) e mascarado nos logs.
 - Valor em `decimal` com `currency` implícita BRL.
 - Mudou campo obrigatório: nova versão (`v2`), as duas convivem até o consumidor migrar.
 
@@ -142,7 +145,7 @@ Preencha à medida que cada módulo for fechado com o usuário (serviços, mensa
 
 | Módulo | Serviços | Mensagens | Status |
 |---|---|---|---|
-| Identity | | | em discussão |
+| Identity | Keycloak (cadastro, login e Google nas páginas com o nosso tema; e-mail único, senha com hash, role Doador padrão), `identity-api` (`PUT /donors/me`: CPF pedido uma vez só, na 1ª doação; valida dígitos e unicidade e grava o perfil `User` no `identity-db`; `POST /managers`: convite `IDN01`), `identity-db` | `donor_profile_updated` → donations (`donorId`, `fullName`, `cpf`) | decidido |
 | Campaigns | | | pendente |
 | Donations | | | pendente |
 | Plataforma (API Gateway, RabbitMQ, Prometheus, Grafana) | | | pendente |

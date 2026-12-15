@@ -24,7 +24,7 @@ Cada contexto por dentro (propósito, mensagens, linguagem e decisões) está em
 
 | Contexto | Tipo | Responsabilidade | Agregado | Read models |
 |---|---|---|---|---|
-| Identidade e Acesso (`Identity`) | Generic | Cadastro de doador (CPF e e-mail único), convite de gestor, login e emissão do JWT com a role | `User` | — |
+| Identidade e Acesso (`Identity`) | Generic | Cadastro e login no Keycloak (e-mail único, Google), CPF do doador (informado na primeira doação, único e imutável), convite de gestor e emissão do JWT com a role | `User` | — |
 | Campanhas (`Campaigns`) | Core | Ciclo de vida da campanha (criar, editar, ativar, inativar, pausar, retomar, concluir, cancelar) e total arrecadado | `Campaign` | `ListTransparencyPanelCampaigns`, `GetCampaignDetails`, `ListManagerCampaigns`, `ListExpiredActiveCampaigns`, `GetCampaignDonationStatus` |
 | Doações (`Donations`) | Core | Intenção de doação, pagamento (Pix e Cartão), recusa e estorno | `Donation` | `MyDonations`, `ListPaidDonationsByCampaign` |
 
@@ -33,6 +33,7 @@ Cada contexto por dentro (propósito, mensagens, linguagem e decisões) está em
 ### 1. Identity → Campaigns e Donations (OHS / Published Language)
 - **Identity é upstream** dos dois contextos core. Ele publica uma linguagem estável: o **JWT** com o id do usuário e a role (`GestorONG` ou `Doador`).
 - Campaigns usa a role para liberar a gestão só para `GestorONG`. Donations usa o id do doador para registrar a doação e filtrar "Minhas Doações".
+- Identity também publica **CPF do Doador Informado** (mensagem `donor_profile_updated` com id, nome e CPF). Donations guarda uma cópia local do doador e recusa a intenção de quem ainda não informou o CPF.
 - Os contextos core **não guardam senha nem dados de login**. Eles só confiam no token.
 
 ### 2. Campaigns → Donations (status da campanha)
@@ -48,13 +49,14 @@ Cada contexto por dentro (propósito, mensagens, linguagem e decisões) está em
 > Os itens 2 e 3 formam uma dependência nos dois sentidos, mas cada lado só lê o que o outro publica. Como os dois contextos são do mesmo time, a relação entre as equipes é de **Partnership**.
 
 ### 4. Sistemas externos (Anticorruption Layer)
-- **Keycloak**: guarda as credenciais e emite o token. Identity conversa com ele por uma camada de tradução, para que o domínio fale em `User` e `Doador`, não no modelo do Keycloak.
+- **Keycloak**: tem as páginas de cadastro e login (com o nosso tema e login com Google), guarda as credenciais e emite o token. Identity conversa com ele por uma camada de tradução, para que o domínio fale em `User` e `Doador`, não no modelo do Keycloak.
 - **Gateway de Pagamento (simulado)**: cobra e estorna. Donations traduz as respostas do gateway (aprovado, recusado, Pix expirado, estornado) para os status da doação (`Received`, `Declined`, `Refunded`).
 
 ## Linguagem publicada (eventos entre contextos)
 
 | Evento | Publicado por | Consumido por | Efeito |
 |---|---|---|---|
+| CPF do Doador Informado | Identity | Donations | Doador passa a poder doar (cópia local com id, nome e CPF) |
 | Campanha Ativada / Retomada | Campaigns | Donations | Campanha volta a aceitar doação |
 | Campanha Pausada / Inativada | Campaigns | Donations | Campanha deixa de aceitar doação |
 | Campanha Concluída | Campaigns | Donations | Campanha deixa de aceitar doação (estado final) |

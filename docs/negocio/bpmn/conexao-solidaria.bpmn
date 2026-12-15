@@ -53,10 +53,14 @@
         <bpmn:flowNodeRef>serviceTask_marcarDoacaoRecusada</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>endEvent_pagamentoRecusado</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>endEvent_intencaoRecusada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_doadorTemCpf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>event_cpfDoDoadorInformado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gateway_juntarCpf</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="lane_doador" name="Doador">
         <bpmn:flowNodeRef>startEvent_doadorDecideDoar</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>userTask_informarDoacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>userTask_informarCpf</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="startEvent_doadorDecideDoar" name="Doador decide doar">
@@ -64,10 +68,10 @@
     </bpmn:startEvent>
     <bpmn:userTask id="userTask_informarDoacao" name="Escolher campanha, valor e método (Pix ou Cartão)">
       <bpmn:incoming>flow_doadorDecideDoarToInformarDoacao</bpmn:incoming>
-      <bpmn:outgoing>flow_informarDoacaoToValidarIntencao</bpmn:outgoing>
+      <bpmn:outgoing>flow_informarDoacaoToDoadorTemCpf</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:serviceTask id="serviceTask_validarIntencao" name="Conferir campanha e dados da doação">
-      <bpmn:incoming>flow_informarDoacaoToValidarIntencao</bpmn:incoming>
+      <bpmn:incoming>flow_juntarCpfToValidarIntencao</bpmn:incoming>
       <bpmn:outgoing>flow_validarIntencaoToIntencaoValida</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="gateway_intencaoValida" name="Campanha aceita doação?" default="flow_intencaoValidaToIntencaoRecusada">
@@ -132,7 +136,30 @@
       <bpmn:incoming>flow_intencaoValidaToIntencaoRecusada</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="flow_doadorDecideDoarToInformarDoacao" sourceRef="startEvent_doadorDecideDoar" targetRef="userTask_informarDoacao" />
-    <bpmn:sequenceFlow id="flow_informarDoacaoToValidarIntencao" sourceRef="userTask_informarDoacao" targetRef="serviceTask_validarIntencao" />
+    <bpmn:sequenceFlow id="flow_informarDoacaoToDoadorTemCpf" sourceRef="userTask_informarDoacao" targetRef="gateway_doadorTemCpf" />
+    <bpmn:exclusiveGateway id="gateway_doadorTemCpf" name="Doador já tem CPF?">
+      <bpmn:incoming>flow_informarDoacaoToDoadorTemCpf</bpmn:incoming>
+      <bpmn:outgoing>flow_doadorTemCpfToJuntarCpf</bpmn:outgoing>
+      <bpmn:outgoing>flow_doadorTemCpfToInformarCpf</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="flow_doadorTemCpfToJuntarCpf" name="Sim" sourceRef="gateway_doadorTemCpf" targetRef="gateway_juntarCpf" />
+    <bpmn:userTask id="userTask_informarCpf" name="Informar CPF (só na primeira doação)">
+      <bpmn:incoming>flow_doadorTemCpfToInformarCpf</bpmn:incoming>
+      <bpmn:outgoing>flow_informarCpfToCpfDoDoadorInformado</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateThrowEvent id="event_cpfDoDoadorInformado" name="CPF do Doador Informado">
+      <bpmn:incoming>flow_informarCpfToCpfDoDoadorInformado</bpmn:incoming>
+      <bpmn:outgoing>flow_cpfDoDoadorInformadoToJuntarCpf</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="flow_cpfDoDoadorInformadoToJuntarCpf" sourceRef="event_cpfDoDoadorInformado" targetRef="gateway_juntarCpf" />
+    <bpmn:sequenceFlow id="flow_informarCpfToCpfDoDoadorInformado" sourceRef="userTask_informarCpf" targetRef="event_cpfDoDoadorInformado" />
+    <bpmn:sequenceFlow id="flow_doadorTemCpfToInformarCpf" name="Não" sourceRef="gateway_doadorTemCpf" targetRef="userTask_informarCpf" />
+    <bpmn:exclusiveGateway id="gateway_juntarCpf">
+      <bpmn:incoming>flow_doadorTemCpfToJuntarCpf</bpmn:incoming>
+      <bpmn:incoming>flow_cpfDoDoadorInformadoToJuntarCpf</bpmn:incoming>
+      <bpmn:outgoing>flow_juntarCpfToValidarIntencao</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="flow_juntarCpfToValidarIntencao" sourceRef="gateway_juntarCpf" targetRef="serviceTask_validarIntencao" />
     <bpmn:sequenceFlow id="flow_validarIntencaoToIntencaoValida" sourceRef="serviceTask_validarIntencao" targetRef="gateway_intencaoValida" />
     <bpmn:sequenceFlow id="flow_intencaoValidaToRegistrarDoacaoPendente" name="Sim" sourceRef="gateway_intencaoValida" targetRef="serviceTask_registrarDoacaoPendente" />
     <bpmn:sequenceFlow id="flow_intencaoValidaToIntencaoRecusada" name="Não" sourceRef="gateway_intencaoValida" targetRef="endEvent_intencaoRecusada" />
@@ -448,13 +475,13 @@
   <bpmndi:BPMNDiagram id="BPMNDiagram_collaboration_doacao">
     <bpmndi:BPMNPlane id="BPMNPlane_collaboration_doacao" bpmnElement="collaboration_doacao">
       <bpmndi:BPMNShape id="BPMNShape_participant_conexaoSolidaria" bpmnElement="participant_conexaoSolidaria" isHorizontal="true">
-        <dc:Bounds x="160" y="80" width="1851" height="432" />
+        <dc:Bounds x="160" y="80" width="2439" height="747" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_lane_apiDoacoes" bpmnElement="lane_apiDoacoes" isHorizontal="true" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="190" y="220" width="1821" height="292" />
+        <dc:Bounds x="190" y="399" width="2409" height="428" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_lane_doador" bpmnElement="lane_doador" isHorizontal="true" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
-        <dc:Bounds x="190" y="80" width="1821" height="140" />
+        <dc:Bounds x="190" y="80" width="2409" height="319" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_startEvent_doadorDecideDoar" bpmnElement="startEvent_doadorDecideDoar" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
         <dc:Bounds x="250" y="132" width="36" height="36" />
@@ -466,739 +493,789 @@
         <dc:Bounds x="346" y="110" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_validarIntencao" bpmnElement="serviceTask_validarIntencao">
-        <dc:Bounds x="506" y="250" width="100" height="80" />
+        <dc:Bounds x="984" y="429" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_intencaoValida" bpmnElement="gateway_intencaoValida" isMarkerVisible="true">
-        <dc:Bounds x="666" y="265" width="50" height="50" />
+        <dc:Bounds x="1144" y="444" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="616" y="321" width="68" height="42" />
+          <dc:Bounds x="1186" y="546" width="68" height="42" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_registrarDoacaoPendente" bpmnElement="serviceTask_registrarDoacaoPendente">
-        <dc:Bounds x="776" y="250" width="100" height="80" />
+        <dc:Bounds x="1254" y="429" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_intencaoDoacaoRegistrada" bpmnElement="event_intencaoDoacaoRegistrada" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="936" y="272" width="36" height="36" />
+        <dc:Bounds x="1524" y="451" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="910" y="314" width="89" height="40" />
+          <dc:Bounds x="1498" y="493" width="89" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_sendTask_solicitarPagamento" bpmnElement="sendTask_solicitarPagamento">
-        <dc:Bounds x="1032" y="250" width="100" height="80" />
+        <dc:Bounds x="1620" y="429" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_aguardarResposta" bpmnElement="gateway_aguardarResposta">
-        <dc:Bounds x="1192" y="265" width="50" height="50" />
+        <dc:Bounds x="1780" y="444" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_pagamentoAprovado" bpmnElement="event_pagamentoAprovado" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="1302" y="272" width="36" height="36" />
+        <dc:Bounds x="1890" y="451" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="1283" y="238" width="75" height="27" />
+          <dc:Bounds x="1871" y="417" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_marcarDoacaoRecebida" bpmnElement="serviceTask_marcarDoacaoRecebida">
-        <dc:Bounds x="1398" y="250" width="100" height="80" />
+        <dc:Bounds x="1986" y="429" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_doacaoRecebida" bpmnElement="event_doacaoRecebida" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="1558" y="272" width="36" height="36" />
+        <dc:Bounds x="2146" y="451" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="1542" y="314" width="68" height="27" />
+          <dc:Bounds x="2130" y="493" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_somarValorArrecadado" bpmnElement="serviceTask_somarValorArrecadado">
-        <dc:Bounds x="1654" y="250" width="100" height="80" />
+        <dc:Bounds x="2242" y="429" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_valorArrecadadoAtualizado" bpmnElement="event_valorArrecadadoAtualizado" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="1814" y="272" width="36" height="36" />
+        <dc:Bounds x="2402" y="451" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="1791" y="314" width="82" height="40" />
+          <dc:Bounds x="2379" y="493" width="82" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_painelAtualizado" bpmnElement="endEvent_painelAtualizado" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
-        <dc:Bounds x="1911" y="272" width="36" height="36" />
+        <dc:Bounds x="2499" y="451" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#205022">
-          <dc:Bounds x="1878" y="314" width="103" height="40" />
+          <dc:Bounds x="2466" y="493" width="103" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_pagamentoRecusado" bpmnElement="event_pagamentoRecusado" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="1302" y="412" width="36" height="36" />
+        <dc:Bounds x="1890" y="591" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="1283" y="378" width="75" height="27" />
+          <dc:Bounds x="1871" y="557" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_marcarDoacaoRecusada" bpmnElement="serviceTask_marcarDoacaoRecusada">
-        <dc:Bounds x="1398" y="390" width="100" height="80" />
+        <dc:Bounds x="1986" y="569" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_pagamentoRecusado" bpmnElement="endEvent_pagamentoRecusado" bioc:stroke="#831311" bioc:fill="#ffcdd2" color:background-color="#ffcdd2" color:border-color="#831311">
-        <dc:Bounds x="1558" y="412" width="36" height="36" />
+        <dc:Bounds x="2146" y="591" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#831311">
-          <dc:Bounds x="1539" y="454" width="75" height="27" />
+          <dc:Bounds x="2127" y="633" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_intencaoRecusada" bpmnElement="endEvent_intencaoRecusada" bioc:stroke="#831311" bioc:fill="#ffcdd2" color:background-color="#ffcdd2" color:border-color="#831311">
-        <dc:Bounds x="808" y="412" width="36" height="36" />
+        <dc:Bounds x="1286" y="591" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#831311">
-          <dc:Bounds x="792" y="454" width="68" height="28" />
+          <dc:Bounds x="1270" y="557" width="68" height="28" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textAnnotation_validacao" bpmnElement="textAnnotation_validacao">
-        <dc:Bounds x="576" y="180" width="300" height="54" />
+        <dc:Bounds x="1054" y="180" width="300" height="54" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textAnnotation_somaUmaVez" bpmnElement="textAnnotation_somaUmaVez">
-        <dc:Bounds x="1554" y="180" width="300" height="54" />
+        <dc:Bounds x="2142" y="180" width="300" height="54" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_valorArrecadadoAtualizadoToPainelAtualizado" bpmnElement="flow_valorArrecadadoAtualizadoToPainelAtualizado">
-        <di:waypoint x="1850" y="290" />
-        <di:waypoint x="1911" y="290" />
+        <di:waypoint x="2438" y="469" />
+        <di:waypoint x="2499" y="469" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_somarValorArrecadadoToValorArrecadadoAtualizado" bpmnElement="flow_somarValorArrecadadoToValorArrecadadoAtualizado">
-        <di:waypoint x="1754" y="290" />
-        <di:waypoint x="1814" y="290" />
+        <di:waypoint x="2342" y="469" />
+        <di:waypoint x="2402" y="469" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_doacaoRecebidaToSomarValorArrecadado" bpmnElement="flow_doacaoRecebidaToSomarValorArrecadado">
-        <di:waypoint x="1594" y="290" />
-        <di:waypoint x="1654" y="290" />
+        <di:waypoint x="2182" y="469" />
+        <di:waypoint x="2242" y="469" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_marcarDoacaoRecebidaToDoacaoRecebida" bpmnElement="flow_marcarDoacaoRecebidaToDoacaoRecebida">
-        <di:waypoint x="1498" y="290" />
-        <di:waypoint x="1558" y="290" />
+        <di:waypoint x="2086" y="469" />
+        <di:waypoint x="2146" y="469" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoAprovadoToMarcarDoacaoRecebida" bpmnElement="flow_pagamentoAprovadoToMarcarDoacaoRecebida">
-        <di:waypoint x="1338" y="290" />
-        <di:waypoint x="1398" y="290" />
+        <di:waypoint x="1926" y="469" />
+        <di:waypoint x="1986" y="469" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_aguardarRespostaToPagamentoAprovado" bpmnElement="flow_aguardarRespostaToPagamentoAprovado">
-        <di:waypoint x="1242" y="290" />
-        <di:waypoint x="1302" y="290" />
+        <di:waypoint x="1830" y="469" />
+        <di:waypoint x="1890" y="469" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_marcarDoacaoRecusadaToPagamentoRecusado" bpmnElement="flow_marcarDoacaoRecusadaToPagamentoRecusado">
-        <di:waypoint x="1498" y="430" />
-        <di:waypoint x="1558" y="430" />
+        <di:waypoint x="2086" y="609" />
+        <di:waypoint x="2146" y="609" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoRecusadoToMarcarDoacaoRecusada" bpmnElement="flow_pagamentoRecusadoToMarcarDoacaoRecusada">
-        <di:waypoint x="1338" y="430" />
-        <di:waypoint x="1398" y="430" />
+        <di:waypoint x="1926" y="609" />
+        <di:waypoint x="1986" y="609" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_aguardarRespostaToPagamentoRecusado" bpmnElement="flow_aguardarRespostaToPagamentoRecusado">
-        <di:waypoint x="1217" y="315" />
-        <di:waypoint x="1217" y="430" />
-        <di:waypoint x="1302" y="430" />
+        <di:waypoint x="1805" y="494" />
+        <di:waypoint x="1805" y="609" />
+        <di:waypoint x="1890" y="609" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_solicitarPagamentoToAguardarResposta" bpmnElement="flow_solicitarPagamentoToAguardarResposta">
-        <di:waypoint x="1132" y="290" />
-        <di:waypoint x="1192" y="290" />
+        <di:waypoint x="1720" y="469" />
+        <di:waypoint x="1780" y="469" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_intencaoDoacaoRegistradaToSolicitarPagamento" bpmnElement="flow_intencaoDoacaoRegistradaToSolicitarPagamento">
-        <di:waypoint x="972" y="290" />
-        <di:waypoint x="1032" y="290" />
+        <di:waypoint x="1560" y="469" />
+        <di:waypoint x="1620" y="469" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="980" y="272" width="33" height="14" />
+          <dc:Bounds x="1568" y="451" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_registrarDoacaoPendenteToIntencaoDoacao" bpmnElement="flow_registrarDoacaoPendenteToIntencaoDoacaoRegistrada">
-        <di:waypoint x="876" y="290" />
-        <di:waypoint x="936" y="290" />
+        <di:waypoint x="1304" y="429" />
+        <di:waypoint x="1304" y="414" />
+        <di:waypoint x="1542" y="414" />
+        <di:waypoint x="1542" y="451" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_intencaoValidaToRegistrarDoacaoPendente" bpmnElement="flow_intencaoValidaToRegistrarDoacaoPendente">
-        <di:waypoint x="716" y="290" />
-        <di:waypoint x="776" y="290" />
+        <di:waypoint x="1194" y="469" />
+        <di:waypoint x="1254" y="469" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="724" y="272" width="33" height="14" />
+          <dc:Bounds x="1202" y="451" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_intencaoValidaToIntencaoRecusada" bpmnElement="flow_intencaoValidaToIntencaoRecusada">
-        <di:waypoint x="691" y="315" />
-        <di:waypoint x="691" y="430" />
-        <di:waypoint x="808" y="430" />
+        <di:waypoint x="1169" y="494" />
+        <di:waypoint x="1169" y="609" />
+        <di:waypoint x="1286" y="609" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="699" y="412" width="33" height="14" />
+          <dc:Bounds x="1177" y="591" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_validarIntencaoToIntencaoValida" bpmnElement="flow_validarIntencaoToIntencaoValida">
-        <di:waypoint x="606" y="290" />
-        <di:waypoint x="666" y="290" />
+        <di:waypoint x="1084" y="469" />
+        <di:waypoint x="1144" y="469" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_informarDoacaoToValidarIntencao" bpmnElement="flow_informarDoacaoToValidarIntencao">
-        <di:waypoint x="396" y="190" />
-        <di:waypoint x="396" y="290" />
-        <di:waypoint x="506" y="290" />
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_informarDoacaoToDoadorTemCpf" bpmnElement="flow_informarDoacaoToDoadorTemCpf">
+        <di:waypoint x="446" y="150" />
+        <di:waypoint x="531" y="150" />
+        <di:waypoint x="531" y="444" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_doadorDecideDoarToInformarDoacao" bpmnElement="flow_doadorDecideDoarToInformarDoacao">
         <di:waypoint x="286" y="150" />
         <di:waypoint x="346" y="150" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association_validacaoToValidarIntencao" bpmnElement="association_validacaoToValidarIntencao">
-        <di:waypoint x="586" y="234" />
-        <di:waypoint x="586" y="250" />
+        <di:waypoint x="1064" y="234" />
+        <di:waypoint x="1064" y="429" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association_somaUmaVezToSomarValorArrecadado" bpmnElement="association_somaUmaVezToSomarValorArrecadado">
-        <di:waypoint x="1704" y="234" />
-        <di:waypoint x="1704" y="250" />
+        <di:waypoint x="2292" y="234" />
+        <di:waypoint x="2292" y="429" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="BPMNShape_participant_gatewayPagamento" bpmnElement="participant_gatewayPagamento" isHorizontal="true" bioc:stroke="#5b176d" bioc:fill="#e1bee7" color:background-color="#e1bee7" color:border-color="#5b176d">
-        <dc:Bounds x="160" y="592" width="1851" height="476" />
+        <dc:Bounds x="160" y="907" width="2439" height="476" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_startEvent_pagamentoSolicitado" bpmnElement="startEvent_pagamentoSolicitado">
-        <dc:Bounds x="220" y="744" width="36" height="36" />
+        <dc:Bounds x="220" y="1059" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="197" y="786" width="82" height="27" />
+          <dc:Bounds x="197" y="1101" width="82" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_cobrar" bpmnElement="serviceTask_cobrar">
-        <dc:Bounds x="316" y="722" width="100" height="80" />
+        <dc:Bounds x="316" y="1037" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_pagamentoAprovado" bpmnElement="gateway_pagamentoAprovado" isMarkerVisible="true">
-        <dc:Bounds x="476" y="737" width="50" height="50" />
+        <dc:Bounds x="476" y="1052" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="464" y="703" width="75" height="27" />
+          <dc:Bounds x="464" y="1018" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_aprovado" bpmnElement="endEvent_aprovado">
-        <dc:Bounds x="626" y="744" width="36" height="36" />
+        <dc:Bounds x="626" y="1059" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="610" y="786" width="68" height="14" />
+          <dc:Bounds x="610" y="1101" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_recusado" bpmnElement="endEvent_recusado">
-        <dc:Bounds x="626" y="862" width="36" height="36" />
+        <dc:Bounds x="626" y="1177" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="610" y="904" width="68" height="14" />
+          <dc:Bounds x="610" y="1219" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_startEvent_estornoSolicitado" bpmnElement="startEvent_estornoSolicitado">
-        <dc:Bounds x="220" y="980" width="36" height="36" />
+        <dc:Bounds x="220" y="1295" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="197" y="946" width="82" height="27" />
+          <dc:Bounds x="197" y="1261" width="82" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_estornar" bpmnElement="serviceTask_estornar">
-        <dc:Bounds x="316" y="958" width="100" height="80" />
+        <dc:Bounds x="316" y="1273" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_estornado" bpmnElement="endEvent_estornado">
-        <dc:Bounds x="483" y="980" width="36" height="36" />
+        <dc:Bounds x="483" y="1295" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="464" y="960" width="75" height="14" />
+          <dc:Bounds x="464" y="1275" width="75" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textAnnotation_cartao" bpmnElement="textAnnotation_cartao">
-        <dc:Bounds x="220" y="622" width="300" height="40" />
+        <dc:Bounds x="220" y="937" width="300" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoAprovadoToAprovado" bpmnElement="flow_pagamentoAprovadoToAprovado" bioc:stroke="#5b176d" color:border-color="#5b176d">
-        <di:waypoint x="526" y="762" />
-        <di:waypoint x="626" y="762" />
+        <di:waypoint x="526" y="1077" />
+        <di:waypoint x="626" y="1077" />
         <bpmndi:BPMNLabel color:color="#5b176d">
-          <dc:Bounds x="534" y="744" width="33" height="14" />
+          <dc:Bounds x="534" y="1059" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoAprovadoToRecusado" bpmnElement="flow_pagamentoAprovadoToRecusado" bioc:stroke="#5b176d" color:border-color="#5b176d">
-        <di:waypoint x="501" y="787" />
-        <di:waypoint x="501" y="880" />
-        <di:waypoint x="626" y="880" />
+        <di:waypoint x="501" y="1102" />
+        <di:waypoint x="501" y="1195" />
+        <di:waypoint x="626" y="1195" />
         <bpmndi:BPMNLabel color:color="#5b176d">
-          <dc:Bounds x="509" y="848" width="75" height="27" />
+          <dc:Bounds x="509" y="1163" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_cobrarToPagamentoAprovado" bpmnElement="flow_cobrarToPagamentoAprovado" bioc:stroke="#5b176d" color:border-color="#5b176d">
-        <di:waypoint x="416" y="762" />
-        <di:waypoint x="476" y="762" />
+        <di:waypoint x="416" y="1077" />
+        <di:waypoint x="476" y="1077" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_pagamentoSolicitadoToCobrar" bpmnElement="flow_pagamentoSolicitadoToCobrar" bioc:stroke="#5b176d" color:border-color="#5b176d">
-        <di:waypoint x="256" y="762" />
-        <di:waypoint x="316" y="762" />
+        <di:waypoint x="256" y="1077" />
+        <di:waypoint x="316" y="1077" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_estornarToEstornado" bpmnElement="flow_estornarToEstornado" bioc:stroke="#5b176d" color:border-color="#5b176d">
-        <di:waypoint x="416" y="998" />
-        <di:waypoint x="483" y="998" />
+        <di:waypoint x="416" y="1313" />
+        <di:waypoint x="483" y="1313" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_estornoSolicitadoToEstornar" bpmnElement="flow_estornoSolicitadoToEstornar" bioc:stroke="#5b176d" color:border-color="#5b176d">
-        <di:waypoint x="256" y="998" />
-        <di:waypoint x="316" y="998" />
+        <di:waypoint x="256" y="1313" />
+        <di:waypoint x="316" y="1313" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association_cartaoToCobrar" bpmnElement="association_cartaoToCobrar">
-        <di:waypoint x="370" y="662" />
-        <di:waypoint x="370" y="722" />
+        <di:waypoint x="370" y="977" />
+        <di:waypoint x="370" y="1037" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="BPMNShape_participant_cicloCampanha" bpmnElement="participant_cicloCampanha" isHorizontal="true">
-        <dc:Bounds x="160" y="1148" width="3194" height="1262" />
+        <dc:Bounds x="160" y="1463" width="3194" height="1262" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_lane_plataformaCampanhas" bpmnElement="lane_plataformaCampanhas" isHorizontal="true" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="190" y="1565" width="3164" height="845" />
+        <dc:Bounds x="190" y="1880" width="3164" height="845" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_lane_gestorOng" bpmnElement="lane_gestorOng" isHorizontal="true" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
-        <dc:Bounds x="190" y="1148" width="3164" height="417" />
+        <dc:Bounds x="190" y="1463" width="3164" height="417" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_startEvent_gestorCriaCampanha" bpmnElement="startEvent_gestorCriaCampanha" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
-        <dc:Bounds x="250" y="1318" width="36" height="36" />
+        <dc:Bounds x="250" y="1633" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#205022">
-          <dc:Bounds x="234" y="1360" width="68" height="40" />
+          <dc:Bounds x="234" y="1675" width="68" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_userTask_criarCampanha" bpmnElement="userTask_criarCampanha" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
-        <dc:Bounds x="346" y="1296" width="100" height="80" />
+        <dc:Bounds x="346" y="1611" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_validarCampanha" bpmnElement="serviceTask_validarCampanha">
-        <dc:Bounds x="506" y="1595" width="100" height="80" />
+        <dc:Bounds x="506" y="1910" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_campanhaValida" bpmnElement="gateway_campanhaValida" isMarkerVisible="true">
-        <dc:Bounds x="666" y="1610" width="50" height="50" />
+        <dc:Bounds x="666" y="1925" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="616" y="1666" width="68" height="27" />
+          <dc:Bounds x="616" y="1981" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_criacaoRecusada" bpmnElement="endEvent_criacaoRecusada" bioc:stroke="#831311" bioc:fill="#ffcdd2" color:background-color="#ffcdd2" color:border-color="#831311">
-        <dc:Bounds x="783" y="1875" width="36" height="36" />
+        <dc:Bounds x="783" y="2190" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#831311">
-          <dc:Bounds x="767" y="1917" width="68" height="27" />
+          <dc:Bounds x="767" y="2232" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_statusInicial" bpmnElement="gateway_statusInicial" isMarkerVisible="true">
-        <dc:Bounds x="776" y="1610" width="50" height="50" />
+        <dc:Bounds x="776" y="1925" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="774" y="1576" width="54" height="27" />
+          <dc:Bounds x="774" y="1891" width="54" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_campanhaCriadaAtiva" bpmnElement="event_campanhaCriadaAtiva" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="910" y="1617" width="36" height="36" />
+        <dc:Bounds x="910" y="1932" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="894" y="1659" width="68" height="27" />
+          <dc:Bounds x="894" y="1974" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_entraAtiva" bpmnElement="gateway_entraAtiva" isMarkerVisible="true">
-        <dc:Bounds x="1532" y="1610" width="50" height="50" />
+        <dc:Bounds x="1532" y="1925" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_userTask_gerenciarAtiva" bpmnElement="userTask_gerenciarAtiva" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
-        <dc:Bounds x="1642" y="1296" width="100" height="80" />
+        <dc:Bounds x="1642" y="1611" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_prazoEncerradoAtiva" bpmnElement="event_prazoEncerradoAtiva" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="1809" y="2251" width="36" height="36" />
+        <dc:Bounds x="1809" y="2566" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="1745" y="2293" width="75" height="40" />
+          <dc:Bounds x="1745" y="2608" width="75" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_acaoAtiva" bpmnElement="gateway_acaoAtiva" isMarkerVisible="true">
-        <dc:Bounds x="1802" y="1311" width="50" height="50" />
+        <dc:Bounds x="1802" y="1626" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1797" y="1277" width="61" height="27" />
+          <dc:Bounds x="1797" y="1592" width="61" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_pausar" bpmnElement="serviceTask_pausar">
-        <dc:Bounds x="1936" y="1595" width="100" height="80" />
+        <dc:Bounds x="1936" y="1910" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_campanhaPausada" bpmnElement="event_campanhaPausada" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="2096" y="1617" width="36" height="36" />
+        <dc:Bounds x="2096" y="1932" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="2080" y="1659" width="68" height="27" />
+          <dc:Bounds x="2080" y="1974" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_userTask_gerenciarPausada" bpmnElement="userTask_gerenciarPausada" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
-        <dc:Bounds x="2192" y="1296" width="100" height="80" />
+        <dc:Bounds x="2192" y="1611" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_prazoEncerradoPausada" bpmnElement="event_prazoEncerradoPausada" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="2359" y="1875" width="36" height="36" />
+        <dc:Bounds x="2359" y="2190" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="2340" y="1963" width="75" height="42" />
+          <dc:Bounds x="2340" y="2278" width="75" height="42" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_acaoPausada" bpmnElement="gateway_acaoPausada" isMarkerVisible="true">
-        <dc:Bounds x="2352" y="1311" width="50" height="50" />
+        <dc:Bounds x="2352" y="1626" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2343" y="1213" width="68" height="28" />
+          <dc:Bounds x="2343" y="1528" width="68" height="28" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_retomar" bpmnElement="serviceTask_retomar">
-        <dc:Bounds x="2486" y="1735" width="100" height="80" />
+        <dc:Bounds x="2486" y="2050" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_campanhaRetomada" bpmnElement="event_campanhaRetomada" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="2678" y="1757" width="36" height="36" />
+        <dc:Bounds x="2678" y="2072" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="2662" y="1723" width="68" height="27" />
+          <dc:Bounds x="2662" y="2038" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_concluir" bpmnElement="gateway_concluir" isMarkerVisible="true">
-        <dc:Bounds x="2511" y="1986" width="50" height="50" />
+        <dc:Bounds x="2511" y="2301" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_concluir" bpmnElement="serviceTask_concluir">
-        <dc:Bounds x="2646" y="1971" width="100" height="80" />
+        <dc:Bounds x="2646" y="2286" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_campanhaConcluida" bpmnElement="endEvent_campanhaConcluida" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
-        <dc:Bounds x="2806" y="1993" width="36" height="36" />
+        <dc:Bounds x="2806" y="2308" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#205022">
-          <dc:Bounds x="2787" y="2035" width="75" height="27" />
+          <dc:Bounds x="2787" y="2350" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_cancelar" bpmnElement="gateway_cancelar" isMarkerVisible="true">
-        <dc:Bounds x="2511" y="1610" width="50" height="50" />
+        <dc:Bounds x="2511" y="1925" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_cancelar" bpmnElement="serviceTask_cancelar">
-        <dc:Bounds x="2646" y="1595" width="100" height="80" />
+        <dc:Bounds x="2646" y="1910" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_campanhaCancelada" bpmnElement="event_campanhaCancelada" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="2806" y="1617" width="36" height="36" />
+        <dc:Bounds x="2806" y="1932" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="2787" y="1659" width="75" height="27" />
+          <dc:Bounds x="2787" y="1974" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_temDoacoesPagas" bpmnElement="gateway_temDoacoesPagas" isMarkerVisible="true">
-        <dc:Bounds x="2902" y="1610" width="50" height="50" />
+        <dc:Bounds x="2902" y="1925" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2883" y="1576" width="89" height="27" />
+          <dc:Bounds x="2883" y="1891" width="89" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_canceladaSemEstorno" bpmnElement="endEvent_canceladaSemEstorno" bioc:stroke="#831311" bioc:fill="#ffcdd2" color:background-color="#ffcdd2" color:border-color="#831311">
-        <dc:Bounds x="3044" y="1757" width="36" height="36" />
+        <dc:Bounds x="3044" y="2072" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#831311">
-          <dc:Bounds x="3018" y="1799" width="89" height="27" />
+          <dc:Bounds x="3018" y="2114" width="89" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_sendTask_solicitarEstorno" bpmnElement="sendTask_solicitarEstorno">
-        <dc:Bounds x="3012" y="1595" width="100" height="80" />
+        <dc:Bounds x="3012" y="1910" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_estornoConfirmado" bpmnElement="event_estornoConfirmado" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="3172" y="1617" width="36" height="36" />
+        <dc:Bounds x="3172" y="1932" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="3149" y="1659" width="82" height="27" />
+          <dc:Bounds x="3149" y="1974" width="82" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_endEvent_doacaoEstornada" bpmnElement="endEvent_doacaoEstornada" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
-        <dc:Bounds x="3268" y="1617" width="36" height="36" />
+        <dc:Bounds x="3268" y="1932" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#205022">
-          <dc:Bounds x="3249" y="1659" width="75" height="27" />
+          <dc:Bounds x="3249" y="1974" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_inativar" bpmnElement="serviceTask_inativar">
-        <dc:Bounds x="1936" y="2111" width="100" height="80" />
+        <dc:Bounds x="1936" y="2426" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_campanhaInativada" bpmnElement="event_campanhaInativada" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="2096" y="2133" width="36" height="36" />
+        <dc:Bounds x="2096" y="2448" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="2077" y="2099" width="75" height="27" />
+          <dc:Bounds x="2077" y="2414" width="75" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_campanhaCriadaInativa" bpmnElement="event_campanhaCriadaInativa" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="910" y="1757" width="36" height="36" />
+        <dc:Bounds x="910" y="2072" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="891" y="1799" width="75" height="40" />
+          <dc:Bounds x="891" y="2114" width="75" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_gateway_entraInativa" bpmnElement="gateway_entraInativa" isMarkerVisible="true">
-        <dc:Bounds x="1006" y="1750" width="50" height="50" />
+        <dc:Bounds x="1006" y="2065" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_userTask_prepararCampanha" bpmnElement="userTask_prepararCampanha" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
-        <dc:Bounds x="1116" y="1455" width="100" height="80" />
+        <dc:Bounds x="1116" y="1770" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_serviceTask_ativar" bpmnElement="serviceTask_ativar">
-        <dc:Bounds x="1276" y="1735" width="100" height="80" />
+        <dc:Bounds x="1276" y="2050" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_campanhaAtivada" bpmnElement="event_campanhaAtivada" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="1436" y="1757" width="36" height="36" />
+        <dc:Bounds x="1436" y="2072" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="1420" y="1799" width="68" height="27" />
+          <dc:Bounds x="1420" y="2114" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textAnnotation_regrasCriacao" bpmnElement="textAnnotation_regrasCriacao">
-        <dc:Bounds x="406" y="1539" width="300" height="40" />
+        <dc:Bounds x="406" y="1854" width="300" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textAnnotation_edicao" bpmnElement="textAnnotation_edicao">
-        <dc:Bounds x="1542" y="1148" width="300" height="68" />
+        <dc:Bounds x="1542" y="1463" width="300" height="68" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textAnnotation_finais" bpmnElement="textAnnotation_finais">
-        <dc:Bounds x="2716" y="1915" width="300" height="40" />
+        <dc:Bounds x="2716" y="2230" width="300" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_prazoPausada" bpmnElement="event_prazoPausada" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="2249" y="1358" width="36" height="36" />
+        <dc:Bounds x="2249" y="1673" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="2272" y="1360" width="75" height="40" />
+          <dc:Bounds x="2272" y="1675" width="75" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_event_prazoAtiva" bpmnElement="event_prazoAtiva" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
-        <dc:Bounds x="1699" y="1358" width="36" height="36" />
+        <dc:Bounds x="1699" y="1673" width="36" height="36" />
         <bpmndi:BPMNLabel color:color="#6b3c00">
-          <dc:Bounds x="1739" y="1378" width="68" height="27" />
+          <dc:Bounds x="1739" y="1693" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaValidaToCriacaoRecusada" bpmnElement="flow_campanhaValidaToCriacaoRecusada">
-        <di:waypoint x="691" y="1660" />
-        <di:waypoint x="691" y="1893" />
-        <di:waypoint x="783" y="1893" />
+        <di:waypoint x="691" y="1975" />
+        <di:waypoint x="691" y="2208" />
+        <di:waypoint x="783" y="2208" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="699" y="1875" width="33" height="14" />
+          <dc:Bounds x="699" y="2190" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_prazoEncerradoAtivaToConcluir" bpmnElement="flow_prazoEncerradoAtivaToConcluir">
-        <di:waypoint x="1845" y="2269" />
-        <di:waypoint x="2536" y="2269" />
-        <di:waypoint x="2536" y="2036" />
+        <di:waypoint x="1845" y="2584" />
+        <di:waypoint x="2536" y="2584" />
+        <di:waypoint x="2536" y="2351" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_prazoAtivaToPrazoEncerradoAtiva" bpmnElement="flow_prazoAtivaToPrazoEncerradoAtiva">
-        <di:waypoint x="1717" y="1394" />
-        <di:waypoint x="1717" y="2269" />
-        <di:waypoint x="1809" y="2269" />
+        <di:waypoint x="1717" y="1709" />
+        <di:waypoint x="1717" y="2584" />
+        <di:waypoint x="1809" y="2584" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_prazoEncerradoPausadaToConcluir" bpmnElement="flow_prazoEncerradoPausadaToConcluir">
-        <di:waypoint x="2395" y="1893" />
-        <di:waypoint x="2536" y="1893" />
-        <di:waypoint x="2536" y="1986" />
+        <di:waypoint x="2395" y="2208" />
+        <di:waypoint x="2536" y="2208" />
+        <di:waypoint x="2536" y="2301" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_prazoPausadaToPrazoEncerradoPausada" bpmnElement="flow_prazoPausadaToPrazoEncerradoPausada">
-        <di:waypoint x="2267" y="1394" />
-        <di:waypoint x="2267" y="1893" />
-        <di:waypoint x="2359" y="1893" />
+        <di:waypoint x="2267" y="1709" />
+        <di:waypoint x="2267" y="2208" />
+        <di:waypoint x="2359" y="2208" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaRetomadaToEntraAtiva" bpmnElement="flow_campanhaRetomadaToEntraAtiva">
-        <di:waypoint x="2696" y="1793" />
-        <di:waypoint x="2696" y="1926" />
-        <di:waypoint x="1557" y="1926" />
-        <di:waypoint x="1557" y="1660" />
+        <di:waypoint x="2696" y="2108" />
+        <di:waypoint x="2696" y="2241" />
+        <di:waypoint x="1557" y="2241" />
+        <di:waypoint x="1557" y="1975" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_retomarToCampanhaRetomada" bpmnElement="flow_retomarToCampanhaRetomada">
-        <di:waypoint x="2586" y="1775" />
-        <di:waypoint x="2678" y="1775" />
+        <di:waypoint x="2586" y="2090" />
+        <di:waypoint x="2678" y="2090" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoPausadaToRetomar" bpmnElement="flow_acaoPausadaToRetomar">
-        <di:waypoint x="2402" y="1336" />
-        <di:waypoint x="2444" y="1336" />
-        <di:waypoint x="2444" y="1775" />
-        <di:waypoint x="2486" y="1775" />
+        <di:waypoint x="2402" y="1651" />
+        <di:waypoint x="2444" y="1651" />
+        <di:waypoint x="2444" y="2090" />
+        <di:waypoint x="2486" y="2090" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2404" y="1318" width="61" height="14" />
+          <dc:Bounds x="2404" y="1633" width="61" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoPausadaToConcluir" bpmnElement="flow_acaoPausadaToConcluir">
-        <di:waypoint x="2377" y="1361" />
-        <di:waypoint x="2377" y="1845" />
-        <di:waypoint x="2536" y="1845" />
-        <di:waypoint x="2536" y="1986" />
+        <di:waypoint x="2377" y="1676" />
+        <di:waypoint x="2377" y="2160" />
+        <di:waypoint x="2536" y="2160" />
+        <di:waypoint x="2536" y="2301" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2423" y="1827" width="68" height="14" />
+          <dc:Bounds x="2423" y="2142" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoPausadaToCancelar" bpmnElement="flow_acaoPausadaToCancelar">
-        <di:waypoint x="2402" y="1336" />
-        <di:waypoint x="2536" y="1336" />
-        <di:waypoint x="2536" y="1610" />
+        <di:waypoint x="2402" y="1651" />
+        <di:waypoint x="2536" y="1651" />
+        <di:waypoint x="2536" y="1925" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2460" y="1340" width="68" height="14" />
+          <dc:Bounds x="2460" y="1655" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_gerenciarPausadaToAcaoPausada" bpmnElement="flow_gerenciarPausadaToAcaoPausada">
-        <di:waypoint x="2292" y="1336" />
-        <di:waypoint x="2352" y="1336" />
+        <di:waypoint x="2292" y="1651" />
+        <di:waypoint x="2352" y="1651" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaPausadaToGerenciarPausada" bpmnElement="flow_campanhaPausadaToGerenciarPausada">
-        <di:waypoint x="2114" y="1617" />
-        <di:waypoint x="2114" y="1336" />
-        <di:waypoint x="2192" y="1336" />
+        <di:waypoint x="2114" y="1932" />
+        <di:waypoint x="2114" y="1651" />
+        <di:waypoint x="2192" y="1651" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_pausarToCampanhaPausada" bpmnElement="flow_pausarToCampanhaPausada">
-        <di:waypoint x="2036" y="1635" />
-        <di:waypoint x="2096" y="1635" />
+        <di:waypoint x="2036" y="1950" />
+        <di:waypoint x="2096" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoAtivaToPausar" bpmnElement="flow_acaoAtivaToPausar">
-        <di:waypoint x="1827" y="1361" />
-        <di:waypoint x="1827" y="1635" />
-        <di:waypoint x="1936" y="1635" />
+        <di:waypoint x="1827" y="1676" />
+        <di:waypoint x="1827" y="1950" />
+        <di:waypoint x="1936" y="1950" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1835" y="1617" width="54" height="14" />
+          <dc:Bounds x="1835" y="1932" width="54" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_concluirToCampanhaConcluida" bpmnElement="flow_concluirToCampanhaConcluida">
-        <di:waypoint x="2746" y="2011" />
-        <di:waypoint x="2806" y="2011" />
+        <di:waypoint x="2746" y="2326" />
+        <di:waypoint x="2806" y="2326" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_concluirToConcluir" bpmnElement="flow_concluirToConcluir">
-        <di:waypoint x="2561" y="2011" />
-        <di:waypoint x="2646" y="2011" />
+        <di:waypoint x="2561" y="2326" />
+        <di:waypoint x="2646" y="2326" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoAtivaToConcluir" bpmnElement="flow_acaoAtivaToConcluir">
-        <di:waypoint x="1827" y="1361" />
-        <di:waypoint x="1827" y="2011" />
-        <di:waypoint x="2511" y="2011" />
+        <di:waypoint x="1827" y="1676" />
+        <di:waypoint x="1827" y="2326" />
+        <di:waypoint x="2511" y="2326" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1835" y="1993" width="68" height="14" />
+          <dc:Bounds x="1835" y="2308" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_temDoacoesPagasToCanceladaSemEstorno" bpmnElement="flow_temDoacoesPagasToCanceladaSemEstorno">
-        <di:waypoint x="2927" y="1660" />
-        <di:waypoint x="2927" y="1775" />
-        <di:waypoint x="3044" y="1775" />
+        <di:waypoint x="2927" y="1975" />
+        <di:waypoint x="2927" y="2090" />
+        <di:waypoint x="3044" y="2090" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2935" y="1757" width="33" height="14" />
+          <dc:Bounds x="2935" y="2072" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_estornoConfirmadoToDoacaoEstornada" bpmnElement="flow_estornoConfirmadoToDoacaoEstornada">
-        <di:waypoint x="3208" y="1635" />
-        <di:waypoint x="3268" y="1635" />
+        <di:waypoint x="3208" y="1950" />
+        <di:waypoint x="3268" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_solicitarEstornoToEstornoConfirmado" bpmnElement="flow_solicitarEstornoToEstornoConfirmado">
-        <di:waypoint x="3112" y="1635" />
-        <di:waypoint x="3172" y="1635" />
+        <di:waypoint x="3112" y="1950" />
+        <di:waypoint x="3172" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_temDoacoesPagasToSolicitarEstorno" bpmnElement="flow_temDoacoesPagasToSolicitarEstorno">
-        <di:waypoint x="2952" y="1635" />
-        <di:waypoint x="3012" y="1635" />
+        <di:waypoint x="2952" y="1950" />
+        <di:waypoint x="3012" y="1950" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2960" y="1617" width="33" height="14" />
+          <dc:Bounds x="2960" y="1932" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaCanceladaToTemDoacoesPagas" bpmnElement="flow_campanhaCanceladaToTemDoacoesPagas">
-        <di:waypoint x="2842" y="1635" />
-        <di:waypoint x="2902" y="1635" />
+        <di:waypoint x="2842" y="1950" />
+        <di:waypoint x="2902" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_cancelarToCampanhaCancelada" bpmnElement="flow_cancelarToCampanhaCancelada">
-        <di:waypoint x="2746" y="1635" />
-        <di:waypoint x="2806" y="1635" />
+        <di:waypoint x="2746" y="1950" />
+        <di:waypoint x="2806" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_cancelarToCancelar" bpmnElement="flow_cancelarToCancelar">
-        <di:waypoint x="2561" y="1635" />
-        <di:waypoint x="2646" y="1635" />
+        <di:waypoint x="2561" y="1950" />
+        <di:waypoint x="2646" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoAtivaToCancelar" bpmnElement="flow_acaoAtivaToCancelar">
-        <di:waypoint x="1852" y="1336" />
-        <di:waypoint x="2022" y="1336" />
-        <di:waypoint x="2022" y="1281" />
-        <di:waypoint x="2536" y="1281" />
-        <di:waypoint x="2536" y="1610" />
+        <di:waypoint x="1852" y="1651" />
+        <di:waypoint x="2022" y="1651" />
+        <di:waypoint x="2022" y="1596" />
+        <di:waypoint x="2536" y="1596" />
+        <di:waypoint x="2536" y="1925" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1860" y="1318" width="68" height="14" />
+          <dc:Bounds x="1860" y="1633" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaInativadaToEntraInativa" bpmnElement="flow_campanhaInativadaToEntraInativa">
-        <di:waypoint x="2114" y="2169" />
-        <di:waypoint x="2114" y="2206" />
-        <di:waypoint x="1031" y="2206" />
-        <di:waypoint x="1031" y="1800" />
+        <di:waypoint x="2114" y="2484" />
+        <di:waypoint x="2114" y="2521" />
+        <di:waypoint x="1031" y="2521" />
+        <di:waypoint x="1031" y="2115" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_inativarToCampanhaInativada" bpmnElement="flow_inativarToCampanhaInativada">
-        <di:waypoint x="2036" y="2151" />
-        <di:waypoint x="2096" y="2151" />
+        <di:waypoint x="2036" y="2466" />
+        <di:waypoint x="2096" y="2466" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_acaoAtivaToInativar" bpmnElement="flow_acaoAtivaToInativar">
-        <di:waypoint x="1827" y="1361" />
-        <di:waypoint x="1827" y="2151" />
-        <di:waypoint x="1936" y="2151" />
+        <di:waypoint x="1827" y="1676" />
+        <di:waypoint x="1827" y="2466" />
+        <di:waypoint x="1936" y="2466" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1835" y="2105" width="68" height="27" />
+          <dc:Bounds x="1835" y="2420" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_gerenciarAtivaToAcaoAtiva" bpmnElement="flow_gerenciarAtivaToAcaoAtiva">
-        <di:waypoint x="1742" y="1336" />
-        <di:waypoint x="1802" y="1336" />
+        <di:waypoint x="1742" y="1651" />
+        <di:waypoint x="1802" y="1651" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_entraAtivaToGerenciarAtiva" bpmnElement="flow_entraAtivaToGerenciarAtiva">
-        <di:waypoint x="1582" y="1635" />
-        <di:waypoint x="1662" y="1635" />
-        <di:waypoint x="1662" y="1376" />
+        <di:waypoint x="1582" y="1950" />
+        <di:waypoint x="1662" y="1950" />
+        <di:waypoint x="1662" y="1691" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaCriadaAtivaToEntraAtiva" bpmnElement="flow_campanhaCriadaAtivaToEntraAtiva">
-        <di:waypoint x="946" y="1635" />
-        <di:waypoint x="1532" y="1635" />
+        <di:waypoint x="946" y="1950" />
+        <di:waypoint x="1532" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_statusInicialToCampanhaCriadaAtiva" bpmnElement="flow_statusInicialToCampanhaCriadaAtiva">
-        <di:waypoint x="826" y="1635" />
-        <di:waypoint x="910" y="1635" />
+        <di:waypoint x="826" y="1950" />
+        <di:waypoint x="910" y="1950" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="834" y="1603" width="68" height="27" />
+          <dc:Bounds x="834" y="1918" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaAtivadaToEntraAtiva" bpmnElement="flow_campanhaAtivadaToEntraAtiva">
-        <di:waypoint x="1472" y="1775" />
-        <di:waypoint x="1557" y="1775" />
-        <di:waypoint x="1557" y="1660" />
+        <di:waypoint x="1472" y="2090" />
+        <di:waypoint x="1557" y="2090" />
+        <di:waypoint x="1557" y="1975" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_ativarToCampanhaAtivada" bpmnElement="flow_ativarToCampanhaAtivada">
-        <di:waypoint x="1376" y="1775" />
-        <di:waypoint x="1436" y="1775" />
+        <di:waypoint x="1376" y="2090" />
+        <di:waypoint x="1436" y="2090" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_prepararCampanhaToAtivar" bpmnElement="flow_prepararCampanhaToAtivar">
-        <di:waypoint x="1166" y="1535" />
-        <di:waypoint x="1166" y="1775" />
-        <di:waypoint x="1276" y="1775" />
+        <di:waypoint x="1166" y="1850" />
+        <di:waypoint x="1166" y="2090" />
+        <di:waypoint x="1276" y="2090" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_entraInativaToPrepararCampanha" bpmnElement="flow_entraInativaToPrepararCampanha">
-        <di:waypoint x="1056" y="1775" />
-        <di:waypoint x="1141" y="1775" />
-        <di:waypoint x="1141" y="1535" />
+        <di:waypoint x="1056" y="2090" />
+        <di:waypoint x="1141" y="2090" />
+        <di:waypoint x="1141" y="1850" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaCriadaInativaToEntraInativa" bpmnElement="flow_campanhaCriadaInativaToEntraInativa">
-        <di:waypoint x="946" y="1775" />
-        <di:waypoint x="1006" y="1775" />
+        <di:waypoint x="946" y="2090" />
+        <di:waypoint x="1006" y="2090" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_statusInicialToCampanhaCriadaInativa" bpmnElement="flow_statusInicialToCampanhaCriadaInativa">
-        <di:waypoint x="801" y="1660" />
-        <di:waypoint x="801" y="1775" />
-        <di:waypoint x="910" y="1775" />
+        <di:waypoint x="801" y="1975" />
+        <di:waypoint x="801" y="2090" />
+        <di:waypoint x="910" y="2090" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="809" y="1757" width="61" height="14" />
+          <dc:Bounds x="809" y="2072" width="61" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_campanhaValidaToStatusInicial" bpmnElement="flow_campanhaValidaToStatusInicial">
-        <di:waypoint x="716" y="1635" />
-        <di:waypoint x="776" y="1635" />
+        <di:waypoint x="716" y="1950" />
+        <di:waypoint x="776" y="1950" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="724" y="1617" width="33" height="14" />
+          <dc:Bounds x="724" y="1932" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_validarCampanhaToCampanhaValida" bpmnElement="flow_validarCampanhaToCampanhaValida">
-        <di:waypoint x="606" y="1635" />
-        <di:waypoint x="666" y="1635" />
+        <di:waypoint x="606" y="1950" />
+        <di:waypoint x="666" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_criarCampanhaToValidarCampanha" bpmnElement="flow_criarCampanhaToValidarCampanha">
-        <di:waypoint x="396" y="1376" />
-        <di:waypoint x="396" y="1635" />
-        <di:waypoint x="506" y="1635" />
+        <di:waypoint x="396" y="1691" />
+        <di:waypoint x="396" y="1950" />
+        <di:waypoint x="506" y="1950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_gestorCriaCampanhaToCriarCampanha" bpmnElement="flow_gestorCriaCampanhaToCriarCampanha">
-        <di:waypoint x="286" y="1336" />
-        <di:waypoint x="346" y="1336" />
+        <di:waypoint x="286" y="1651" />
+        <di:waypoint x="346" y="1651" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association_regrasCriacaoToValidarCampanha" bpmnElement="association_regrasCriacaoToValidarCampanha">
-        <di:waypoint x="556" y="1579" />
-        <di:waypoint x="556" y="1595" />
+        <di:waypoint x="556" y="1894" />
+        <di:waypoint x="556" y="1910" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association_edicaoToGerenciarAtiva" bpmnElement="association_edicaoToGerenciarAtiva">
-        <di:waypoint x="1692" y="1216" />
-        <di:waypoint x="1692" y="1296" />
+        <di:waypoint x="1692" y="1531" />
+        <di:waypoint x="1692" y="1611" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association_finaisToConcluir" bpmnElement="association_finaisToConcluir">
-        <di:waypoint x="2726" y="1955" />
-        <di:waypoint x="2726" y="1971" />
+        <di:waypoint x="2726" y="2270" />
+        <di:waypoint x="2726" y="2286" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_cobranca" bpmnElement="messageFlow_cobranca">
-        <di:waypoint x="1082" y="330" />
-        <di:waypoint x="1082" y="692" />
-        <di:waypoint x="238" y="692" />
-        <di:waypoint x="238" y="744" />
+        <di:waypoint x="1670" y="509" />
+        <di:waypoint x="1670" y="1007" />
+        <di:waypoint x="238" y="1007" />
+        <di:waypoint x="238" y="1059" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="246" y="674" width="68" height="14" />
+          <dc:Bounds x="246" y="989" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_aprovado" bpmnElement="messageFlow_aprovado">
-        <di:waypoint x="644" y="744" />
-        <di:waypoint x="644" y="707" />
-        <di:waypoint x="1177" y="707" />
-        <di:waypoint x="1177" y="364" />
-        <di:waypoint x="1320" y="364" />
-        <di:waypoint x="1320" y="308" />
+        <di:waypoint x="644" y="1059" />
+        <di:waypoint x="644" y="1022" />
+        <di:waypoint x="1765" y="1022" />
+        <di:waypoint x="1765" y="543" />
+        <di:waypoint x="1908" y="543" />
+        <di:waypoint x="1908" y="487" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_recusado" bpmnElement="messageFlow_recusado">
-        <di:waypoint x="644" y="862" />
-        <di:waypoint x="644" y="821" />
-        <di:waypoint x="1320" y="821" />
-        <di:waypoint x="1320" y="448" />
+        <di:waypoint x="644" y="1177" />
+        <di:waypoint x="644" y="1136" />
+        <di:waypoint x="1908" y="1136" />
+        <di:waypoint x="1908" y="627" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_estorno" bpmnElement="messageFlow_estorno">
-        <di:waypoint x="3062" y="1595" />
-        <di:waypoint x="3062" y="1256" />
-        <di:waypoint x="238" y="1256" />
-        <di:waypoint x="238" y="1016" />
+        <di:waypoint x="3062" y="1910" />
+        <di:waypoint x="3062" y="1571" />
+        <di:waypoint x="238" y="1571" />
+        <di:waypoint x="238" y="1331" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="246" y="1238" width="61" height="14" />
+          <dc:Bounds x="246" y="1553" width="61" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_messageFlow_estornoConfirmado" bpmnElement="messageFlow_estornoConfirmado">
-        <di:waypoint x="501" y="1016" />
-        <di:waypoint x="501" y="1082" />
-        <di:waypoint x="3190" y="1082" />
-        <di:waypoint x="3190" y="1617" />
+        <di:waypoint x="501" y="1331" />
+        <di:waypoint x="501" y="1397" />
+        <di:waypoint x="3190" y="1397" />
+        <di:waypoint x="3190" y="1932" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_doadorTemCpf" bpmnElement="gateway_doadorTemCpf" isMarkerVisible="true">
+        <dc:Bounds x="506" y="444" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="494" y="532" width="75" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_userTask_informarCpf" bpmnElement="userTask_informarCpf" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
+        <dc:Bounds x="616" y="110" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_cpfDoDoadorInformado" bpmnElement="event_cpfDoDoadorInformado" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+        <dc:Bounds x="776" y="451" width="36" height="36" />
+        <bpmndi:BPMNLabel color:color="#6b3c00">
+          <dc:Bounds x="757" y="403" width="75" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_doadorTemCpfToJuntarCpf" bpmnElement="flow_doadorTemCpfToJuntarCpf">
+        <di:waypoint x="531" y="494" />
+        <di:waypoint x="531" y="509" />
+        <di:waypoint x="897" y="509" />
+        <di:waypoint x="897" y="494" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="539" y="513" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_doadorTemCpfToInformarCpf" bpmnElement="flow_doadorTemCpfToInformarCpf">
+        <di:waypoint x="556" y="469" />
+        <di:waypoint x="666" y="469" />
+        <di:waypoint x="666" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="564" y="451" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_cpfDoDoadorInformadoToJuntarCpf" bpmnElement="flow_cpfDoDoadorInformadoToJuntarCpf">
+        <di:waypoint x="812" y="469" />
+        <di:waypoint x="872" y="469" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_informarCpfToCpfDoDoadorInformado" bpmnElement="flow_informarCpfToCpfDoDoadorInformado">
+        <di:waypoint x="691" y="190" />
+        <di:waypoint x="691" y="469" />
+        <di:waypoint x="776" y="469" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_juntarCpf" bpmnElement="gateway_juntarCpf" isMarkerVisible="true">
+        <dc:Bounds x="872" y="444" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_juntarCpfToValidarIntencao" bpmnElement="flow_juntarCpfToValidarIntencao">
+        <di:waypoint x="922" y="469" />
+        <di:waypoint x="984" y="469" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
