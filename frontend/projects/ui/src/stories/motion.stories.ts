@@ -12,7 +12,7 @@ import { SegmentedControl } from '../lib/segmented-control/segmented-control';
       <header>
         <h1 class="text-title-1">Movimento</h1>
         <p class="text-muted-foreground mt-2">
-          Resposta imediata ao toque, molas para o que é físico e curva da Apple para entrar e sair.
+          Resposta imediata ao toque, molas para o que é físico e curva suave para entrar e sair.
           Tudo nativo: CSS, <code>animate.enter</code>/<code>animate.leave</code> do Angular e View Transitions.
           Com "reduzir movimento" ligado no sistema, vira só um fade curto.
         </p>
@@ -65,7 +65,7 @@ import { SegmentedControl } from '../lib/segmented-control/segmented-control';
       <div>
         <h2 class="text-title-3 mb-3">Tokens</h2>
         <ul class="text-sm space-y-1">
-          <li><code>--ease-apple</code> cubic-bezier(0.32, 0.72, 0, 1): entrar, sair, painéis</li>
+          <li><code>--ease-smooth</code> cubic-bezier(0.32, 0.72, 0, 1): entrar, sair, painéis</li>
           <li><code>--ease-spring</code> mola sem bounce: cards, deslocamentos</li>
           <li><code>--ease-spring-bounce</code> mola com 2,8% de bounce: só toque físico</li>
           <li><code>--duration-press</code> 100ms · <code>--duration-fast</code> 200ms · <code>--duration-base</code> 350ms · <code>--duration-spring</code> 500ms · <code>--duration-slow</code> 900ms</li>

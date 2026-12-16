@@ -14,7 +14,7 @@ export class HlmSheetOverlay {
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>
     hlm(
-      'data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 isolate bg-black/30 duration-(--duration-base) ease-(--ease-apple)',
+      'data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 isolate bg-black/30 duration-(--duration-base) ease-(--ease-smooth)',
       this.userClass(),
     ),
   );

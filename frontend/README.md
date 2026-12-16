@@ -53,11 +53,11 @@ Fonte **Inter** (pacote `@fontsource-variable/inter`, sem depender do Google Fon
 
 ### Movimento
 
-Estilo Apple, **só com recursos nativos**: CSS, `animate.enter`/`animate.leave` do Angular e View Transitions do router (sem `@angular/animations`, que foi descontinuado, e sem bibliotecas). Demonstração em *Fundamentos/Movimento* no Storybook.
+Movimento fluido, **só com recursos nativos**: CSS, `animate.enter`/`animate.leave` do Angular e View Transitions do router (sem `@angular/animations`, que foi descontinuado, e sem bibliotecas). Demonstração em *Fundamentos/Movimento* no Storybook.
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--ease-apple` | `cubic-bezier(0.32, 0.72, 0, 1)` | Entrar, sair, painéis (curva das folhas do iOS) |
+| `--ease-smooth` | `cubic-bezier(0.32, 0.72, 0, 1)` | Entrar, sair, painéis |
 | `--ease-spring` | mola sem bounce (`linear()`) | Cards e deslocamentos |
 | `--ease-spring-bounce` | mola com 2,8% de bounce | Só toque físico: soltar o botão, trocar o segmento |
 | `--duration-press` / `-fast` / `-base` / `-spring` / `-slow` | 100 / 200 / 350 / 500 / 900 ms | Toque / hover / entrar-sair / molas / barra enchendo |
@@ -70,7 +70,7 @@ Estilo Apple, **só com recursos nativos**: CSS, `animate.enter`/`animate.leave`
 | `cs-pressable` | `class="cs-pressable"` (o botão já usa) | Afunda no toque e volta com mola |
 | `cs-progress-fill` | já na barra de progresso | Enche da esquerda ao aparecer |
 
-Já animados: botão (toque com mola), card (sobe no hover), controle segmentado (pílula desliza), barra (enche), painel do menu (desliza com a curva da Apple, fundo escurece sem desfoque), mensagem de erro do campo (entra e sai) e troca de página (View Transitions).
+Já animados: botão (toque com mola), card (sobe no hover), controle segmentado (pílula desliza), barra (enche), painel do menu (desliza com a curva suave, fundo escurece sem desfoque), mensagem de erro do campo (entra e sai) e troca de página (View Transitions).
 
 **Regras:**
 - Responder no pointer-down, não no clique; nada de esperar a animação para dar feedback.

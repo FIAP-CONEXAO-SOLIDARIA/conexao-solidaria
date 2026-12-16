@@ -150,7 +150,7 @@
 | 2026-12-08 | Doação e Ciclo de Vida da Campanha num **único `.bpmn`** (três pools), colorido por tipo de elemento e por raia | Pedido do grupo: um arquivo só para apresentar |
 | 2026-12-08 | Bounded contexts documentados com **Bounded Context Canvas** (DDD Crew) e **mapa de contextos no Context Mapper** (U/D, OHS, PL, CF, ACL, Partnership) | O diagrama Mermaid anterior não mostrava os padrões de relação |
 | 2026-12-08 | Spec oficial do Qlerify versionada em `docs/negocio/qlerify/qlerify-domain-model.json` (originalmente na raiz), via *Push spec to GitHub* | Guardar a fonte bruta do Event Storming (decisões, hotspots, critérios), não só o resumo em Markdown |
-| 2026-12-14 | Protótipos no **Google Stitch** com diretiva visual **estilo Apple simples**: fonte Inter, fundo cinza-claro e branco, um único acento azul-petróleo `#0A6E8A` só onde tem função (botão principal, barra de progresso, links, foco); nada de gradientes, vidro, overlays ou selos coloridos; vermelho só para Cancelada | Versões anteriores (v1 genérica; v3/v3.1 com cor sobreposta) foram rejeitadas por chamar atenção demais |
+| 2026-12-14 | Protótipos no **Google Stitch** com diretiva visual **estilo minimalista**: fonte Inter, fundo cinza-claro e branco, um único acento azul-petróleo `#0A6E8A` só onde tem função (botão principal, barra de progresso, links, foco); nada de gradientes, vidro, overlays ou selos coloridos; vermelho só para Cancelada | Versões anteriores (v1 genérica; v3/v3.1 com cor sobreposta) foram rejeitadas por chamar atenção demais |
 | 2026-12-15 | **Cadastro, login e Google nas páginas do Keycloak** (com o tema da plataforma, OIDC Authorization Code + PKCE). Não há `POST /login` nem `POST /donors` nas nossas APIs; quem se cadastra recebe a role `Doador` por padrão. Login com Google **entra no MVP** | Senha nunca passa pelo nosso código; um caminho só para e-mail/senha e Google. Detalhes em [ADR 0001](docs/arquitetura/adr/0001-keycloak-identidade.md) |
 | 2026-12-15 | **Keycloak guarda só credencial, e-mail e roles**; o perfil do doador (`fullName`, `cpf`) fica no `identity-db` da `identity-api`, ligado pelo `sub` do JWT | Padrão de mercado; mantém o agregado `User` do contexto Identity |
 | 2026-12-15 | **CPF pedido uma única vez, na primeira doação**, se o perfil ainda não tiver (evento "CPF do Doador Informado", `PUT /donors/me`). Sem tela de perfil; o CPF **não pode ser alterado** pela plataforma (só pelo suporte, fora do MVP). **CPF único** por doador | Quem entra pelo Google não informa CPF. Desvio do RF3 (CPF no cadastro), justificar no vídeo/ADR |
@@ -163,7 +163,7 @@
 | 2026-12-15 | Primeira leva do design system só com o **núcleo** (botão, campo com máscara de CPF e moeda, controle segmentado, barra, status, card de campanha, menu e rodapé); tabela, modal com motivo, upload, toast, estado vazio e bloco do Pix entram com as telas | O núcleo aparece em quase todas as telas; o resto nasce melhor junto da tela que o usa |
 | 2026-12-15 | Componentes documentados e testados no **Storybook 11** (angular-vite) com o addon de acessibilidade (axe falha como erro); testes de unidade com Vitest | Catálogo para o time e para o vídeo; WCAG AA é obrigatório |
 | 2026-12-15 | **"AI native" só no desenvolvimento** por enquanto (Claude + MCP do Angular + skills); nada de LLM, WebMCP ou servidor MCP no produto do MVP | Escopo do MVP; recursos de IA no produto ficam para depois |
-| 2026-12-16 | **Animações estilo Apple só com recursos nativos**: tokens de movimento (`--ease-apple`, molas em `linear()`, durações) e classes `cs-enter`/`cs-leave`/`cs-reveal`/`cs-pressable` no `theme.css`; `animate.enter`/`animate.leave` do Angular para entrar e sair do DOM; View Transitions no router. Sem `@angular/animations` (descontinuado) e sem bibliotecas como Motion. Bounce só em toque físico; "reduzir movimento" vira fade curto | Sensação Apple (toque imediato, molas, transições) sem dependência nova; o Motion só faria diferença em gestos com inércia, que o MVP quase não tem |
+| 2026-12-16 | **Animações fluidas só com recursos nativos**: tokens de movimento (`--ease-smooth`, molas em `linear()`, durações) e classes `cs-enter`/`cs-leave`/`cs-reveal`/`cs-pressable` no `theme.css`; `animate.enter`/`animate.leave` do Angular para entrar e sair do DOM; View Transitions no router. Sem `@angular/animations` (descontinuado) e sem bibliotecas como Motion. Bounce só em toque físico; "reduzir movimento" vira fade curto | Sensação fluida (toque imediato, molas, transições) sem dependência nova; o Motion só faria diferença em gestos com inércia, que o MVP quase não tem |
 
 ## 7. Diário de bordo
 
@@ -230,7 +230,7 @@
   - [ ] ADR 0001: Keycloak como provedor de identidade (`docs/arquitetura/adr/`)
 
 ### 2026-12-14: Protótipos do frontend (Google Stitch)
-- **Feito:** MCP do Google Stitch conectado; skills de design instaladas (`frontend-design`, `ui-ux-pro-max`, `stitch-generate-design`, `stitch-manage-design-system`, `accessibility`, `apple-design`). Painel de Transparência iterado no Stitch até a **v3.2**, aprovada: estilo Apple simples, campanha em destaque + faixa horizontal de cards, "cor só com função, sem sobreposições". Com a diretiva aprovada, telas de cadastro, login (referência do tema do Keycloak), detalhe + doar, Pix, Minhas Doações, gestão de campanhas, nova campanha e edição com doações (R2/R3 + motivo).
+- **Feito:** MCP do Google Stitch conectado; skills de design instaladas (`frontend-design`, `ui-ux-pro-max`, `stitch-generate-design`, `stitch-manage-design-system`, `accessibility`, `apple-design`). Painel de Transparência iterado no Stitch até a **v3.2**, aprovada: estilo minimalista, campanha em destaque + faixa horizontal de cards, "cor só com função, sem sobreposições". Com a diretiva aprovada, telas de cadastro, login (referência do tema do Keycloak), detalhe + doar, Pix, Minhas Doações, gestão de campanhas, nova campanha e edição com doações (R2/R3 + motivo).
 - **Artefatos:** [`docs/frontend/prototipos/stitch/`](docs/frontend/prototipos/stitch/README.md) (HTML + PNG de cada tela, CSS base em `assets/estilo.css`); projeto Stitch "Conexão Solidária - Protótipo" (id `17447280756310447945`).
 - **Próximos passos:**
   - [x] Versões mobile das telas
@@ -260,8 +260,9 @@
   - [ ] Tema do Keycloak com Keycloakify usando a lib `ui`
   - [ ] Skill própria do design system quando houver regras além das do README
 
-### 2026-12-16: Animações estilo Apple no design system
-- **Feito:** movimento nativo (decisão na seção 6): botão afunda no toque e volta com mola, card sobe no hover, controle segmentado com pílula que desliza, barra que enche ao aparecer, painel do menu com a curva da Apple, erro de campo que entra e sai, entrada escalonada dos cards e View Transitions entre páginas. História *Fundamentos/Movimento* no Storybook; regras no `frontend/README.md` e no `frontend/CLAUDE.md`.
+### 2026-12-16: Animações fluidas no design system
+- **Feito:** movimento nativo (decisão na seção 6): botão afunda no toque e volta com mola, card sobe no hover, controle segmentado com pílula que desliza, barra que enche ao aparecer, painel do menu com a curva suave, erro de campo que entra e sai, entrada escalonada dos cards e View Transitions entre páginas. História *Fundamentos/Movimento* no Storybook; regras no `frontend/README.md` e no `frontend/CLAUDE.md`.
+- **Atualização (mesmo dia):** o estilo é só inspiração: sem nome de marca no código e nos docs (token `--ease-apple` virou `--ease-smooth`).
 
 ## 8. Glossário (linguagem ubíqua)
 
