@@ -139,7 +139,8 @@ frontend/
 │                   └── transparency-panel/
 │                       ├── transparency-panel.ts / .html   # página
 │                       ├── components/                     # partes da página
-│                       └── services/                       # leitura da API (httpResource)
+│                       ├── services/                       # leitura da API (httpResource)
+│                       └── utils/                          # funções puras da tela (ex.: pick-featured)
 └── CLAUDE.md                # regras do Angular para IA + regras do design system
 ```
 

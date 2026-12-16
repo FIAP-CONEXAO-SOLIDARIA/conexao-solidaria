@@ -71,7 +71,7 @@ Read `README.md` in this folder before building screens. Summary:
 
 ## App `web`: structure and API
 
-- One folder per screen in `projects/web/src/app/features/<screen>/`: the page (`<screen>.ts` + `.html`), a `components/` folder with the parts of that page and a `services/` folder with its data access. Small one-off components can stay in a single `.ts` with an inline template.
+- One folder per screen in `projects/web/src/app/features/<screen>/`: the page (`<screen>.ts` + `.html`), a `components/` folder with the parts of that page and a `services/` folder with its data access and a `utils/` folder for pure helper functions. Nothing but the page itself sits at the feature root. Small one-off components can stay in a single `.ts` with an inline template.
 - API contracts live in `core/models/<context>.model.ts` (names from `CONTEXTO.md`, section 9). Build URLs with `apiUrl()` from `core/config`.
 - Reads with `httpResource` inside a feature service (`@Service()`); mutations with `HttpClient`. Guard `value()` with `hasValue()`.
 - Mocks: MSW handlers in `core/mocks/<context>.handlers.ts` with data in `<context>.data.ts`. Every new endpoint needs the model, the handler and an entry in `docs/arquitetura/contratos-api.md`.

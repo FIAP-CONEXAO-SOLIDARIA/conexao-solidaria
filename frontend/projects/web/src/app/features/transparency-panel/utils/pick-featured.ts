@@ -1,4 +1,4 @@
-import { TransparencyPanelCampaign } from '../../core/models/campaigns.model';
+import { TransparencyPanelCampaign } from '../../../core/models/campaigns.model';
 
 /**
  * Escolhe a campanha em destaque: entre as que aceitam doação agora, a que começou por último.
