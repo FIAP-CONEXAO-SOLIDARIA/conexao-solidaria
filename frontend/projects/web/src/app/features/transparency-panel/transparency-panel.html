@@ -1,0 +1,123 @@
+<div class="mx-auto max-w-[1200px] px-5 pt-16 pb-30 md:px-6 md:pt-24">
+  <cs-panel-hero [summary]="summary.hasValue() ? summary.value() : undefined" />
+
+  @if (featured(); as campaign) {
+    <cs-featured-campaign
+      animate.enter="cs-enter"
+      style="--cs-stagger: 3"
+      class="mt-16 md:mt-20"
+      [campaign]="campaign"
+      (donate)="donate($event)"
+    />
+  }
+
+  <section class="mt-16 md:mt-20" aria-labelledby="campaigns-heading">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <h2 id="campaigns-heading" class="text-title-2">Campanhas</h2>
+      <div class="flex items-center gap-3">
+        <cs-segmented-control
+          legend="Filtrar campanhas"
+          [options]="scopeOptions"
+          [(value)]="scope"
+        />
+        @if (scope() === 'ongoing' && stripCampaigns().length > 1) {
+          <div class="hidden gap-2 md:flex">
+            <button
+              hlmBtn
+              variant="secondary"
+              size="icon"
+              type="button"
+              aria-label="Campanhas anteriores"
+              aria-controls="campaign-strip"
+              (click)="scrollStrip(-1)"
+            >
+              <ng-icon name="lucideChevronLeft" size="18" aria-hidden="true" />
+            </button>
+            <button
+              hlmBtn
+              variant="secondary"
+              size="icon"
+              type="button"
+              aria-label="Próximas campanhas"
+              aria-controls="campaign-strip"
+              (click)="scrollStrip(1)"
+            >
+              <ng-icon name="lucideChevronRight" size="18" aria-hidden="true" />
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div aria-live="polite" [attr.aria-busy]="current().isLoading()">
+      @if (current().error() && !current().hasValue()) {
+        <cs-empty-state
+          icon="alert"
+          title="Não foi possível carregar as campanhas"
+          description="Verifique sua conexão e tente de novo."
+        >
+          <button hlmBtn variant="secondary" type="button" (click)="reloadAll()">
+            Tentar de novo
+          </button>
+        </cs-empty-state>
+      } @else if (current().status() === 'loading') {
+        <p class="sr-only">Carregando campanhas…</p>
+        <div class="flex flex-col gap-6 md:flex-row" aria-hidden="true">
+          @for (placeholder of placeholders; track placeholder) {
+            <div
+              class="bg-card border-border h-[420px] rounded-card border md:w-[280px] md:shrink-0"
+            >
+              <div class="bg-secondary aspect-4/3 rounded-t-card"></div>
+              <div class="space-y-3 p-5">
+                <div class="bg-secondary h-3 w-16 rounded-full"></div>
+                <div class="bg-secondary h-4 w-3/4 rounded-full"></div>
+                <div class="bg-secondary mt-8 h-1.5 w-full rounded-full"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (scope() === 'ongoing') {
+        @if (stripCampaigns().length) {
+          <ul
+            #strip
+            id="campaign-strip"
+            class="flex flex-col gap-6 md:snap-x md:snap-mandatory md:flex-row md:overflow-x-auto md:pb-4 md:[scrollbar-width:none]"
+          >
+            @for (campaign of stripCampaigns(); track campaign.id; let i = $index) {
+              <li
+                animate.enter="cs-enter"
+                [style.--cs-stagger]="i"
+                class="md:w-[280px] md:shrink-0 md:snap-start"
+              >
+                <cs-campaign-card
+                  class="h-full"
+                  [title]="campaign.title"
+                  [status]="campaign.status"
+                  [totalRaised]="campaign.totalRaised"
+                  [financialGoal]="campaign.financialGoal"
+                  [imageUrl]="campaign.coverImageUrl"
+                  [acceptsDonations]="campaign.acceptsDonations"
+                  (donate)="donate(campaign.id)"
+                />
+              </li>
+            }
+          </ul>
+        } @else if (!featured()) {
+          <cs-empty-state
+            title="Nenhuma campanha em andamento"
+            description="Quando a ONG abrir uma nova campanha, ela aparece aqui."
+          />
+        }
+      } @else {
+        @if (closedList().length) {
+          <cs-closed-campaign-list [campaigns]="closedList()" />
+        } @else {
+          <cs-empty-state
+            title="Nenhuma campanha encerrada ainda"
+            description="Quando uma campanha for concluída ou cancelada, o total final aparece aqui."
+          />
+        }
+      }
+    </div>
+  </section>
+</div>

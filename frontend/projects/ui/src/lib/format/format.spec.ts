@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatCpf, isValidCpf, maskCpf, onlyDigits } from './cpf';
+import { formatDate } from './date';
 import { formatBrl, formatMoneyInput, parseMoneyInput, raisedPercent } from './money';
 
 describe('CPF', () => {
@@ -58,5 +59,12 @@ describe('Moeda', () => {
     expect(raisedPercent(44000, 50000)).toBe(88);
     expect(raisedPercent(33600, 30000)).toBe(112);
     expect(raisedPercent(10, 0)).toBe(0);
+  });
+});
+
+describe('Data', () => {
+  it('mostra a data no fuso de Brasília', () => {
+    expect(formatDate('2027-03-12T02:59:59Z')).toBe('11/03/2027');
+    expect(formatDate('2027-03-12T15:00:00Z')).toBe('12/03/2027');
   });
 });
