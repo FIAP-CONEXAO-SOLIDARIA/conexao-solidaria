@@ -47,3 +47,9 @@ export interface TransparencyPanelSummary {
   /** Campanhas `Active` e `Paused`. */
   ongoingCampaigns: number;
 }
+
+/** Read model `GetCampaignDetails` (`GET /campaigns/{id}`): tudo do painel e mais a contagem de doações. */
+export interface CampaignDetails extends TransparencyPanelCampaign {
+  /** Quantidade de doações recebidas (pagamento aprovado) nesta campanha. */
+  donationsCount: number;
+}

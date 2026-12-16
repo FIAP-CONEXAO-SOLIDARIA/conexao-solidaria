@@ -1,13 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Footer, NavLink, Navbar } from '@cs/ui';
+import { Footer, NavLink, Navbar, NavUser } from '@cs/ui';
+import { AuthSession } from './core/auth/auth-session';
+
+const VISITOR_LINKS: NavLink[] = [
+  { label: 'Campanhas', route: '/' },
+  { label: 'Entrar', route: '/entrar' },
+  // Provisório: o cadastro vai ser a página do Keycloak; com o login simulado, cai no mesmo "Entrar".
+  { label: 'Cadastrar', route: '/entrar', primary: true },
+];
+
+const DONOR_LINKS: NavLink[] = [
+  { label: 'Campanhas', route: '/' },
+  { label: 'Minhas doações', route: '/minhas-doacoes' },
+  { label: 'Sair', route: '/sair' },
+];
 
 @Component({
   selector: 'cs-root',
   imports: [RouterOutlet, Navbar, Footer],
   host: { class: 'flex min-h-dvh flex-col' },
   template: `
-    <cs-navbar [links]="links" />
+    <cs-navbar [links]="links()" [user]="navUser()" />
     <main class="flex-1">
       <router-outlet />
     </main>
@@ -15,12 +29,13 @@ import { Footer, NavLink, Navbar } from '@cs/ui';
   `,
 })
 export class App {
-  // Provisório: Entrar e Cadastrar vão apontar para as páginas do Keycloak.
-  protected readonly links: NavLink[] = [
-    { label: 'Campanhas', route: '/' },
-    { label: 'Entrar', href: '#entrar' },
-    { label: 'Cadastrar', href: '#cadastrar', primary: true },
-  ];
+  private readonly auth = inject(AuthSession);
+
+  protected readonly links = computed(() => (this.auth.user() ? DONOR_LINKS : VISITOR_LINKS));
+  protected readonly navUser = computed<NavUser | null>(() => {
+    const user = this.auth.user();
+    return user ? { name: user.name } : null;
+  });
   protected readonly footerLinks: NavLink[] = [
     { label: 'Como usamos as doações', href: '#como-usamos' },
     { label: 'Prestação de contas', href: '#prestacao-de-contas' },

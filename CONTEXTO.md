@@ -73,7 +73,7 @@
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | 🟡 Em andamento (Identidade decidida) |
 | Protótipos do frontend | Telas desktop e mobile, design system no Figma | ✅ Telas prontas (falta a navegação clicável) |
 | Design system em código | Workspace Angular, tokens, componentes base e Storybook | 🟡 Núcleo pronto (demais componentes entram com as telas) |
-| Telas do frontend | App `web` a partir dos protótipos, com mocks de API (MSW) | 🟡 Em andamento (Painel de Transparência pronto) |
+| Telas do frontend | App `web` a partir dos protótipos, com mocks de API (MSW) | 🟡 Em andamento (Painel e Detalhe + doar prontos) |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
 | 5. Infra | Kubernetes (.yaml), broker, bancos | ⚪ Pendente |
@@ -168,6 +168,8 @@
 | 2026-12-16 | **Contratos da API nascem com as telas**: models em `core/models` (inglês, seção 9) + handlers do MSW + [`docs/arquitetura/contratos-api.md`](docs/arquitetura/contratos-api.md), que é a referência para o backend | Pedido do grupo: o front documenta o que o back precisa entregar |
 | 2026-12-16 | Estrutura do app `web`: `core/` (config, models, mocks) e `features/<tela>/` com a página, `components/` e `services/` | Padrão do Angular, uma pasta por tela |
 | 2026-12-16 | Painel de Transparência: **só o controle segmentado** "Em andamento / Encerradas" (sem interruptor nem lista fixa); destaque = campanha que aceita doação e começou por último; busca de novo a cada 30 s; `acceptsDonations` vem calculado do backend | O protótipo tinha três controles para a mesma coisa |
+| 2026-12-16 | **Login simulado** atrás da abstração `AuthSession` (`core/auth`) até o Keycloak entrar: "Entrar" loga como doadora de teste e volta à página; um interceptor põe o `Bearer` nas chamadas para `/api` e os mocks devolvem 401 sem ele | Fazer as telas de doador agora sem esperar o Keycloak; trocar depois só a implementação |
+| 2026-12-16 | Detalhe + doar: o **visitante vê a campanha e o painel pede login** ("Entrar para doar"); o doador escolhe valor (sugestões 20/50/100/200, mínimo R$ 1,00) e Pix ou Cartão no controle segmentado; **dados do cartão só na tela de pagamento**. Envio: `PUT /donors/me` (só na 1ª doação) → `POST /donations` (`202 Accepted`) → `/doacoes/{id}/pagamento` | Intenção leve, sem dado sensível; o pagamento é a próxima etapa |
 | 2026-12-16 | **Animações fluidas só com recursos nativos**: tokens de movimento (`--ease-smooth`, molas em `linear()`, durações) e classes `cs-enter`/`cs-leave`/`cs-reveal`/`cs-pressable` no `theme.css`; `animate.enter`/`animate.leave` do Angular para entrar e sair do DOM; View Transitions no router. Sem `@angular/animations` (descontinuado) e sem bibliotecas como Motion. Bounce só em toque físico; "reduzir movimento" vira fade curto | Sensação fluida (toque imediato, molas, transições) sem dependência nova; o Motion só faria diferença em gestos com inércia, que o MVP quase não tem |
 
 ## 7. Diário de bordo
@@ -273,7 +275,8 @@
 - **Feito:** mocks de rede com MSW, models dos contratos e o Painel de Transparência no app `web` (números do topo, campanha em destaque, faixa de cards com setas no desktop, filtro Em andamento/Encerradas, estados de carregando, vazio e erro). Componente novo `EmptyState` e função `formatDate` na lib `ui`. Menu e rodapé viraram landmarks (`banner`/`contentinfo`) para o axe. Ordem combinada das telas: Painel → Detalhe + doar (CPF na primeira doação) → Pagamento (polling em `GET /donations/{id}`) → Minhas doações → Gestão, Nova e Editar campanha → tema do Keycloak.
 - **Artefatos:** [`docs/arquitetura/contratos-api.md`](docs/arquitetura/contratos-api.md), `frontend/projects/web/src/app/features/transparency-panel/`, `core/mocks/`, `core/models/`.
 - **Próximos passos:**
-  - [ ] Detalhe da campanha + doar
+  - [x] Detalhe da campanha + doar
+- **Atualização (mesmo dia):** Detalhe da campanha + doar (`features/campaign-detail/`): capa, números, datas, "Sobre a campanha" e o painel de doação com os estados visitante, campanha sem aceitar doação, primeira doação (CPF) e formulário (Signal Forms). Login simulado (`AuthSession`), contratos `GET /campaigns/{id}`, `GET`/`PUT /donors/me` e `POST /donations` em [`contratos-api.md`](docs/arquitetura/contratos-api.md). Próximo: tela de pagamento (Pix e Cartão) com polling em `GET /donations/{id}`.
 
 ## 8. Glossário (linguagem ubíqua)
 

@@ -31,6 +31,8 @@ Enquanto o backend não existe, o app roda com o **[MSW](https://mswjs.io)** (Mo
 - Liga sozinho no `npm start` (`useMockApi: true` em `src/environments/environment.development.ts`). No build de produção ele nem entra no pacote.
 - Para usar o backend real, troque `useMockApi` para `false`.
 - Cenários pela URL, para ver os estados da tela: `?cenario=vazio`, `?cenario=erro` e `?cenario=lento`.
+- **Login simulado:** enquanto o Keycloak não está no ar, "Entrar" loga direto como a doadora de teste (Maria Alves) e volta para a página de onde veio; "Sair" desloga. A implementação fica atrás de `AuthSession` (`core/auth`), para trocar pelo Keycloak sem mexer nas telas.
+- **CPF da primeira doação:** a doadora de teste começa sem CPF. O CPF informado fica guardado até fechar a aba. Use `529.982.247-25` para ver o erro de CPF já usado por outra conta; qualquer outro CPF válido (ex.: `111.444.777-35`) é aceito.
 - Os contratos que o backend precisa seguir estão em [`docs/arquitetura/contratos-api.md`](../docs/arquitetura/contratos-api.md). Mudou um contrato? Atualize o documento, o model (`core/models`) e o handler (`core/mocks`).
 
 ## Design system
@@ -132,6 +134,7 @@ frontend/
 │           ├── environments/        # apiUrl e useMockApi
 │           └── app/
 │               ├── core/
+│               │   ├── auth/        # AuthSession (login) e o interceptor do token
 │               │   ├── config/      # apiUrl()
 │               │   ├── models/      # contratos da API, um *.model.ts por contexto
 │               │   └── mocks/       # MSW: dados e handlers por contexto

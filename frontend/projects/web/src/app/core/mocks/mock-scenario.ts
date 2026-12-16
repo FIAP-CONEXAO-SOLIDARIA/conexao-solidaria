@@ -16,13 +16,14 @@ export function networkDelay(): Promise<void> {
   return delay(currentScenario() === 'lento' ? 3000 : 400);
 }
 
-/** Erro 500 no formato Problem Details (RFC 9457), igual ao que as APIs vão devolver. */
+/** Erro no formato Problem Details (RFC 9457), igual ao que as APIs vão devolver. */
 export function problemResponse(
   status = 500,
   detail = 'Não foi possível carregar os dados. Tente de novo.',
+  title = 'Erro inesperado',
 ) {
   return HttpResponse.json(
-    { type: 'about:blank', title: 'Erro inesperado', status, detail },
+    { type: 'about:blank', title, status, detail },
     { status, headers: { 'Content-Type': 'application/problem+json' } },
   );
 }
