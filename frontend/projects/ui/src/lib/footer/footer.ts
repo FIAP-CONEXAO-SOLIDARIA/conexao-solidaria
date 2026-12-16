@@ -6,7 +6,7 @@ import { NavLink } from '../navbar/navbar';
 @Component({
   selector: 'cs-footer',
   imports: [RouterLink],
-  host: { class: 'border-border block border-t' },
+  host: { role: 'contentinfo', class: 'border-border block border-t' },
   template: `
     <div
       class="text-muted-foreground mx-auto flex max-w-[1200px] flex-col gap-4 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between md:px-6"

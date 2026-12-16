@@ -24,6 +24,15 @@ npm run build           # build de produção do app web
 npm run build-storybook # Storybook estático em dist/storybook/ui
 ```
 
+## Mocks da API (MSW)
+
+Enquanto o backend não existe, o app roda com o **[MSW](https://mswjs.io)** (Mock Service Worker): os serviços do Angular fazem as chamadas HTTP de verdade e o MSW responde no navegador, como se fosse a API.
+
+- Liga sozinho no `npm start` (`useMockApi: true` em `src/environments/environment.development.ts`). No build de produção ele nem entra no pacote.
+- Para usar o backend real, troque `useMockApi` para `false`.
+- Cenários pela URL, para ver os estados da tela: `?cenario=vazio`, `?cenario=erro` e `?cenario=lento`.
+- Os contratos que o backend precisa seguir estão em [`docs/arquitetura/contratos-api.md`](../docs/arquitetura/contratos-api.md). Mudou um contrato? Atualize o documento, o model (`core/models`) e o handler (`core/mocks`).
+
 ## Design system
 
 ### Base
@@ -93,8 +102,10 @@ Já animados: botão (toque com mola), card (sobe no hover), controle segmentado
 | Card de campanha | `CampaignCard` de `@cs/ui` | Foto limpa, valores, %, "Meta superada" e Doar/Indisponível |
 | Menu | `Navbar` de `@cs/ui` | Translúcido; hambúrguer com painel lateral abaixo de 768 px |
 | Rodapé | `Footer` de `@cs/ui` | |
+| Estado vazio | `EmptyState` de `@cs/ui` | Ícone, título, texto e ação opcional (vazio ou erro) |
+| Data | `formatDate` de `@cs/ui` | ISO → `dd/mm/aaaa` no fuso de Brasília |
 
-Tabela, modal com motivo, upload da capa, toast, estado vazio e bloco do Pix entram junto com as telas que os usam (`ng g @spartan-ng/cli:ui <nome>` adiciona o componente base em `projects/ui/src/helm`).
+Tabela, modal com motivo, upload da capa, toast e bloco do Pix entram junto com as telas que os usam (`ng g @spartan-ng/cli:ui <nome>` adiciona o componente base em `projects/ui/src/helm`).
 
 ### Acessibilidade
 
@@ -116,6 +127,19 @@ frontend/
 │   │       ├── stories/     # histórias do Storybook
 │   │       └── styles/      # theme.css (tokens)
 │   └── web/                 # app web
+│       ├── mock-public/     # service worker do MSW (só no ng serve)
+│       └── src/
+│           ├── environments/        # apiUrl e useMockApi
+│           └── app/
+│               ├── core/
+│               │   ├── config/      # apiUrl()
+│               │   ├── models/      # contratos da API, um *.model.ts por contexto
+│               │   └── mocks/       # MSW: dados e handlers por contexto
+│               └── features/        # uma pasta por tela
+│                   └── transparency-panel/
+│                       ├── transparency-panel.ts / .html   # página
+│                       ├── components/                     # partes da página
+│                       └── services/                       # leitura da API (httpResource)
 └── CLAUDE.md                # regras do Angular para IA + regras do design system
 ```
 

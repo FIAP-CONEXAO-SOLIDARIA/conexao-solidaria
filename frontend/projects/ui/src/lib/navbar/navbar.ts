@@ -31,6 +31,8 @@ export interface NavUser {
   imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, NgIcon, HlmButton, HlmSheetImports, Logo],
   providers: [provideIcons({ lucideMenu })],
   host: {
+    // Cabeçalho do site: o logo e o menu ficam dentro de um landmark (regra "region" do axe).
+    role: 'banner',
     class:
       'bg-nav border-border sticky top-0 z-40 block border-b backdrop-blur-xl backdrop-saturate-150',
   },
