@@ -8,6 +8,22 @@ export const routes: Routes = [
       import('./features/transparency-panel/transparency-panel').then((m) => m.TransparencyPanel),
   },
   {
+    path: 'campanhas/:id',
+    title: 'Campanha | Conexão Solidária',
+    loadComponent: () =>
+      import('./features/campaign-detail/campaign-detail').then((m) => m.CampaignDetail),
+  },
+  {
+    path: 'entrar',
+    title: 'Entrar | Conexão Solidária',
+    loadComponent: () => import('./features/auth/sign-in/sign-in').then((m) => m.SignIn),
+  },
+  {
+    path: 'sair',
+    title: 'Sair | Conexão Solidária',
+    loadComponent: () => import('./features/auth/sign-out/sign-out').then((m) => m.SignOut),
+  },
+  {
     path: '**',
     title: 'Página não encontrada | Conexão Solidária',
     loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),

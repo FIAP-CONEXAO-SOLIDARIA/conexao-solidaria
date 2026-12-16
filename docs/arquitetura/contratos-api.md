@@ -72,3 +72,81 @@ Números do topo do painel. **Público**, sem token. Resposta `200`:
 ```
 
 **Usado por:** Painel de Transparência (topo).
+
+### `GET /api/campaigns/{id}`
+
+Read model `GetCampaignDetails`. **Público**, sem token. Resposta `200`: os mesmos campos de `TransparencyPanelCampaign` e mais:
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `donationsCount` | number | Doações recebidas nesta campanha |
+
+Erros: `404` se a campanha não existe ou está `Inactive` (o público não vê campanha inativa nem pelo id).
+
+**Usado por:** Detalhe da campanha (`/campanhas/:id`).
+
+## Identity (perfil do doador)
+
+Login, cadastro e senha ficam no Keycloak (ver [ADR 0001](adr/0001-keycloak-identidade.md)). Estas rotas exigem `Authorization: Bearer <JWT>` com a role `Doador`; o doador é o `sub` do token. Sem token: `401`.
+
+### `GET /api/donors/me`
+
+Perfil do doador logado. Resposta `200`:
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | string | `sub` do JWT |
+| `fullName` | string | |
+| `email` | string | |
+| `maskedCpf` | string \| null | Ex.: `***.982.247-**`. `null` se ainda não informou: o painel de doação pede o CPF |
+
+O CPF completo nunca volta para o navegador.
+
+### `PUT /api/donors/me`
+
+Comando `ProvideDonorCpf`, só na primeira doação. Corpo:
+
+```json
+{ "cpf": "52998224725" }
+```
+
+`cpf` com só os 11 dígitos. Resposta `200` com o perfil atualizado. A API publica `donor_profile_updated` para Donations.
+
+| Erro | Quando | `detail` (exemplo) |
+|---|---|---|
+| `400` | Formato ou dígitos verificadores inválidos | "CPF inválido. Confira os números digitados." |
+| `409` | CPF já usado por outra conta | "Este CPF já está ligado a outra conta. Fale com a ONG." |
+| `409` | O doador já tinha CPF (não pode alterar) | "O CPF já foi informado e não pode ser alterado. Fale com a ONG." |
+
+**Usado por:** painel de doação do Detalhe da campanha (campo CPF).
+
+## Donations
+
+### `POST /api/donations`
+
+Comando `RegisterDonationIntent` (RF5). Exige token com a role `Doador`; o doador vem do JWT. Corpo:
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `campaignId` | string | |
+| `amount` | number | Em reais, mínimo de `1.00` |
+| `paymentMethod` | `Pix` \| `Card` | Os dados do cartão **não** vão aqui: são pedidos na tela de pagamento |
+
+```json
+{ "campaignId": "6f1c2a4e-0b7d-4c1e-9a52-1d2f3a4b5c02", "amount": 50, "paymentMethod": "Pix" }
+```
+
+Resposta **`202 Accepted`** com `Location: /api/donations/{id}`: a intenção foi publicada no broker e ainda não soma no total.
+
+```json
+{ "id": "8b3e957f-0e01-4f70-a858-6c9488bb99bf", "status": "Pending" }
+```
+
+| Erro | Quando |
+|---|---|
+| `400` | Valor abaixo de R$ 1,00 ou método inválido |
+| `401` | Sem token |
+| `404` | Campanha não existe |
+| `409` | Campanha não aceita doação agora, ou o doador ainda não informou o CPF |
+
+**Usado por:** painel de doação do Detalhe da campanha. Depois do `202`, o app vai para `/doacoes/{id}/pagamento` (próxima tela), que acompanha o pagamento em `GET /api/donations/{id}`.

@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { apiUrl } from '../config/api-url';
 import {
+  CampaignDetails,
   TransparencyPanelCampaign,
   TransparencyPanelScope,
   TransparencyPanelSummary,
@@ -42,4 +43,26 @@ export const campaignsHandlers = [
     };
     return HttpResponse.json(body);
   }),
+
+  http.get(apiUrl('/campaigns/:id'), async ({ params }) => {
+    await networkDelay();
+    if (currentScenario() === 'erro') {
+      return problemResponse();
+    }
+    const campaign = findPublicCampaign(String(params['id']));
+    if (!campaign) {
+      return problemResponse(404, 'Campanha não encontrada.', 'Não encontrado');
+    }
+    const body: CampaignDetails = {
+      ...campaign,
+      // No backend real o contador vem do evento de valor arrecadado; aqui, uma média de R$ 140.
+      donationsCount: Math.round(campaign.totalRaised / 140),
+    };
+    return HttpResponse.json(body);
+  }),
 ];
+
+/** Campanha visível ao público (Inativa não aparece, nem pelo id). */
+export function findPublicCampaign(id: string): TransparencyPanelCampaign | undefined {
+  return mockCampaigns.find((c) => c.id === id && c.status !== 'Inactive');
+}
