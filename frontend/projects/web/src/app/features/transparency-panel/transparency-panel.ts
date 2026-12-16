@@ -16,7 +16,7 @@ import { TransparencyPanelScope } from '../../core/models/campaigns.model';
 import { ClosedCampaignList } from './components/closed-campaign-list';
 import { FeaturedCampaign } from './components/featured-campaign';
 import { PanelHero } from './components/panel-hero';
-import { pickFeatured } from './pick-featured';
+import { pickFeatured } from './utils/pick-featured';
 import { TransparencyPanelData } from './services/transparency-panel-data';
 
 /** De quanto em quanto tempo o painel busca os totais de novo (o Worker atualiza em segundo plano). */

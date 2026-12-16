@@ -1,4 +1,4 @@
-import { mockCampaigns } from '../../core/mocks/campaigns.data';
+import { mockCampaigns } from '../../../core/mocks/campaigns.data';
 import { pickFeatured } from './pick-featured';
 
 describe('pickFeatured', () => {
