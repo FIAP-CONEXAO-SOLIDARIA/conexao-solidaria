@@ -1,4 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import {
+  cardBrand,
+  formatCardExpiry,
+  formatCardNumber,
+  isCardExpiryValid,
+  isValidCardNumber,
+  parseCardExpiry,
+} from './card';
 import { formatCpf, isValidCpf, maskCpf, onlyDigits } from './cpf';
 import { formatDate } from './date';
 import { formatBrl, formatMoneyInput, parseMoneyInput, raisedPercent } from './money';
@@ -66,5 +74,33 @@ describe('Data', () => {
   it('mostra a data no fuso de Brasília', () => {
     expect(formatDate('2027-03-12T02:59:59Z')).toBe('11/03/2027');
     expect(formatDate('2027-03-12T15:00:00Z')).toBe('12/03/2027');
+  });
+});
+
+describe('Cartão', () => {
+  it('formata o número em grupos de 4', () => {
+    expect(formatCardNumber('4111111111111111')).toBe('4111 1111 1111 1111');
+    expect(formatCardNumber('41a11')).toBe('4111');
+  });
+
+  it('valida pelo algoritmo de Luhn', () => {
+    expect(isValidCardNumber('4111 1111 1111 1111')).toBe(true);
+    expect(isValidCardNumber('4111 1111 1111 1112')).toBe(false);
+    expect(isValidCardNumber('4111')).toBe(false);
+  });
+
+  it('reconhece a bandeira', () => {
+    expect(cardBrand('4111')).toBe('Visa');
+    expect(cardBrand('5500')).toBe('Mastercard');
+    expect(cardBrand('9999')).toBeNull();
+  });
+
+  it('formata e confere a validade', () => {
+    expect(formatCardExpiry('1230')).toBe('12/30');
+    expect(parseCardExpiry('12/30')).toEqual({ month: 12, year: 2030 });
+    expect(parseCardExpiry('13/30')).toBeNull();
+    const now = new Date(2026, 11, 16);
+    expect(isCardExpiryValid('12/26', now)).toBe(true);
+    expect(isCardExpiryValid('11/26', now)).toBe(false);
   });
 });

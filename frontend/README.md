@@ -30,9 +30,10 @@ Enquanto o backend não existe, o app roda com o **[MSW](https://mswjs.io)** (Mo
 
 - Liga sozinho no `npm start` (`useMockApi: true` em `src/environments/environment.development.ts`). No build de produção ele nem entra no pacote.
 - Para usar o backend real, troque `useMockApi` para `false`.
-- Cenários pela URL, para ver os estados da tela: `?cenario=vazio`, `?cenario=erro` e `?cenario=lento`.
+- Cenários pela URL, para ver os estados da tela: `?cenario=vazio`, `?cenario=erro`, `?cenario=lento` e, na tela de pagamento, `?cenario=pix-expirado` (o Pix vence em 20 s).
 - **Login simulado:** enquanto o Keycloak não está no ar, "Entrar" loga direto como a doadora de teste (Maria Alves) e volta para a página de onde veio; "Sair" desloga. A implementação fica atrás de `AuthSession` (`core/auth`), para trocar pelo Keycloak sem mexer nas telas.
 - **CPF da primeira doação:** a doadora de teste começa sem CPF. O CPF informado fica guardado até fechar a aba. Use `529.982.247-25` para ver o erro de CPF já usado por outra conta; qualquer outro CPF válido (ex.: `111.444.777-35`) é aceito.
+- **Pagamento simulado:** o Pix de teste é "pago" sozinho 15 s depois de criado, e a doação entra no total da campanha. No cartão, o gateway simulado (`MockCardTokenizer`, atrás de `CardTokenizer` em `core/payments`) aprova qualquer número válido (ex.: `4111 1111 1111 1111`) e recusa o `4000 0000 0000 0002`. As doações ficam guardadas até fechar a aba.
 - Os contratos que o backend precisa seguir estão em [`docs/arquitetura/contratos-api.md`](../docs/arquitetura/contratos-api.md). Mudou um contrato? Atualize o documento, o model (`core/models`) e o handler (`core/mocks`).
 
 ## Design system
@@ -136,6 +137,7 @@ frontend/
 │               ├── core/
 │               │   ├── auth/        # AuthSession (login) e o interceptor do token
 │               │   ├── config/      # apiUrl()
+│               │   ├── payments/    # CardTokenizer (tokenização do cartão pelo gateway)
 │               │   ├── models/      # contratos da API, um *.model.ts por contexto
 │               │   └── mocks/       # MSW: dados e handlers por contexto
 │               └── features/        # uma pasta por tela

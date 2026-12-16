@@ -7,6 +7,7 @@ import {
   TransparencyPanelSummary,
 } from '../models/campaigns.model';
 import { mockCampaigns, mockDonationsCount } from './campaigns.data';
+import { mockDonations } from './donations.data';
 import { currentScenario, networkDelay, problemResponse } from './mock-scenario';
 
 const ongoing = new Set(['Active', 'Paused']);
@@ -24,7 +25,7 @@ export const campaignsHandlers = [
       new URL(request.url).searchParams.get('scope') === 'closed' ? 'closed' : 'ongoing';
     const statuses = scope === 'closed' ? closed : ongoing;
     const body: TransparencyPanelCampaign[] =
-      scenario === 'vazio' ? [] : mockCampaigns.filter((c) => statuses.has(c.status));
+      scenario === 'vazio' ? [] : publicCampaigns().filter((c) => statuses.has(c.status));
     return HttpResponse.json(body);
   }),
 
@@ -34,8 +35,7 @@ export const campaignsHandlers = [
     if (scenario === 'erro') {
       return problemResponse();
     }
-    const visible =
-      scenario === 'vazio' ? [] : mockCampaigns.filter((c) => c.status !== 'Inactive');
+    const visible = scenario === 'vazio' ? [] : publicCampaigns();
     const body: TransparencyPanelSummary = {
       totalRaised: visible.reduce((sum, c) => sum + c.totalRaised, 0),
       donationsCount: scenario === 'vazio' ? 0 : mockDonationsCount,
@@ -62,7 +62,17 @@ export const campaignsHandlers = [
   }),
 ];
 
-/** Campanha visível ao público (Inativa não aparece, nem pelo id). */
+/**
+ * Campanhas visíveis ao público (Inativa não aparece). O total já inclui as doações pagas nesta aba,
+ * como faria o Worker ao consumir "Doação Recebida".
+ */
+function publicCampaigns(): TransparencyPanelCampaign[] {
+  return mockCampaigns
+    .filter((c) => c.status !== 'Inactive')
+    .map((c) => ({ ...c, totalRaised: c.totalRaised + mockDonations.receivedTotal(c.id) }));
+}
+
+/** Campanha visível ao público pelo id (Inativa não aparece, nem pelo id). */
 export function findPublicCampaign(id: string): TransparencyPanelCampaign | undefined {
-  return mockCampaigns.find((c) => c.id === id && c.status !== 'Inactive');
+  return publicCampaigns().find((c) => c.id === id);
 }

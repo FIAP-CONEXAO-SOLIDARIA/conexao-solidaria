@@ -1,14 +1,17 @@
 import { delay, HttpResponse } from 'msw';
 
 /**
- * Cenário de teste escolhido pela URL da página: `?cenario=vazio`, `?cenario=erro` ou `?cenario=lento`.
- * Serve para ver os estados de vazio, erro e carregando sem mexer no código.
+ * Cenário de teste escolhido pela URL da página: `?cenario=vazio`, `?cenario=erro`, `?cenario=lento`
+ * ou `?cenario=pix-expirado` (o Pix vence em 20 s e não é pago).
+ * Serve para ver os estados de vazio, erro, carregando e expirado sem mexer no código.
  */
-export type MockScenario = 'normal' | 'vazio' | 'erro' | 'lento';
+export type MockScenario = 'normal' | 'vazio' | 'erro' | 'lento' | 'pix-expirado';
+
+const SCENARIOS: readonly MockScenario[] = ['vazio', 'erro', 'lento', 'pix-expirado'];
 
 export function currentScenario(): MockScenario {
   const value = new URLSearchParams(globalThis.location?.search ?? '').get('cenario');
-  return value === 'vazio' || value === 'erro' || value === 'lento' ? value : 'normal';
+  return SCENARIOS.find((scenario) => scenario === value) ?? 'normal';
 }
 
 /** Atraso de rede simulado: ~400 ms, ou 3 s no cenário "lento". */
