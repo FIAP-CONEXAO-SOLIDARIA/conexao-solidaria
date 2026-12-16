@@ -16,6 +16,6 @@ export class HlmProgressIndicator {
   protected readonly _indeterminate = computed(() => this._progress.percentage() === null);
 
   constructor() {
-    classes(() => 'bg-primary h-full rounded-full transition-all');
+    classes(() => 'bg-primary h-full rounded-full cs-progress-fill');
   }
 }

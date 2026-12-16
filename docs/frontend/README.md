@@ -13,7 +13,7 @@ No Figma, as páginas são **Público**, **Doador**, **Gestor** e **Design syste
 
 ## Diretiva visual (v3.2)
 
-- **Estilo Apple simples:** muito espaço em branco, fonte Inter, hierarquia por tamanho, peso e espaço.
+- **Estilo minimalista:** muito espaço em branco, fonte Inter, hierarquia por tamanho, peso e espaço.
 - **Cor só com função:** o azul-petróleo `#0A6E8A` aparece no botão principal, nas barras de progresso, em links e no foco. Vermelho só em campanha cancelada e em erro de campo.
 - **Sem sobreposições:** nada de gradientes, overlays em fotos ou selos coloridos. Status é um ponto pequeno cinza com texto.
 - **Fotos** sem rostos de crianças de frente.

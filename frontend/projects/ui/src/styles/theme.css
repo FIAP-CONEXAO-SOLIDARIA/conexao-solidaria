@@ -1,7 +1,7 @@
 /*
  * Conexão Solidária — tokens do design system (diretiva visual v3.2)
  *
- * Estilo Apple simples: cinzas + um único acento azul-petróleo.
+ * Estilo minimalista: cinzas + um único acento azul-petróleo.
  * Regra: "cor só com função, sem sobreposições".
  *   - Azul (--primary) só em ação principal (Doar, Cadastrar, Salvar), barras de progresso, links e foco.
  *   - Vermelho (--destructive) só em campanha Cancelada e erro de campo.
@@ -60,6 +60,23 @@
   /* Raios: campos 12px; cards 24px; botões em pílula */
   --radius: 0.75rem;
 
+  /*
+   * Movimento (fluido, só CSS e APIs nativas do Angular)
+   * - Curvas: --ease-smooth sai rápido e assenta devagar.
+   *   As "springs" são molas de verdade amostradas em linear(): sem bounce para quase tudo,
+   *   com bounce leve (2,8%) só onde há toque físico (soltar o botão, trocar o segmento).
+   * - Durações: as molas assentam em ~1,35 x a "resposta"; 500ms ≈ resposta de 0,37s.
+   * - Só anima transform e opacity (e width da barra). Com "reduzir movimento", vira fade curto.
+   */
+  --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: linear(0, 0.019, 0.068, 0.133, 0.208, 0.286, 0.362, 0.436, 0.504, 0.567, 0.624, 0.675, 0.721, 0.76, 0.795, 0.825, 0.851, 0.874, 0.893, 0.91, 0.924, 0.936, 0.946, 0.955, 0.962, 0.968, 0.973, 0.978, 0.981, 0.985, 0.987, 0.989, 0.991, 0.993, 0.994, 0.995, 0.996, 0.996, 0.997, 0.998, 1);
+  --ease-spring-bounce: linear(0, 0.017, 0.061, 0.125, 0.201, 0.283, 0.368, 0.452, 0.533, 0.608, 0.677, 0.739, 0.794, 0.842, 0.883, 0.917, 0.946, 0.969, 0.987, 1.001, 1.011, 1.019, 1.024, 1.027, 1.028, 1.028, 1.027, 1.026, 1.024, 1.022, 1.019, 1.017, 1.015, 1.012, 1.01, 1.008, 1.007, 1.005, 1.004, 1.003, 1);
+  --duration-press: 100ms; /* resposta ao toque: imediata */
+  --duration-fast: 200ms; /* hover, cor, foco */
+  --duration-base: 350ms; /* entrar e sair de elementos */
+  --duration-spring: 500ms; /* molas: painel, segmento, card */
+  --duration-slow: 900ms; /* barra de progresso enchendo */
+
   /* Gráficos (não usados no MVP; tons do acento) */
   --chart-1: #0a6e8a;
   --chart-2: #00546b;
@@ -83,6 +100,23 @@
   --color-primary-hover: var(--primary-hover);
   --color-status-dot: var(--status-dot);
   --color-nav: var(--nav-background);
+
+  /* Animações nomeadas: viram as classes animate-cs-enter e animate-cs-leave */
+  --animate-cs-enter: cs-enter var(--duration-base) var(--ease-smooth) both;
+  --animate-cs-leave: cs-leave var(--duration-fast) var(--ease-smooth) both;
+
+  @keyframes cs-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  @keyframes cs-leave {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
 
   --radius-card: 1.5rem;
   --radius-field: 0.75rem;
@@ -131,12 +165,103 @@
     outline-offset: 2px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+}
+
+/*
+ * Animações do design system (classes globais, usadas com animate.enter / animate.leave do Angular
+ * ou direto no HTML). Os componentes da lib já usam; nas telas, prefira estas classes a criar keyframes.
+ */
+@layer components {
+  /* Entrada: sobe 12px e aparece. Use com animate.enter="cs-enter". */
+  .cs-enter {
+    animation: var(--animate-cs-enter);
+    animation-delay: calc(var(--cs-stagger, 0) * 60ms);
+  }
+
+  /* Saída: some encolhendo de leve. Use com animate.leave="cs-leave". */
+  .cs-leave {
+    animation: var(--animate-cs-leave);
+  }
+
+  /*
+   * Revelar ao rolar: o elemento entra quando chega na tela (scroll-driven animation, sem JS).
+   * Navegadores sem suporte mostram o elemento direto.
+   */
+  @supports (animation-timeline: view()) {
+    .cs-reveal {
+      animation: cs-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
     }
+  }
+
+  /* Barra de progresso: enche da esquerda ao aparecer (@starting-style, sem JS). */
+  .cs-progress-fill {
+    transform-origin: left center;
+    transition:
+      width var(--duration-slow) var(--ease-smooth),
+      transform var(--duration-slow) var(--ease-smooth);
+    @starting-style {
+      transform: scaleX(0);
+    }
+  }
+
+  /* Superfície que responde ao toque: afunda no pointer-down e volta com mola. */
+  .cs-pressable {
+    transition: transform var(--duration-spring) var(--ease-spring-bounce);
+  }
+  .cs-pressable:active:not(:disabled, [data-disabled]) {
+    transform: scale(0.97);
+    transition-duration: var(--duration-press);
+    transition-timing-function: ease-out;
+  }
+}
+
+/* Transição entre páginas (View Transitions do router): troca suave com a curva suave. */
+::view-transition-old(root) {
+  animation: cs-leave var(--duration-fast) var(--ease-smooth) both;
+}
+::view-transition-new(root) {
+  animation: cs-enter var(--duration-base) var(--ease-smooth) both;
+}
+
+/*
+ * Reduzir movimento: sem deslocamento nem escala; só um fade curto, que ainda ajuda a entender
+ * o que mudou (reduzir não é tirar todo o feedback).
+ */
+@keyframes cs-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cs-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-enter,
+  ::view-transition-new(root) {
+    animation-name: cs-fade-in !important;
+  }
+  .cs-leave,
+  ::view-transition-old(root) {
+    animation-name: cs-fade-out !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cs-reveal {
+    animation: none !important;
+  }
+  .cs-progress-fill {
+    transition: none !important;
+  }
+  .cs-pressable:active {
+    transform: none !important;
   }
 }

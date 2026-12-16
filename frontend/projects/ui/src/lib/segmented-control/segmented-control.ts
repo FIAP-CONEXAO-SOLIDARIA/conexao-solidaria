@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
 export interface SegmentedOption<T extends string = string> {
   value: T;
@@ -11,7 +11,8 @@ let nextId = 0;
  * Controle segmentado estilo iOS (ex.: Pix | Cartão, Em andamento | Encerradas).
  *
  * Usa rádios nativos dentro de um `fieldset`: o navegador já cuida das setas do teclado,
- * do foco e do leitor de tela, sem JavaScript extra.
+ * do foco e do leitor de tela, sem JavaScript extra. Os segmentos têm a mesma largura,
+ * e a "pílula" branca desliza até o escolhido com uma mola leve.
  *
  * ```html
  * <cs-segmented-control legend="Forma de pagamento" [options]="metodos" [(value)]="metodo" />
@@ -23,10 +24,20 @@ let nextId = 0;
   template: `
     <fieldset class="m-0 border-0 p-0">
       <legend class="sr-only">{{ legend() }}</legend>
-      <div class="bg-secondary inline-flex rounded-full p-[3px]">
+      <div
+        class="bg-secondary relative inline-grid auto-cols-fr grid-flow-col rounded-full p-[3px]"
+      >
+        @if (selectedIndex() >= 0) {
+          <span
+            aria-hidden="true"
+            class="bg-card absolute inset-y-[3px] start-[3px] rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.08)] transition-transform duration-(--duration-spring) ease-(--ease-spring-bounce)"
+            [style.width]="thumbWidth()"
+            [style.transform]="'translateX(' + selectedIndex() * 100 + '%)'"
+          ></span>
+        }
         @for (option of options(); track option.value) {
           <label
-            class="has-checked:bg-card has-checked:font-semibold has-checked:shadow-[0_1px_3px_rgb(0_0_0/0.08)] has-focus-visible:outline-ring relative cursor-pointer rounded-full px-[18px] py-2 text-sm font-medium text-foreground transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            class="has-checked:font-semibold has-focus-visible:outline-ring relative cursor-pointer rounded-full px-[18px] py-2 text-center text-sm font-medium whitespace-nowrap text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input
               type="radio"
@@ -50,4 +61,10 @@ export class SegmentedControl<T extends string = string> {
   readonly value = model<T>();
 
   protected readonly name = `cs-segmented-${nextId++}`;
+  protected readonly selectedIndex = computed(() =>
+    this.options().findIndex((option) => option.value === this.value()),
+  );
+  protected readonly thumbWidth = computed(
+    () => `calc((100% - 6px) / ${Math.max(this.options().length, 1)})`,
+  );
 }

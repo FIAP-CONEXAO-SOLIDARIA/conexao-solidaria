@@ -4,7 +4,7 @@ Visão geral das telas, com imagens: [docs/frontend](../../README.md).
 
 Aqui ficam os HTMLs em pt-BR, que abrem direto no navegador. A tabela abaixo lista a primeira versão desktop, feita à mão; a exportada do Stitch está em [`stitch-export/`](stitch-export/).
 
-Projeto no Google Stitch: [Conexão Solidária - Protótipo](https://stitch.withgoogle.com/projects/17447280756310447945) (privado; design system "Apple style" com a regra de cor abaixo).
+Projeto no Google Stitch: [Conexão Solidária - Protótipo](https://stitch.withgoogle.com/projects/17447280756310447945) (privado; design system minimalista com a regra de cor abaixo).
 
 Arquivo no Figma: [Conexão Solidária - Protótipo](https://www.figma.com/design/4mZRkvugLAofpB7bcIbJul), montado a partir do HTML exportado do Stitch, que está em [`stitch-export/`](stitch-export/). As versões mobile (390 px) estão em [`stitch-export/mobile/`](stitch-export/mobile/) e, no Figma, ao lado das desktop. É web responsivo, não aplicativo: menu hambúrguer, sem barra de abas inferior.
 
@@ -12,7 +12,7 @@ Alguns HTMLs têm um comentário no topo indicando ajuste feito depois da export
 
 ## Diretiva visual (aprovada na v3.2)
 
-- Estilo Apple simples: muito espaço em branco, fonte Inter, hierarquia por tamanho, peso e espaço.
+- Estilo minimalista: muito espaço em branco, fonte Inter, hierarquia por tamanho, peso e espaço.
 - **Cor só com função, sem sobreposições.** O acento azul-petróleo `#0A6E8A` aparece só no botão principal (Doar, Cadastrar, Salvar), no preenchimento das barras de progresso, em links e no foco.
 - Nada de gradientes, vidro ou overlays sobre fotos, sombras coloridas ou selos coloridos. Status é um ponto pequeno cinza; vermelho só para **Cancelada**.
 - Translucidez só no menu fixo (branco neutro).

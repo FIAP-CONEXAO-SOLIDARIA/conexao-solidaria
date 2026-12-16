@@ -23,7 +23,7 @@ let nextId = 0;
   host: { class: 'block' },
   template: `
     <article
-      class="bg-card border-border flex h-full flex-col overflow-hidden rounded-card border transition-transform duration-300 ease-out hover:-translate-y-0.5"
+      class="bg-card border-border flex h-full flex-col overflow-hidden rounded-card border transition-transform duration-(--duration-spring) ease-(--ease-spring) hover:-translate-y-1"
       [attr.aria-labelledby]="titleId"
     >
       <div class="bg-secondary relative aspect-4/3 w-full">

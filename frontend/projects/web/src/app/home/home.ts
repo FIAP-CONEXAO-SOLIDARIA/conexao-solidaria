@@ -17,18 +17,20 @@ interface CampaignPreview {
   imports: [CampaignCard],
   template: `
     <div class="mx-auto max-w-[1200px] px-5 pt-18 pb-30 md:px-6">
-      <h1 class="text-display max-md:text-title-1">Cada real, à vista.</h1>
-      <p class="text-muted-foreground mt-2.5 max-w-xl text-[17px]">
+      <h1 animate.enter="cs-enter" class="text-display max-md:text-title-1">Cada real, à vista.</h1>
+      <p animate.enter="cs-enter" style="--cs-stagger: 1" class="text-muted-foreground mt-2.5 max-w-xl text-[17px]">
         Acompanhe quanto cada campanha da ONG Esperança Solidária já arrecadou.
       </p>
 
-      <h2 class="text-title-2 mt-16 mb-6">Em andamento</h2>
+      <h2 class="cs-reveal text-title-2 mt-16 mb-6">Em andamento</h2>
       <section
         aria-label="Campanhas em andamento"
         class="flex flex-col gap-6 md:snap-x md:snap-mandatory md:flex-row md:overflow-x-auto md:pb-4"
       >
-        @for (campaign of campaigns; track campaign.title) {
+        @for (campaign of campaigns; track campaign.title; let i = $index) {
           <cs-campaign-card
+            animate.enter="cs-enter"
+            [style.--cs-stagger]="i + 2"
             class="md:w-[280px] md:shrink-0 md:snap-start"
             [title]="campaign.title"
             [status]="campaign.status"
