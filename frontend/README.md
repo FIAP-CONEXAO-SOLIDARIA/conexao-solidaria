@@ -51,6 +51,34 @@ Fonte **Inter** (pacote `@fontsource-variable/inter`, sem depender do Google Fon
 
 **Cor só com função, sem sobreposições.** Nada de gradiente, vidro tingido, glow, overlay sobre foto ou selo colorido. Translucidez só no menu fixo. Status é um ponto cinza com texto; vermelho só em Cancelada.
 
+### Movimento
+
+Estilo Apple, **só com recursos nativos**: CSS, `animate.enter`/`animate.leave` do Angular e View Transitions do router (sem `@angular/animations`, que foi descontinuado, e sem bibliotecas). Demonstração em *Fundamentos/Movimento* no Storybook.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--ease-apple` | `cubic-bezier(0.32, 0.72, 0, 1)` | Entrar, sair, painéis (curva das folhas do iOS) |
+| `--ease-spring` | mola sem bounce (`linear()`) | Cards e deslocamentos |
+| `--ease-spring-bounce` | mola com 2,8% de bounce | Só toque físico: soltar o botão, trocar o segmento |
+| `--duration-press` / `-fast` / `-base` / `-spring` / `-slow` | 100 / 200 / 350 / 500 / 900 ms | Toque / hover / entrar-sair / molas / barra enchendo |
+
+| Classe | Como usar | Efeito |
+|---|---|---|
+| `cs-enter` | `animate.enter="cs-enter"` (com `[style.--cs-stagger]="i"` para escalonar 60 ms por item) | Sobe 12 px e aparece |
+| `cs-leave` | `animate.leave="cs-leave"` | Some encolhendo de leve |
+| `cs-reveal` | `class="cs-reveal"` | Entra quando chega na tela ao rolar (scroll-driven, sem JS) |
+| `cs-pressable` | `class="cs-pressable"` (o botão já usa) | Afunda no toque e volta com mola |
+| `cs-progress-fill` | já na barra de progresso | Enche da esquerda ao aparecer |
+
+Já animados: botão (toque com mola), card (sobe no hover), controle segmentado (pílula desliza), barra (enche), painel do menu (desliza com a curva da Apple, fundo escurece sem desfoque), mensagem de erro do campo (entra e sai) e troca de página (View Transitions).
+
+**Regras:**
+- Responder no pointer-down, não no clique; nada de esperar a animação para dar feedback.
+- Animar só `transform` e `opacity` (a barra também usa `width`).
+- Bounce só onde há toque físico. Entradas e painéis nunca passam do ponto.
+- Nada de animação em loop, parallax ou fundo em movimento.
+- Com "reduzir movimento" no sistema, tudo vira um fade curto; nada se desloca ou escala.
+
 ### Componentes
 
 | Componente | Import | Observação |

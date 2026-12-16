@@ -66,4 +66,5 @@ Read `README.md` in this folder before building screens. Summary:
 - Color only with a function, no overlays: `primary` (#0a6e8a) only for the main action (Doar, Cadastrar, Salvar), progress bars, links and focus. `destructive` only for the Cancelled status and field errors. No gradients, tinted glass, glow or overlays on photos; translucency only in the navbar.
 - Code in English (names from `CONTEXTO.md`, section 9); user-facing text in Brazilian Portuguese.
 - Every component needs a Storybook story in `projects/ui/src/stories` and must pass the axe checks there.
+- Motion (Apple style, native only): use the motion tokens (`--ease-apple`, `--ease-spring`, `--ease-spring-bounce`, `--duration-*`) and the classes `cs-enter`, `cs-leave`, `cs-reveal`, `cs-pressable` from `theme.css`, with Angular's `animate.enter` / `animate.leave` for elements entering or leaving the DOM. Do NOT use `@angular/animations` or animation libraries. Animate only `transform` and `opacity`; bounce only for physical touch; respect `prefers-reduced-motion` (already handled globally).
 - Mobile first: pages must work at 390 px (hamburger menu, stacked cards, tables become lists).

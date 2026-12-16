@@ -25,7 +25,7 @@ import { classes } from '@spartan-ng/helm/utils';
   },
   template: `
     @if (_display()) {
-      <ng-content />
+      <span class="block" animate.enter="cs-enter" animate.leave="cs-leave"><ng-content /></span>
     }
   `,
 })

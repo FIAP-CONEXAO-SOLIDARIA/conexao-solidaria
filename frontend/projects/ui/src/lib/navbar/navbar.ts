@@ -63,7 +63,7 @@ export interface NavUser {
               <p hlmSheetDescription>Olá, {{ u.name }}</p>
             }
           </hlm-sheet-header>
-          <nav aria-label="Principal" class="flex flex-col gap-1 px-4 text-base font-medium">
+          <nav aria-label="Principal" animate.enter="cs-enter" class="flex flex-col gap-1 px-4 text-base font-medium">
             <ng-container *ngTemplateOutlet="linkList; context: { $implicit: true }" />
           </nav>
         </hlm-sheet-content>
