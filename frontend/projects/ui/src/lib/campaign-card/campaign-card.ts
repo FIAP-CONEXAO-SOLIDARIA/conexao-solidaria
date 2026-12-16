@@ -28,7 +28,7 @@ let nextId = 0;
     >
       <div class="bg-secondary relative aspect-4/3 w-full">
         @if (imageUrl(); as src) {
-          <img [ngSrc]="src" [alt]="imageAlt()" fill sizes="(max-width: 640px) 100vw, 280px" class="object-cover" />
+          <img [ngSrc]="src" [alt]="imageAlt()" fill sizes="(max-width: 768px) 100vw, 25vw" class="object-cover" />
         } @else {
           <div class="text-muted-foreground flex size-full items-center justify-center">
             <ng-icon name="lucideHandHeart" size="40" aria-hidden="true" />

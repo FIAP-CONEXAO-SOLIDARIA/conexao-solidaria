@@ -1,0 +1,71 @@
+<div class="mx-auto max-w-[1200px] px-5 pt-8 pb-30 md:px-6 md:pt-12">
+  <a
+    routerLink="/"
+    class="text-primary inline-flex items-center gap-1 rounded-md text-[15px] font-medium hover:underline"
+  >
+    <ng-icon name="lucideChevronLeft" size="16" aria-hidden="true" />
+    Campanhas
+  </a>
+
+  @if (campaign.hasValue()) {
+    @let details = campaign.value();
+    <div
+      animate.enter="cs-enter"
+      class="mt-6 grid gap-10 [grid-template-areas:'overview'_'panel'_'about'] lg:mt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-x-16 lg:[grid-template-areas:'overview_panel'_'about_panel']"
+    >
+      <cs-campaign-overview class="[grid-area:overview]" [campaign]="details" />
+
+      <cs-donation-panel
+        class="[grid-area:panel] lg:sticky lg:top-24 lg:self-start"
+        [campaign]="details"
+      />
+
+      <section class="[grid-area:about]" aria-labelledby="about-title">
+        <h2 id="about-title" class="text-title-2">Sobre a campanha</h2>
+        <p class="mt-4 text-[17px] leading-relaxed whitespace-pre-line">
+          {{ details.description }}
+        </p>
+        @if (details.closingReason) {
+          <p class="text-muted-foreground mt-4 text-[15px]">
+            Motivo do encerramento: {{ details.closingReason }}
+          </p>
+        }
+      </section>
+    </div>
+  } @else if (campaign.error()) {
+    <div class="mt-10">
+      @if (notFound()) {
+        <h1 class="sr-only">Campanha não encontrada</h1>
+        <cs-empty-state
+          icon="search"
+          title="Campanha não encontrada"
+          description="O endereço pode estar errado ou a campanha não está mais visível."
+        >
+          <a hlmBtn variant="secondary" routerLink="/">Ver campanhas</a>
+        </cs-empty-state>
+      } @else {
+        <h1 class="sr-only">Erro ao carregar a campanha</h1>
+        <cs-empty-state
+          icon="alert"
+          title="Não foi possível carregar a campanha"
+          description="Verifique sua conexão e tente de novo."
+        >
+          <button hlmBtn variant="secondary" type="button" (click)="campaign.reload()">
+            Tentar de novo
+          </button>
+        </cs-empty-state>
+      }
+    </div>
+  } @else {
+    <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-x-16" aria-busy="true">
+      <p class="sr-only" role="status">Carregando campanha…</p>
+      <div aria-hidden="true">
+        <div class="bg-secondary aspect-video rounded-card"></div>
+        <div class="bg-secondary mt-8 h-3 w-16 rounded-full"></div>
+        <div class="bg-secondary mt-3 h-8 w-2/3 rounded-full"></div>
+        <div class="bg-secondary mt-8 h-1.5 w-full rounded-full"></div>
+      </div>
+      <div aria-hidden="true" class="bg-card border-border h-[420px] rounded-card border"></div>
+    </div>
+  }
+</div>

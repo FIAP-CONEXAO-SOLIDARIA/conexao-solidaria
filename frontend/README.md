@@ -24,6 +24,17 @@ npm run build           # build de produção do app web
 npm run build-storybook # Storybook estático em dist/storybook/ui
 ```
 
+## Mocks da API (MSW)
+
+Enquanto o backend não existe, o app roda com o **[MSW](https://mswjs.io)** (Mock Service Worker): os serviços do Angular fazem as chamadas HTTP de verdade e o MSW responde no navegador, como se fosse a API.
+
+- Liga sozinho no `npm start` (`useMockApi: true` em `src/environments/environment.development.ts`). No build de produção ele nem entra no pacote.
+- Para usar o backend real, troque `useMockApi` para `false`.
+- Cenários pela URL, para ver os estados da tela: `?cenario=vazio`, `?cenario=erro` e `?cenario=lento`.
+- **Login simulado:** enquanto o Keycloak não está no ar, "Entrar" loga direto como a doadora de teste (Maria Alves) e volta para a página de onde veio; "Sair" desloga. A implementação fica atrás de `AuthSession` (`core/auth`), para trocar pelo Keycloak sem mexer nas telas.
+- **CPF da primeira doação:** a doadora de teste começa sem CPF. O CPF informado fica guardado até fechar a aba. Use `529.982.247-25` para ver o erro de CPF já usado por outra conta; qualquer outro CPF válido (ex.: `111.444.777-35`) é aceito.
+- Os contratos que o backend precisa seguir estão em [`docs/arquitetura/contratos-api.md`](../docs/arquitetura/contratos-api.md). Mudou um contrato? Atualize o documento, o model (`core/models`) e o handler (`core/mocks`).
+
 ## Design system
 
 ### Base
@@ -93,8 +104,10 @@ Já animados: botão (toque com mola), card (sobe no hover), controle segmentado
 | Card de campanha | `CampaignCard` de `@cs/ui` | Foto limpa, valores, %, "Meta superada" e Doar/Indisponível |
 | Menu | `Navbar` de `@cs/ui` | Translúcido; hambúrguer com painel lateral abaixo de 768 px |
 | Rodapé | `Footer` de `@cs/ui` | |
+| Estado vazio | `EmptyState` de `@cs/ui` | Ícone, título, texto e ação opcional (vazio ou erro) |
+| Data | `formatDate` de `@cs/ui` | ISO → `dd/mm/aaaa` no fuso de Brasília |
 
-Tabela, modal com motivo, upload da capa, toast, estado vazio e bloco do Pix entram junto com as telas que os usam (`ng g @spartan-ng/cli:ui <nome>` adiciona o componente base em `projects/ui/src/helm`).
+Tabela, modal com motivo, upload da capa, toast e bloco do Pix entram junto com as telas que os usam (`ng g @spartan-ng/cli:ui <nome>` adiciona o componente base em `projects/ui/src/helm`).
 
 ### Acessibilidade
 
@@ -116,6 +129,21 @@ frontend/
 │   │       ├── stories/     # histórias do Storybook
 │   │       └── styles/      # theme.css (tokens)
 │   └── web/                 # app web
+│       ├── mock-public/     # service worker do MSW (só no ng serve)
+│       └── src/
+│           ├── environments/        # apiUrl e useMockApi
+│           └── app/
+│               ├── core/
+│               │   ├── auth/        # AuthSession (login) e o interceptor do token
+│               │   ├── config/      # apiUrl()
+│               │   ├── models/      # contratos da API, um *.model.ts por contexto
+│               │   └── mocks/       # MSW: dados e handlers por contexto
+│               └── features/        # uma pasta por tela
+│                   └── transparency-panel/
+│                       ├── transparency-panel.ts / .html   # página
+│                       ├── components/                     # partes da página
+│                       ├── services/                       # leitura da API (httpResource)
+│                       └── utils/                          # funções puras da tela (ex.: pick-featured)
 └── CLAUDE.md                # regras do Angular para IA + regras do design system
 ```
 

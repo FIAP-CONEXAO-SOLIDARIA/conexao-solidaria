@@ -1,0 +1,152 @@
+# Contratos da API usados pelo frontend
+
+Este documento diz **o que o backend precisa responder** para as telas funcionarem. Ele nasce junto com as telas: a cada tela nova, os endpoints que ela usa entram aqui.
+
+- **Fonte no código:** os tipos ficam em [`frontend/projects/web/src/app/core/models/`](../../frontend/projects/web/src/app/core/models/) (um `*.model.ts` por bounded context) e os mocks que respondem igual ao backend, em [`core/mocks/`](../../frontend/projects/web/src/app/core/mocks/). Se mudar um contrato, mude os três: este documento, o model e o handler do mock.
+- **Nomes** em inglês, conforme a seção 9 do [`CONTEXTO.md`](../../CONTEXTO.md). JSON em `camelCase`.
+- **Datas** em ISO 8601, UTC (ex.: `2027-03-12T02:59:59Z`). O frontend mostra no fuso de Brasília.
+- **Dinheiro** em número decimal, em reais (ex.: `32400.5`).
+- **Prefixo:** todas as rotas ficam sob `/api` (o gateway roteia para cada serviço).
+- **Erros** em *Problem Details* (RFC 9457), com `Content-Type: application/problem+json` e `detail` em português, pronto para mostrar na tela: 400 entrada inválida, 401 sem token, 403 sem permissão, 404 não encontrado, 409 conflito.
+
+Quando as APIs existirem, este documento pode virar um OpenAPI gerado pelo backend.
+
+## Campaigns
+
+### `GET /api/campaigns/transparency-panel`
+
+Read model `ListTransparencyPanelCampaigns` (RF4). **Público**, sem token.
+
+| Parâmetro | Onde | Valores | Padrão |
+|---|---|---|---|
+| `scope` | query | `ongoing` (status `Active` e `Paused`) ou `closed` (`Completed` e `Cancelled`) | `ongoing` |
+
+`Inactive` nunca aparece. Resposta `200`, lista de `TransparencyPanelCampaign`:
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | string (UUID) | |
+| `title` | string | |
+| `description` | string | |
+| `coverImageUrl` | string \| null | Imagem de capa opcional; `null` mostra a imagem padrão |
+| `status` | `Active` \| `Paused` \| `Completed` \| `Cancelled` | |
+| `financialGoal` | number | |
+| `totalRaised` | number | Soma das doações **recebidas** (pagamento aprovado), atualizada pelo Worker |
+| `startDate` | string (ISO) | |
+| `endDate` | string (ISO) | |
+| `acceptsDonations` | boolean | `true` só se `Active` e `startDate ≤ agora ≤ endDate`. A regra fica no backend |
+| `closingReason` | string \| null | Só em `Completed`/`Cancelled` (ex.: "Data fim atingida") |
+
+```json
+[
+  {
+    "id": "6f1c2a4e-0b7d-4c1e-9a52-1d2f3a4b5c01",
+    "title": "Material escolar para 2027",
+    "description": "Cadernos, mochilas e livros para 320 crianças iniciarem o ano letivo.",
+    "coverImageUrl": "https://…/material-escolar.webp",
+    "status": "Active",
+    "financialGoal": 50000,
+    "totalRaised": 32400,
+    "startDate": "2026-12-01T03:00:00Z",
+    "endDate": "2027-03-12T02:59:59Z",
+    "acceptsDonations": true,
+    "closingReason": null
+  }
+]
+```
+
+**Usado por:** Painel de Transparência (faixa de cards, destaque e aba "Encerradas"). O painel busca de novo a cada 30 s para mostrar o total atualizado pelo Worker.
+
+### `GET /api/campaigns/transparency-panel/summary`
+
+Números do topo do painel. **Público**, sem token. Resposta `200`:
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `totalRaised` | number | Soma do `totalRaised` de todas as campanhas do painel (em andamento e encerradas) |
+| `donationsCount` | number | Quantidade de doações recebidas. Campaigns pode manter o contador ao consumir o evento de valor arrecadado |
+| `ongoingCampaigns` | number | Campanhas `Active` e `Paused` |
+
+```json
+{ "totalRaised": 186100, "donationsCount": 1248, "ongoingCampaigns": 6 }
+```
+
+**Usado por:** Painel de Transparência (topo).
+
+### `GET /api/campaigns/{id}`
+
+Read model `GetCampaignDetails`. **Público**, sem token. Resposta `200`: os mesmos campos de `TransparencyPanelCampaign` e mais:
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `donationsCount` | number | Doações recebidas nesta campanha |
+
+Erros: `404` se a campanha não existe ou está `Inactive` (o público não vê campanha inativa nem pelo id).
+
+**Usado por:** Detalhe da campanha (`/campanhas/:id`).
+
+## Identity (perfil do doador)
+
+Login, cadastro e senha ficam no Keycloak (ver [ADR 0001](adr/0001-keycloak-identidade.md)). Estas rotas exigem `Authorization: Bearer <JWT>` com a role `Doador`; o doador é o `sub` do token. Sem token: `401`.
+
+### `GET /api/donors/me`
+
+Perfil do doador logado. Resposta `200`:
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | string | `sub` do JWT |
+| `fullName` | string | |
+| `email` | string | |
+| `maskedCpf` | string \| null | Ex.: `***.982.247-**`. `null` se ainda não informou: o painel de doação pede o CPF |
+
+O CPF completo nunca volta para o navegador.
+
+### `PUT /api/donors/me`
+
+Comando `ProvideDonorCpf`, só na primeira doação. Corpo:
+
+```json
+{ "cpf": "52998224725" }
+```
+
+`cpf` com só os 11 dígitos. Resposta `200` com o perfil atualizado. A API publica `donor_profile_updated` para Donations.
+
+| Erro | Quando | `detail` (exemplo) |
+|---|---|---|
+| `400` | Formato ou dígitos verificadores inválidos | "CPF inválido. Confira os números digitados." |
+| `409` | CPF já usado por outra conta | "Este CPF já está ligado a outra conta. Fale com a ONG." |
+| `409` | O doador já tinha CPF (não pode alterar) | "O CPF já foi informado e não pode ser alterado. Fale com a ONG." |
+
+**Usado por:** painel de doação do Detalhe da campanha (campo CPF).
+
+## Donations
+
+### `POST /api/donations`
+
+Comando `RegisterDonationIntent` (RF5). Exige token com a role `Doador`; o doador vem do JWT. Corpo:
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `campaignId` | string | |
+| `amount` | number | Em reais, mínimo de `1.00` |
+| `paymentMethod` | `Pix` \| `Card` | Os dados do cartão **não** vão aqui: são pedidos na tela de pagamento |
+
+```json
+{ "campaignId": "6f1c2a4e-0b7d-4c1e-9a52-1d2f3a4b5c02", "amount": 50, "paymentMethod": "Pix" }
+```
+
+Resposta **`202 Accepted`** com `Location: /api/donations/{id}`: a intenção foi publicada no broker e ainda não soma no total.
+
+```json
+{ "id": "8b3e957f-0e01-4f70-a858-6c9488bb99bf", "status": "Pending" }
+```
+
+| Erro | Quando |
+|---|---|
+| `400` | Valor abaixo de R$ 1,00 ou método inválido |
+| `401` | Sem token |
+| `404` | Campanha não existe |
+| `409` | Campanha não aceita doação agora, ou o doador ainda não informou o CPF |
+
+**Usado por:** painel de doação do Detalhe da campanha. Depois do `202`, o app vai para `/doacoes/{id}/pagamento` (próxima tela), que acompanha o pagamento em `GET /api/donations/{id}`.

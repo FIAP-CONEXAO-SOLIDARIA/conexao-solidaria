@@ -9,6 +9,7 @@
 // Formatação e validação
 export * from './lib/format/cpf';
 export * from './lib/format/money';
+export * from './lib/format/date';
 
 // Máscaras de campo
 export * from './lib/mask/input-mask';
@@ -20,3 +21,4 @@ export * from './lib/segmented-control/segmented-control';
 export * from './lib/campaign-card/campaign-card';
 export * from './lib/navbar/navbar';
 export * from './lib/footer/footer';
+export * from './lib/empty-state/empty-state';
