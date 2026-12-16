@@ -11,7 +11,7 @@ Desenha a arquitetura (em inglês) como fluxo de serviços: quem chama, qual API
 1. Leia `CONTEXTO.md` (seções 6 e 9) e `docs/negocio/`. O desenho não pode contrariar uma decisão registrada; se precisar, aponte o conflito e pergunte.
 2. Trabalhe **um módulo por vez**, conversando antes de desenhar. Para cada módulo, responda com o usuário o roteiro abaixo e espere o ok.
 3. Edite `docs/arquitetura/conexao-solidaria.drawio`: a página **Board** reúne tudo; páginas por módulo são opcionais. O usuário também edita à mão, então releia o arquivo antes e altere só as células necessárias; nunca regenere o arquivo inteiro.
-4. Exporte o PNG, olhe a imagem e corrija texto cortado, seta cruzando ícone, rótulo ou cartão sobreposto.
+4. Exporte o PNG, olhe a imagem e corrija texto cortado, seta cruzando ícone ou rótulo sobreposto.
 5. Registre o que foi decidido na seção **Módulos decididos** desta skill e, se for decisão de arquitetura, no `CONTEXTO.md` (seção 6).
 6. Não faça commit nem push sem o ok do usuário.
 
@@ -51,41 +51,39 @@ O ícone representa o **papel**, não um produto Azure: a fila é RabbitMQ, mesm
 - Rótulo de seta: curto, verbo no presente dizendo a ação (`Saves pending donation`).
 
 ## Contratos de mensagem
-Toda fila e todo evento do board tem contrato. A regra de posição é: **contrato em cima, persistência embaixo**.
+Toda fila e todo evento do board tem contrato. O contrato fica **só no ícone** da mensagem (propriedades + tooltip em JSON); não há cartão nem balão no desenho. Abaixo de quem usa fica a persistência.
 
 ### No ícone (dados embutidos)
-O ícone da mensagem vira um `<object>` com uma propriedade por campo (no draw.io: *Edit Data*, `Ctrl+M`). Passando o mouse, o tooltip mostra o payload.
+O ícone da mensagem vira um `<object>` com uma propriedade por campo (no draw.io: *Edit Data*, `Ctrl+M`). Passando o mouse, o tooltip mostra o payload em JSON (formato abaixo).
 ```xml
-<object id="msg-donation-intent" label="donation_intent_event" placeholders="1"
-        tooltip="v1 · donations.events&#10;donationId: uuid&#10;campaignId: uuid&#10;donorId: uuid&#10;amount: decimal&#10;paymentMethod: Pix|Card"
-        version="1" exchange="donations.events" producer="donations-api" consumer="donations-worker"
-        donationId="uuid" campaignId="uuid" donorId="uuid" amount="decimal" paymentMethod="Pix|Card">
+<object id="donation_requested" label="donation_requested"
+        tooltip="&lt;b&gt;donation_requested&lt;/b&gt; v1 · campaigns.events&lt;pre style=&quot;margin:4px 0 0;font-family:Consolas,Menlo,monospace;font-size:11px;&quot;&gt;{&#10;  &amp;quot;donationId&amp;quot;: &amp;quot;uuid&amp;quot;,&#10;  &amp;quot;amount&amp;quot;: &amp;quot;decimal&amp;quot;&#10;}&lt;/pre&gt;"
+        version="1" exchange="campaigns.events" donationId="uuid" amount="decimal">
   <mxCell style="image;aspect=fixed;html=1;align=center;fontSize=12;image=img/lib/azure2/integration/Service_Bus.svg;labelPerimeter=1;" vertex="1" parent="...">
     <mxGeometry x="..." y="..." width="68" height="60" as="geometry"/>
   </mxCell>
 </object>
 ```
 
-### Cartão de contrato (aparece no PNG e no vídeo)
-- Fica **acima** do ícone da mensagem, centralizado, a cerca de 40 px; ligado a ele por linha tracejada sem seta.
-- Cabeçalho (em inglês): nome da mensagem, versão e exchange. Corpo: só os campos de `data`, um por linha, `campo: tipo`. Campo opcional leva `?`.
-- O envelope comum (abaixo) aparece **uma vez**, num cartão "Envelope" na legenda do board, e não se repete nos cartões.
-- Até 7 campos; passou disso, a mensagem provavelmente faz coisa demais.
-
-Cartão:
+### Tooltip em JSON
+Passando o mouse no ícone, o tooltip mostra o contrato como **JSON indentado**, legível:
 ```
-rounded=1;arcSize=6;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=10;fontFamily=Courier New;fillColor=#e1d5e7;strokeColor=#9673a6;
+donation_requested v1 · campaigns.events
+{
+  "donationId": "uuid",
+  "campaignId": "uuid",
+  "donorId": "uuid",
+  "amount": "decimal",
+  "paymentMethod": "Pix | Card"
+}
 ```
-Rótulo do cartão (HTML):
-```html
-<b>donation_intent_event</b> v1<br><font color="#666">donations.events</font><hr>donationId: uuid<br>campaignId: uuid<br>donorId: uuid<br>amount: decimal<br>paymentMethod: Pix | Card
-```
-Linha do cartão até o ícone:
-```
-endArrow=none;dashed=1;html=1;strokeColor=#9673a6;strokeWidth=1;
-```
+- O tooltip é HTML (o draw.io sanitiza e renderiza): cabeçalho `<b>nome</b> vN · exchange` e o payload num `<pre>` com `JSON.stringify(fields, null, 2)`. O `<pre>` mantém a indentação; as quebras de linha viram `&#10;` no atributo.
+- Valor de cada campo é o tipo (`uuid`, `string`, `decimal`, `datetime`, `int`); enum com `|` (`"Pix | Card"`); opcional com `?` no nome (`"reason?"`). Até 7 campos; passou disso, a mensagem provavelmente faz coisa demais.
+- Não desenhe cartão nem balão de contrato no board: o contrato fica só no ícone (propriedades + tooltip).
 
 ### Envelope comum
+Mostrado **uma vez**, na legenda do board; não se repete nos tooltips.
+
 | Campo | Tipo | Para quê |
 |---|---|---|
 | `messageId` | uuid | o consumidor ignora repetidas (idempotência) |
@@ -111,13 +109,13 @@ endArrow=none;dashed=1;html=1;strokeColor=#9673a6;strokeWidth=1;
 - **Embaixo, os fluxos de referência** (raias amarelas): todo detalhe que polui o fluxo principal, como uma integração externa ou o tratamento de falha, vira um bloco com código, e o fluxo completo fica aqui.
 - **Bloco de referência:** retângulo amarelo tracejado, 150x60, com o código em negrito e a ação (`GTW01` / Solicita pagamento). O título da raia de detalhe repete o código, que também é o `id` dela; o bloco leva um link `data:action/json` com `scroll` para esse id.
 - **Código:** três letras e dois números. Em uso: `GTW01` pagamento, `EST01` estorno, `IDN01` convite de gestor. Reservado: `MSG01` retry e DLQ (vale para todas as filas; não desenhe DLQ no fluxo principal).
-- **Legenda** (canto do board): ícones por papel e o cartão "Envelope".
+- **Legenda** (canto do board): ícones por papel e o envelope comum das mensagens.
 - Um serviço pode se repetir em várias raias; mesmo nome é o mesmo serviço.
 
 ## Layout
 - Fluxo principal na horizontal, da esquerda para a direita: entrada → API → fila → worker → evento.
-- **Acima** da mensagem: o cartão de contrato. **Abaixo** de quem usa: banco e dependências síncronas.
-- Cerca de 170 px entre centros (220 se a seta tiver rótulo); 170 px entre linhas. Reserve cerca de 140 px acima da linha do fluxo para os cartões.
+- **Abaixo** de quem usa: banco e dependências síncronas.
+- Cerca de 170 px entre centros (220 se a seta tiver rótulo); 170 px entre linhas.
 - Rotule a seta quando a ação não for óbvia. Entre serviço e fila, sem rótulo.
 
 ## Estilos

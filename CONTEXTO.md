@@ -164,6 +164,7 @@
 | 2026-12-15 | Componentes documentados e testados no **Storybook 11** (angular-vite) com o addon de acessibilidade (axe falha como erro); testes de unidade com Vitest | Catálogo para o time e para o vídeo; WCAG AA é obrigatório |
 | 2026-12-15 | **"AI native" só no desenvolvimento** por enquanto (Claude + MCP do Angular + skills); nada de LLM, WebMCP ou servidor MCP no produto do MVP | Escopo do MVP; recursos de IA no produto ficam para depois |
 | 2026-12-16 | **Animações fluidas só com recursos nativos**: tokens de movimento (`--ease-smooth`, molas em `linear()`, durações) e classes `cs-enter`/`cs-leave`/`cs-reveal`/`cs-pressable` no `theme.css`; `animate.enter`/`animate.leave` do Angular para entrar e sair do DOM; View Transitions no router. Sem `@angular/animations` (descontinuado) e sem bibliotecas como Motion. Bounce só em toque físico; "reduzir movimento" vira fade curto | Sensação fluida (toque imediato, molas, transições) sem dependência nova; o Motion só faria diferença em gestos com inércia, que o MVP quase não tem |
+| 2026-12-16 | **Contrato de mensagem só no tooltip do ícone, em JSON indentado**; sai o cartão roxo (balão) acima da mensagem no board. Regra na skill `arquiteto-drawio` e no `board.js` do kit | O balão poluía o desenho; o tooltip em JSON é legível e fica junto da mensagem |
 
 ## 7. Diário de bordo
 
@@ -263,6 +264,9 @@
 ### 2026-12-16: Animações fluidas no design system
 - **Feito:** movimento nativo (decisão na seção 6): botão afunda no toque e volta com mola, card sobe no hover, controle segmentado com pílula que desliza, barra que enche ao aparecer, painel do menu com a curva suave, erro de campo que entra e sai, entrada escalonada dos cards e View Transitions entre páginas. História *Fundamentos/Movimento* no Storybook; regras no `frontend/README.md` e no `frontend/CLAUDE.md`.
 - **Atualização (mesmo dia):** o estilo é só inspiração: sem nome de marca no código e nos docs (token `--ease-apple` virou `--ease-smooth`).
+
+### 2026-12-16: Contratos sem balão no draw.io
+- **Feito:** a skill `arquiteto-drawio` e o kit (`docs/arquitetura/kit-arquiteto-drawio.md`, com o `board.js`) não desenham mais o cartão de contrato acima da mensagem; o tooltip do ícone mostra o contrato em JSON indentado (`<pre>`). Página Board do `docs/arquitetura/conexao-solidaria.drawio` regenerada sem os balões (as linhas subiram, porque não há mais espaço reservado para eles) e `docs/arquitetura/board.png` exportado de novo.
 
 ## 8. Glossário (linguagem ubíqua)
 
