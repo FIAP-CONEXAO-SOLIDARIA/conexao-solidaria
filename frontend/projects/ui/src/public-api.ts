@@ -18,6 +18,7 @@ export * from './lib/mask/input-mask';
 // Componentes do projeto
 export * from './lib/logo/logo';
 export * from './lib/status/campaign-status';
+export * from './lib/status/donation-status';
 export * from './lib/segmented-control/segmented-control';
 export * from './lib/campaign-card/campaign-card';
 export * from './lib/navbar/navbar';

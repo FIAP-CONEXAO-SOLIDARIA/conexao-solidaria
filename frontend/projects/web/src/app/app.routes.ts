@@ -20,6 +20,11 @@ export const routes: Routes = [
       import('./features/donation-payment/donation-payment').then((m) => m.DonationPayment),
   },
   {
+    path: 'minhas-doacoes',
+    title: 'Minhas doações | Conexão Solidária',
+    loadComponent: () => import('./features/my-donations/my-donations').then((m) => m.MyDonations),
+  },
+  {
     path: 'entrar',
     title: 'Entrar | Conexão Solidária',
     loadComponent: () => import('./features/auth/sign-in/sign-in').then((m) => m.SignIn),

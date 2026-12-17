@@ -151,6 +151,27 @@ Resposta **`202 Accepted`** com `Location: /api/donations/{id}`: a intenção fo
 
 **Usado por:** painel de doação do Detalhe da campanha. Depois do `202`, o app vai para `/doacoes/{id}/pagamento`, que acompanha o pagamento em `GET /api/donations/{id}`.
 
+### `GET /api/donations`
+
+Read model `MyDonations`: as doações do doador logado (o id vem do JWT), da mais nova para a mais antiga. Sem paginação no MVP. Os números do topo (total doado, doações recebidas, campanhas apoiadas) são calculados no front a partir desta lista, contando só `Received`.
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | string (UUID) | |
+| `campaignId` | string (UUID) | |
+| `campaignTitle` | string | Cópia local do título |
+| `amount` | number | |
+| `paymentMethod` | `Pix` \| `Card` | |
+| `status` | `Pending` \| `Received` \| `Declined` \| `Rejected` \| `Refunded` | |
+| `statusReason` | `PixExpired` \| `CardDeclined` \| `CampaignNotAcceptingDonations` \| null | O front transforma em frase (ex.: "O cartão foi recusado pelo banco") |
+| `createdAt` | string (ISO) | |
+
+| Erro | Quando |
+|---|---|
+| `401` | Sem token |
+
+**Usado por:** Minhas doações (`/minhas-doacoes`). Com doação `Pending` na lista, a tela consulta de novo a cada 10 s.
+
 ### `GET /api/donations/{id}`
 
 Doação do doador logado (o id do doador vem do JWT). Doação de outra conta responde `404`. A tela de pagamento consulta **a cada 2 s** enquanto o status é `Pending` (no Pix, sempre; no cartão, depois que o cartão foi enviado) e para quando o status muda.

@@ -73,7 +73,7 @@
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | 🟡 Em andamento (Identidade decidida) |
 | Protótipos do frontend | Telas desktop e mobile, design system no Figma | ✅ Telas prontas (falta a navegação clicável) |
 | Design system em código | Workspace Angular, tokens, componentes base e Storybook | 🟡 Núcleo pronto (demais componentes entram com as telas) |
-| Telas do frontend | App `web` a partir dos protótipos, com mocks de API (MSW) | 🟡 Em andamento (Painel, Detalhe + doar e Pagamento prontos) |
+| Telas do frontend | App `web` a partir dos protótipos, com mocks de API (MSW) | 🟡 Em andamento (telas do doador prontas; faltam as do gestor) |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
 | 5. Infra | Kubernetes (.yaml), broker, bancos | ⚪ Pendente |
@@ -279,6 +279,12 @@
   - [x] Detalhe da campanha + doar
 - **Atualização (mesmo dia):** Detalhe da campanha + doar (`features/campaign-detail/`): capa, números, datas, "Sobre a campanha" e o painel de doação com os estados visitante, campanha sem aceitar doação, primeira doação (CPF) e formulário (Signal Forms). Login simulado (`AuthSession`), contratos `GET /campaigns/{id}`, `GET`/`PUT /donors/me` e `POST /donations` em [`contratos-api.md`](docs/arquitetura/contratos-api.md). Próximo: tela de pagamento (Pix e Cartão) com polling em `GET /donations/{id}`.
 - **Atualização (mesmo dia):** tela de Pagamento (`features/donation-payment/`): Pix com QR Code desenhado no navegador (lib `uqr`), contagem de 30 min e copia e cola; cartão com máscaras novas na lib `ui` (`csCardNumberMask`, `csCardExpiryMask`, validação de Luhn) e tokenização pelo gateway (`CardTokenizer`, simulado); polling de 2 s em `GET /donations/{id}` e telas de resultado (recebida, cartão recusado, Pix expirado, rejeitada, estornada). Contratos `GET /donations/{id}` e `POST /donations/{id}/card-payment` em [`contratos-api.md`](docs/arquitetura/contratos-api.md). No mock, a doação paga entra no total da campanha. Próximo: Minhas doações.
+
+### 2026-12-17: Minhas doações
+- **Feito:** tela `features/my-donations/` (`/minhas-doacoes`): total doado, doações recebidas e campanhas apoiadas (só `Received` conta), histórico com filtro Todas/Pendentes/Recebidas no controle segmentado, tabela no desktop e cartões no celular, frase explicando cada status e link "Continuar pagamento" nas pendentes (a lista atualiza a cada 10 s enquanto houver pendente). Estados de visitante, vazio e erro. Componente novo `DonationStatusBadge` na lib `ui`. Contrato `GET /donations` em [`contratos-api.md`](docs/arquitetura/contratos-api.md); o mock começa com o histórico do protótipo.
+- **Próximos passos:**
+  - [ ] Telas do gestor: Gestão de campanhas, Nova campanha e Editar campanha (R2/R3 com motivo)
+  - [ ] Tema do Keycloak
 
 ## 8. Glossário (linguagem ubíqua)
 

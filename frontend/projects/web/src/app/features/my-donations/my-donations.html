@@ -1,0 +1,74 @@
+<div class="mx-auto max-w-[1200px] px-5 pt-10 pb-30 md:px-6 md:pt-16">
+  <header>
+    <h1 class="text-title-1 md:text-[2.75rem] font-bold md:leading-tight md:tracking-tight">
+      Minhas doações
+    </h1>
+    <p class="text-muted-foreground mt-2 text-[17px]">
+      Acompanhe cada doação, do pagamento até o total da campanha.
+    </p>
+  </header>
+
+  @if (!signedIn()) {
+    <cs-empty-state
+      class="mt-10"
+      icon="inbox"
+      title="Entre para ver suas doações"
+      description="O histórico de doações aparece só para você."
+    >
+      <button hlmBtn type="button" (click)="signIn()">Entrar</button>
+    </cs-empty-state>
+  } @else if (donations.hasValue()) {
+    @if (donations.value().length === 0) {
+      <cs-empty-state
+        class="mt-10"
+        icon="inbox"
+        title="Você ainda não fez doações"
+        description="Escolha uma campanha e faça a primeira. Ela aparece aqui na hora."
+      >
+        <a hlmBtn routerLink="/">Ver campanhas</a>
+      </cs-empty-state>
+    } @else {
+      <cs-donations-summary animate.enter="cs-enter" class="mt-10" [summary]="summary()" />
+
+      <section class="mt-14" aria-labelledby="history-title">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="history-title" class="text-title-2">Histórico</h2>
+          <cs-segmented-control
+            legend="Filtrar doações"
+            [options]="filterOptions"
+            [(value)]="filter"
+          />
+        </div>
+
+        @if (visible().length) {
+          <cs-donation-history [donations]="visible()" [caption]="caption()" />
+        } @else {
+          <cs-empty-state icon="inbox" [title]="filterEmptyTitle()" />
+        }
+      </section>
+    }
+  } @else if (donations.error()) {
+    <cs-empty-state
+      class="mt-10"
+      icon="alert"
+      title="Não foi possível carregar suas doações"
+      description="Verifique sua conexão e tente de novo."
+    >
+      <button hlmBtn variant="secondary" type="button" (click)="donations.reload()">
+        Tentar de novo
+      </button>
+    </cs-empty-state>
+  } @else {
+    <div class="mt-10" aria-busy="true">
+      <p class="sr-only" role="status">Carregando suas doações…</p>
+      <div aria-hidden="true">
+        <div class="flex gap-16">
+          <div class="bg-secondary h-10 w-48 rounded-full"></div>
+          <div class="bg-secondary h-10 w-16 rounded-full"></div>
+          <div class="bg-secondary h-10 w-16 rounded-full"></div>
+        </div>
+        <div class="bg-card border-border mt-14 h-96 rounded-card border"></div>
+      </div>
+    </div>
+  }
+</div>
