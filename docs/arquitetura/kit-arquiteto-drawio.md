@@ -3,7 +3,7 @@
 > **Para o agente (Codex):** este arquivo é autocontido. Faça o setup da seção 2 e crie **exatamente** os arquivos da seção 3, com o conteúdo de cada bloco copiado sem alterações. No fim, rode o teste da seção 4 e mostre o resultado ao usuário.
 
 ## 1. O que é
-Uma skill que desenha arquitetura de software no draw.io no estilo **fluxo de serviços**: entrada HTTP → API → fila → worker → evento, com bancos embaixo, setas rotuladas, ícones da biblioteca Azure (`azure2`, embutida no draw.io), um **board** com raias por processo, **fluxos de referência** (blocos como `PAY01` que apontam para o detalhe) e **cartões de contrato** das mensagens.
+Uma skill que desenha arquitetura de software no draw.io no estilo **fluxo de serviços**: entrada HTTP → API → fila → worker → evento, com bancos embaixo, setas rotuladas, ícones da biblioteca Azure (`azure2`, embutida no draw.io), um **board** com raias por processo, **fluxos de referência** (blocos como `PAY01` que apontam para o detalhe) e **contratos das mensagens** no tooltip do ícone, em JSON.
 
 O kit tem três peças:
 - `SKILL.md`: as diretivas (padrões visuais, nomes, layout, estilos, como trabalhar).
@@ -42,7 +42,7 @@ Desenha a arquitetura como fluxo de serviços: quem chama, qual API recebe, qual
 2. Trabalhe **um módulo/processo por vez**, conversando antes de desenhar. Para cada um, responda com o usuário o roteiro abaixo e espere o ok.
 3. Monte (ou atualize) o JSON do board e gere com `scripts/board.js` (seção "Gerar"). O script substitui só a página indicada; as outras páginas do arquivo ficam intactas.
 4. Se o usuário já editou o board à mão no draw.io, **não regenere essa página**: edite só as células necessárias no XML, usando os estilos da seção "Estilos".
-5. Exporte o PNG, **olhe a imagem** e corrija texto cortado, seta cruzando ícone, rótulo ou cartão sobreposto.
+5. Exporte o PNG, **olhe a imagem** e corrija texto cortado, seta cruzando ícone ou rótulo sobreposto.
 6. Registre aqui, na seção "Padrões do projeto", tudo que o usuário aprovar (ícone novo, código de referência, nome).
 7. Não faça commit nem push sem o ok do usuário.
 
@@ -90,16 +90,16 @@ Para um papel novo, busque com o plugin do draw.io (`node <pasta-da-skill-drawio
 - **Legenda** (opcional, num canto): ícones por papel e o envelope das mensagens.
 
 ## Contratos de mensagem
-Toda fila e todo evento importante tem contrato: **contrato em cima, persistência embaixo**.
-- **No ícone:** o nó vira `<object>` com uma propriedade por campo (no draw.io: *Edit Data*, `Ctrl+M`) e um `tooltip` com o payload.
-- **Cartão** (aparece no PNG): acima do ícone, ~40 px, ligado por linha tracejada sem seta. Cabeçalho: nome, versão e exchange/tópico. Corpo: `campo: tipo`, um por linha; opcional leva `?`. Até 7 campos.
+Toda fila e todo evento importante tem contrato, **só no ícone** (sem cartão ou balão no desenho).
+- **No ícone:** o nó vira `<object>` com uma propriedade por campo (no draw.io: *Edit Data*, `Ctrl+M`) e um `tooltip` com o payload em **JSON indentado** (HTML: `<b>nome</b> vN · exchange` + `<pre>` com `JSON.stringify(fields, null, 2)`).
+- Campo: valor é o tipo (`uuid`, `decimal`...); enum com `|`; opcional leva `?` no nome. Até 7 campos.
 - **Envelope comum** (mostre uma vez, na legenda): `messageId` (idempotência), `occurredAt` (UTC), `correlationId` (rastreio), `version`.
 - Nunca dados de cartão nem senha no contrato; dado pessoal, só o id. Mudou campo obrigatório: nova versão (`v2`), as duas convivem.
 
 ## Layout
 - Fluxo horizontal, esquerda para direita: entrada → API → fila → worker → evento.
-- **Acima** da mensagem: o cartão de contrato. **Abaixo** de quem usa: banco e dependências síncronas (seta com `"down": true`).
-- O `board.js` usa grade: colunas a cada 210 px, linhas a cada 200 px, e reserva espaço para os cartões quando a faixa tem contratos. Posicione por `col`/`row`, não por pixel.
+- **Abaixo** de quem usa: banco e dependências síncronas (seta com `"down": true`).
+- O `board.js` usa grade: colunas a cada 210 px, linhas a cada 200 px. Posicione por `col`/`row`, não por pixel.
 - Seta entre raias ou que contorna ícones: use `points` (coordenadas absolutas) para passar por fora, por exemplo pelo vão entre raias ou por baixo do conteúdo.
 - Dois elementos que saem do mesmo serviço para baixo: abra em "garfo" com `points` numa mesma altura.
 
@@ -120,7 +120,7 @@ node <pasta-da-skill>/scripts/board.js board.json docs/arquitetura/arquitetura.d
   - Mensagem com contrato: `"contract": { "version": 1, "exchange": "orders.events", "fields": { "orderId": "uuid" } }`.
 - `edges`: `{ "from", "to", "label"?, "down"?, "exit"?/"entry"? ("r","l","t","b"), "points"? [[x,y]], "labelPos"? (-1..1), "dashed"? }`.
 - `icons` (opcional): sobrescreve ou acrescenta papéis.
-- `grid` (opcional): `colStep`, `rowStep`, `padX`, `firstRow`, `contractSpace`.
+- `grid` (opcional): `colStep`, `rowStep`, `padX`, `firstRow`.
 
 ## Estilos (para editar o XML à mão)
 Ícone:
@@ -143,11 +143,6 @@ swimlane;html=1;startSize=40;fontSize=16;fontStyle=1;collapsible=0;rounded=1;arc
 Bloco de referência:
 ```
 rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;fontColor=#333333;dashed=1;
-```
-Cartão de contrato e a linha até o ícone:
-```
-rounded=1;arcSize=6;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=10;fontFamily=Courier New;fillColor=#e1d5e7;strokeColor=#9673a6;
-endArrow=none;dashed=1;html=1;strokeColor=#9673a6;strokeWidth=1;
 ```
 Seta grossa entre raias principais:
 ```
@@ -194,7 +189,7 @@ const ICONS = Object.assign({
   monitor: ['management_governance/Monitor', 64, 64],
 }, S.icons || {});
 
-const G = Object.assign({ colStep: 210, rowStep: 200, padX: 90, firstRow: 150, contractSpace: 150, laneGap: 20, bandGap: 100, laneHeader: 40 }, S.grid || {});
+const G = Object.assign({ colStep: 210, rowStep: 200, padX: 90, firstRow: 150, laneGap: 20, bandGap: 100, laneHeader: 40 }, S.grid || {});
 const COLORS = { main: ['#dae8fc', '#6c8ebf'], ref: ['#fff2cc', '#d6b656'] };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const geo = (x, y, w, h) => `<mxGeometry x="${x}" y="${y}" width="${w}" height="${h}" as="geometry"/>`;
@@ -207,14 +202,13 @@ const bands = { main: [], ref: [] };
 let y0 = 80;
 for (const kind of ['main', 'ref']) {
   const lanes = bands[kind]; if (!lanes.length) continue;
-  const hasContracts = lanes.some(l => S.nodes.some(n => n.lane === l.id && n.contract));
   const rows = Math.max(...lanes.map(l => Math.max(0, ...S.nodes.filter(n => n.lane === l.id).map(n => n.row || 0)))) + 1;
-  const h = G.firstRow + (hasContracts ? G.contractSpace : 0) + (rows - 1) * G.rowStep + 160;
+  const h = G.firstRow + (rows - 1) * G.rowStep + 160;
   if (kind === 'ref' && S.refTitle !== false) { cells += `<mxCell id="title-ref" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;" value="${esc(S.refTitle || 'Reference flows')}" vertex="1">${geo(40, y0 - 60, 900, 40)}</mxCell>`; }
   let x = 40;
   for (const l of lanes) {
     const cols = Math.max(0, ...S.nodes.filter(n => n.lane === l.id).map(n => n.col || 0)) + 1;
-    Object.assign(l, { x, y: y0, w: l.width || (2 * G.padX + (cols - 1) * G.colStep), h, rowBase: y0 + G.firstRow + (hasContracts ? G.contractSpace : 0) });
+    Object.assign(l, { x, y: y0, w: l.width || (2 * G.padX + (cols - 1) * G.colStep), h, rowBase: y0 + G.firstRow });
     const [f, st] = COLORS[l.kind === 'ref' ? 'ref' : 'main'];
     cells += `<mxCell id="${l.id}" parent="1" style="swimlane;html=1;startSize=${G.laneHeader};fontSize=16;fontStyle=1;collapsible=0;rounded=1;arcSize=4;fillColor=${f};strokeColor=${st};swimlaneFillColor=none;" value="${esc(l.title)}" vertex="1">${geo(l.x, l.y, l.w, l.h)}</mxCell>`;
     x += l.w + G.laneGap;
@@ -224,7 +218,7 @@ for (const kind of ['main', 'ref']) {
 if (S.title) cells = `<mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;" value="${esc(S.title)}" vertex="1">${geo(40, 20, 900, 40)}</mxCell>` + cells;
 const laneOf = id => S.lanes.find(l => l.id === id) || (() => { throw new Error('raia inexistente: ' + id); })();
 
-// 2. nós: ícones, blocos de referência e cartões de contrato
+// 2. nós: ícones e blocos de referência
 for (const n of S.nodes) {
   const L = laneOf(n.lane);
   const cx = L.x + G.padX + (n.col || 0) * G.colStep, cy = L.rowBase + (n.row || 0) * G.rowStep;
@@ -240,16 +234,12 @@ for (const n of S.nodes) {
   const g = geo(cx - w / 2 - L.x, cy - h / 2 - L.y, w, h);
   const c = n.contract;
   if (!c) { cells += `<mxCell id="${n.id}" parent="${L.id}" style="${style}" value="${esc(n.label)}" vertex="1">${g}</mxCell>`; continue; }
-  // mensagem com contrato: dados no ícone (Edit Data / tooltip) + cartão acima
+  // mensagem com contrato: dados no ícone (Edit Data) + tooltip com o payload em JSON indentado
   const f = c.fields || {};
-  const tip = [`v${c.version || 1}${c.exchange ? ' · ' + c.exchange : ''}`, ...Object.entries(f).map(([k, t]) => `${k}: ${t}`)].join('\n');
+  const tip = `<b>${esc(n.label)}</b> v${c.version || 1}` + (c.exchange ? ` · ${esc(c.exchange)}` : '') +
+    `<pre style="margin:4px 0 0;font-family:Consolas,Menlo,monospace;font-size:11px;">${esc(JSON.stringify(f, null, 2))}</pre>`;
   const attrs = Object.entries(f).map(([k, t]) => ` ${k.replace(/\W/g, '')}="${esc(t)}"`).join('');
   cells += `<object id="${n.id}" label="${esc(n.label)}" tooltip="${esc(tip).replace(/\n/g, '&#10;')}" version="${c.version || 1}" exchange="${esc(c.exchange || '')}"${attrs}><mxCell parent="${L.id}" style="${style}" vertex="1">${g}</mxCell></object>`;
-  const lines = Object.entries(f).map(([k, t]) => `${k}: ${t}`);
-  const ch = 44 + lines.length * 14, cw = 190;
-  const html = `<b>${n.label}</b> v${c.version || 1}` + (c.exchange ? `<br><font color="#666666">${c.exchange}</font>` : '') + '<hr>' + lines.join('<br>');
-  cells += `<mxCell id="${n.id}-card" parent="${L.id}" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=10;fontFamily=Courier New;fillColor=#e1d5e7;strokeColor=#9673a6;" value="${esc(html)}" vertex="1">${geo(cx - cw / 2 - L.x, cy - h / 2 - 40 - ch - L.y, cw, ch)}</mxCell>`;
-  edges += `<mxCell id="${n.id}-cardlink" edge="1" parent="${L.id}" source="${n.id}-card" target="${n.id}" style="endArrow=none;dashed=1;html=1;strokeColor=#9673a6;strokeWidth=1;"><mxGeometry relative="1" as="geometry"/></mxCell>`;
 }
 
 // 3. setas: from, to, label, exit/entry (r, l, t, b; vazio = livre), points [[x,y]] absolutos, labelPos (-1..1)
@@ -317,7 +307,7 @@ cd <pasta-da-skill>/scripts
 node board.js example.json /tmp/exemplo.drawio
 "<draw.io>" -x -f png -b 20 -o /tmp/exemplo.png /tmp/exemplo.drawio
 ```
-O PNG deve mostrar duas raias azuis ("1. Sign up and login" e "2. Checkout"), um cartão roxo de contrato acima de `order_placed_event`, um bloco amarelo `PAY01` e, embaixo, a raia amarela "PAY01: charge the payment provider". Abra o `.drawio` no draw.io: passe o mouse sobre `order_placed_event` (tooltip com o payload) e clique no link do bloco `PAY01` (leva até a raia de detalhe).
+O PNG deve mostrar duas raias azuis ("1. Sign up and login" e "2. Checkout"), um bloco amarelo `PAY01` e, embaixo, a raia amarela "PAY01: charge the payment provider". Abra o `.drawio` no draw.io: passe o mouse sobre `order_placed_event` (tooltip com o payload em JSON) e clique no link do bloco `PAY01` (leva até a raia de detalhe).
 
 ## 5. Como pedir ao agente depois do setup
 - "Use a skill arquiteto-drawio para desenhar o módulo de pedidos: entrada `POST /orders`, publica `order_placed_event`..."
