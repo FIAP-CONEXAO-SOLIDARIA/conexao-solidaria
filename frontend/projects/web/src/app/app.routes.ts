@@ -14,6 +14,12 @@ export const routes: Routes = [
       import('./features/campaign-detail/campaign-detail').then((m) => m.CampaignDetail),
   },
   {
+    path: 'doacoes/:id/pagamento',
+    title: 'Pagamento | Conexão Solidária',
+    loadComponent: () =>
+      import('./features/donation-payment/donation-payment').then((m) => m.DonationPayment),
+  },
+  {
     path: 'entrar',
     title: 'Entrar | Conexão Solidária',
     loadComponent: () => import('./features/auth/sign-in/sign-in').then((m) => m.SignIn),

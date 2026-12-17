@@ -73,7 +73,7 @@
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | 🟡 Em andamento (Identidade decidida) |
 | Protótipos do frontend | Telas desktop e mobile, design system no Figma | ✅ Telas prontas (falta a navegação clicável) |
 | Design system em código | Workspace Angular, tokens, componentes base e Storybook | 🟡 Núcleo pronto (demais componentes entram com as telas) |
-| Telas do frontend | App `web` a partir dos protótipos, com mocks de API (MSW) | 🟡 Em andamento (Painel e Detalhe + doar prontos) |
+| Telas do frontend | App `web` a partir dos protótipos, com mocks de API (MSW) | 🟡 Em andamento (Painel, Detalhe + doar e Pagamento prontos) |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
 | 5. Infra | Kubernetes (.yaml), broker, bancos | ⚪ Pendente |
@@ -170,6 +170,7 @@
 | 2026-12-16 | Painel de Transparência: **só o controle segmentado** "Em andamento / Encerradas" (sem interruptor nem lista fixa); destaque = campanha que aceita doação e começou por último; busca de novo a cada 30 s; `acceptsDonations` vem calculado do backend | O protótipo tinha três controles para a mesma coisa |
 | 2026-12-16 | **Login simulado** atrás da abstração `AuthSession` (`core/auth`) até o Keycloak entrar: "Entrar" loga como doadora de teste e volta à página; um interceptor põe o `Bearer` nas chamadas para `/api` e os mocks devolvem 401 sem ele | Fazer as telas de doador agora sem esperar o Keycloak; trocar depois só a implementação |
 | 2026-12-16 | Detalhe + doar: o **visitante vê a campanha e o painel pede login** ("Entrar para doar"); o doador escolhe valor (sugestões 20/50/100/200, mínimo R$ 1,00) e Pix ou Cartão no controle segmentado; **dados do cartão só na tela de pagamento**. Envio: `PUT /donors/me` (só na 1ª doação) → `POST /donations` (`202 Accepted`) → `/doacoes/{id}/pagamento` | Intenção leve, sem dado sensível; o pagamento é a próxima etapa |
+| 2026-12-16 | **Pagamento com cartão tokenizado no navegador**: o formulário manda os dados ao SDK do gateway (`CardTokenizer`) e a API recebe só o token em `POST /donations/{id}/card-payment`; o QR Code do Pix é desenhado no front a partir do copia e cola (`pix.copyPasteCode`). A tela consulta `GET /donations/{id}` a cada 2 s enquanto `Pending` e os motivos de recusa vêm como código (`statusReason`) | Número e CVV nunca passam pelo nosso backend; o backend não precisa gerar imagem; texto da tela fica no front |
 | 2026-12-16 | **Animações fluidas só com recursos nativos**: tokens de movimento (`--ease-smooth`, molas em `linear()`, durações) e classes `cs-enter`/`cs-leave`/`cs-reveal`/`cs-pressable` no `theme.css`; `animate.enter`/`animate.leave` do Angular para entrar e sair do DOM; View Transitions no router. Sem `@angular/animations` (descontinuado) e sem bibliotecas como Motion. Bounce só em toque físico; "reduzir movimento" vira fade curto | Sensação fluida (toque imediato, molas, transições) sem dependência nova; o Motion só faria diferença em gestos com inércia, que o MVP quase não tem |
 
 ## 7. Diário de bordo
@@ -277,6 +278,7 @@
 - **Próximos passos:**
   - [x] Detalhe da campanha + doar
 - **Atualização (mesmo dia):** Detalhe da campanha + doar (`features/campaign-detail/`): capa, números, datas, "Sobre a campanha" e o painel de doação com os estados visitante, campanha sem aceitar doação, primeira doação (CPF) e formulário (Signal Forms). Login simulado (`AuthSession`), contratos `GET /campaigns/{id}`, `GET`/`PUT /donors/me` e `POST /donations` em [`contratos-api.md`](docs/arquitetura/contratos-api.md). Próximo: tela de pagamento (Pix e Cartão) com polling em `GET /donations/{id}`.
+- **Atualização (mesmo dia):** tela de Pagamento (`features/donation-payment/`): Pix com QR Code desenhado no navegador (lib `uqr`), contagem de 30 min e copia e cola; cartão com máscaras novas na lib `ui` (`csCardNumberMask`, `csCardExpiryMask`, validação de Luhn) e tokenização pelo gateway (`CardTokenizer`, simulado); polling de 2 s em `GET /donations/{id}` e telas de resultado (recebida, cartão recusado, Pix expirado, rejeitada, estornada). Contratos `GET /donations/{id}` e `POST /donations/{id}/card-payment` em [`contratos-api.md`](docs/arquitetura/contratos-api.md). No mock, a doação paga entra no total da campanha. Próximo: Minhas doações.
 
 ## 8. Glossário (linguagem ubíqua)
 
@@ -308,6 +310,7 @@
 | Mapa de contextos | Diagrama das relações entre bounded contexts (upstream/downstream e padrões como OHS, ACL, Partnership) |
 | Design system | Conjunto de tokens e componentes reutilizáveis da interface (lib `ui` em `frontend/`) |
 | MSW (Mock Service Worker) | Biblioteca que responde as chamadas da API no navegador com dados simulados, enquanto o backend não existe |
+| Tokenização do cartão | O SDK do gateway troca os dados do cartão por um token no navegador; a plataforma só recebe e guarda o token |
 | Token (de design) | Valor nomeado do visual (cor, fonte, raio) guardado como variável CSS e usado por todos os componentes |
 
 ## 9. Mapeamento PT → EN (código)

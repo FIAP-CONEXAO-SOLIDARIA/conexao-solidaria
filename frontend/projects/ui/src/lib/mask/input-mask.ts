@@ -1,4 +1,5 @@
 import { Directive, ElementRef, inject } from '@angular/core';
+import { formatCardExpiry, formatCardNumber } from '../format/card';
 import { formatCpf } from '../format/cpf';
 import { formatMoneyInput } from '../format/money';
 
@@ -65,5 +66,51 @@ export class CpfMask extends InputMask {
 export class MoneyMask extends InputMask {
   protected format(value: string): string {
     return formatMoneyInput(value);
+  }
+}
+
+/**
+ * Máscara do número do cartão (`0000 0000 0000 0000`). Valide com `isValidCardNumber`.
+ *
+ * ```html
+ * <input hlmInput csCardNumberMask id="numero" />
+ * ```
+ */
+@Directive({
+  selector: 'input[csCardNumberMask]',
+  host: {
+    inputmode: 'numeric',
+    autocomplete: 'cc-number',
+    maxlength: '23',
+    placeholder: '0000 0000 0000 0000',
+    '(input)': 'onInput()',
+  },
+})
+export class CardNumberMask extends InputMask {
+  protected format(value: string): string {
+    return formatCardNumber(value);
+  }
+}
+
+/**
+ * Máscara da validade do cartão (`MM/AA`). Converta com `parseCardExpiry`.
+ *
+ * ```html
+ * <input hlmInput csCardExpiryMask id="validade" />
+ * ```
+ */
+@Directive({
+  selector: 'input[csCardExpiryMask]',
+  host: {
+    inputmode: 'numeric',
+    autocomplete: 'cc-exp',
+    maxlength: '5',
+    placeholder: 'MM/AA',
+    '(input)': 'onInput()',
+  },
+})
+export class CardExpiryMask extends InputMask {
+  protected format(value: string): string {
+    return formatCardExpiry(value);
   }
 }

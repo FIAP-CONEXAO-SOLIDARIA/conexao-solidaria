@@ -1,0 +1,110 @@
+<div class="mx-auto max-w-[640px] px-5 pt-10 pb-30 md:pt-16">
+  <p class="sr-only" role="status">{{ announcement() }}</p>
+
+  @if (donation(); as details) {
+    @if (outcome(); as result) {
+      <cs-payment-result animate.enter="cs-enter" [donation]="details" [outcome]="result" />
+    } @else {
+      <header class="text-center">
+        <p class="text-muted-foreground text-[15px]">{{ details.campaignTitle }}</p>
+        <h1
+          class="text-title-1 mt-2 font-bold text-balance md:text-[44px] md:leading-tight md:tracking-tight"
+        >
+          Pague {{ amountLabel() }} com {{ details.paymentMethod === 'Pix' ? 'Pix' : 'cartão' }}
+        </h1>
+        <p class="text-muted-foreground mt-3 text-[17px]">
+          @if (details.paymentMethod === 'Pix') {
+            Abra o app do seu banco e escaneie o código.
+          } @else {
+            Cartão de crédito, pagamento à vista.
+          }
+        </p>
+      </header>
+
+      <div class="mt-10">
+        @if (details.paymentMethod === 'Pix') {
+          <cs-pix-payment [charge]="details.pix" />
+          <p class="text-muted-foreground mt-6 text-center text-sm">
+            Esta página atualiza sozinha quando o pagamento for confirmado. Se o prazo acabar, a
+            doação é cancelada e você pode fazer uma nova.
+          </p>
+        } @else if (details.card; as card) {
+          <section
+            class="bg-card border-border rounded-card flex flex-col items-center border px-6 py-12 text-center"
+            aria-label="Pagamento com cartão"
+          >
+            <ng-icon
+              name="lucideLoaderCircle"
+              size="28"
+              class="text-muted-foreground motion-safe:animate-spin"
+              aria-hidden="true"
+            />
+            <p class="mt-4 text-[17px] font-medium">Processando o pagamento</p>
+            <p class="text-muted-foreground mt-1 text-[15px]">
+              {{ card.brand }} final {{ card.last4 }}
+            </p>
+          </section>
+          <p class="text-muted-foreground mt-6 text-center text-sm">
+            Esta página atualiza sozinha quando o gateway responder.
+          </p>
+        } @else {
+          <cs-card-payment-form
+            [donationId]="details.id"
+            [amount]="details.amount"
+            (submitted)="resource.reload()"
+          />
+        }
+      </div>
+
+      <p class="mt-8 text-center">
+        <a routerLink="/minhas-doacoes" class="rounded-md text-[17px] font-medium hover:underline"
+          >Ver minhas doações</a
+        >
+      </p>
+    }
+  } @else if (resource.error()) {
+    @switch (errorStatus()) {
+      @case (401) {
+        <h1 class="sr-only">Entre para ver o pagamento</h1>
+        <cs-empty-state
+          icon="alert"
+          title="Entre para ver o pagamento"
+          description="O pagamento só aparece para quem fez a doação."
+        >
+          <button hlmBtn type="button" (click)="signIn()">Entrar</button>
+        </cs-empty-state>
+      }
+      @case (404) {
+        <h1 class="sr-only">Doação não encontrada</h1>
+        <cs-empty-state
+          icon="search"
+          title="Doação não encontrada"
+          description="O endereço pode estar errado ou a doação é de outra conta."
+        >
+          <a hlmBtn variant="secondary" routerLink="/">Ver campanhas</a>
+        </cs-empty-state>
+      }
+      @default {
+        <h1 class="sr-only">Erro ao carregar o pagamento</h1>
+        <cs-empty-state
+          icon="alert"
+          title="Não foi possível carregar o pagamento"
+          description="Verifique sua conexão e tente de novo."
+        >
+          <button hlmBtn variant="secondary" type="button" (click)="resource.reload()">
+            Tentar de novo
+          </button>
+        </cs-empty-state>
+      }
+    }
+  } @else {
+    <div aria-busy="true">
+      <p class="sr-only" role="status">Carregando pagamento…</p>
+      <div aria-hidden="true" class="flex flex-col items-center">
+        <div class="bg-secondary h-3 w-40 rounded-full"></div>
+        <div class="bg-secondary mt-4 h-10 w-80 max-w-full rounded-full"></div>
+        <div class="bg-card border-border mt-10 h-[560px] w-full rounded-card border"></div>
+      </div>
+    </div>
+  }
+</div>

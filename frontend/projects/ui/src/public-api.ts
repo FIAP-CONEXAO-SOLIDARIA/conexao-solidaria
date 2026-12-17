@@ -10,6 +10,7 @@
 export * from './lib/format/cpf';
 export * from './lib/format/money';
 export * from './lib/format/date';
+export * from './lib/format/card';
 
 // Máscaras de campo
 export * from './lib/mask/input-mask';

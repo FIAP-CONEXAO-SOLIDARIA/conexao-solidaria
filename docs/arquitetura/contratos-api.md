@@ -149,4 +149,64 @@ Resposta **`202 Accepted`** com `Location: /api/donations/{id}`: a intenção fo
 | `404` | Campanha não existe |
 | `409` | Campanha não aceita doação agora, ou o doador ainda não informou o CPF |
 
-**Usado por:** painel de doação do Detalhe da campanha. Depois do `202`, o app vai para `/doacoes/{id}/pagamento` (próxima tela), que acompanha o pagamento em `GET /api/donations/{id}`.
+**Usado por:** painel de doação do Detalhe da campanha. Depois do `202`, o app vai para `/doacoes/{id}/pagamento`, que acompanha o pagamento em `GET /api/donations/{id}`.
+
+### `GET /api/donations/{id}`
+
+Doação do doador logado (o id do doador vem do JWT). Doação de outra conta responde `404`. A tela de pagamento consulta **a cada 2 s** enquanto o status é `Pending` (no Pix, sempre; no cartão, depois que o cartão foi enviado) e para quando o status muda.
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | string (UUID) | |
+| `campaignId` | string (UUID) | |
+| `campaignTitle` | string | Cópia local do título, mantida pelo contexto Donations (mesma ideia da cópia do doador) |
+| `amount` | number | |
+| `paymentMethod` | `Pix` \| `Card` | |
+| `status` | `Pending` \| `Received` \| `Declined` \| `Rejected` \| `Refunded` | `Received` = pagamento aprovado, já soma no total |
+| `statusReason` | `PixExpired` \| `CardDeclined` \| `CampaignNotAcceptingDonations` \| null | Só em `Declined`/`Rejected`. O frontend traduz para o texto |
+| `createdAt` | string (ISO) | |
+| `pix` | objeto \| null | Só no Pix. `null` enquanto o Worker ainda não pediu a cobrança ao gateway (a tela mostra "Gerando o código Pix") |
+| `pix.copyPasteCode` | string | Código "copia e cola" (BR Code). O QR Code é desenhado no navegador a partir dele |
+| `pix.expiresAt` | string (ISO) | Criação + 30 min. Passou disso sem pagamento: `Declined` com `PixExpired` |
+| `card` | objeto \| null | Só no Cartão, depois do `POST .../card-payment`: `{ "brand": "Visa", "last4": "1111" }` |
+
+```json
+{
+  "id": "8b3e957f-0e01-4f70-a858-6c9488bb99bf",
+  "campaignId": "6f1c2a4e-0b7d-4c1e-9a52-1d2f3a4b5c02",
+  "campaignTitle": "Reforma da brinquedoteca",
+  "amount": 50,
+  "paymentMethod": "Pix",
+  "status": "Pending",
+  "statusReason": null,
+  "createdAt": "2026-12-16T15:00:00Z",
+  "pix": { "copyPasteCode": "00020126510014br.gov.bcb.pix…6304A1F3", "expiresAt": "2026-12-16T15:30:00Z" },
+  "card": null
+}
+```
+
+| Erro | Quando |
+|---|---|
+| `401` | Sem token |
+| `404` | Doação não existe ou é de outra conta |
+
+**Usado por:** tela de Pagamento (`/doacoes/{id}/pagamento`).
+
+### `POST /api/donations/{id}/card-payment`
+
+Envia o cartão para cobrança. O cartão é **tokenizado no navegador pelo SDK do gateway**: número e CVV nunca chegam à nossa API, que recebe só o token (decisão do CONTEXTO: nunca guardar número de cartão nem CVV). A API repassa o pedido ao Worker, que cobra no gateway.
+
+```json
+{ "cardToken": "tok_…" }
+```
+
+Resposta **`202 Accepted`** sem corpo. O resultado chega pelo `GET /api/donations/{id}` (`Received`, ou `Declined` com `CardDeclined`).
+
+| Erro | Quando |
+|---|---|
+| `400` | Token ausente ou inválido |
+| `401` | Sem token de acesso |
+| `404` | Doação não existe ou é de outra conta |
+| `409` | A doação não é de cartão, não está `Pending` ou o cartão já foi enviado |
+
+**Usado por:** formulário do cartão na tela de Pagamento.
