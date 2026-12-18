@@ -50,6 +50,16 @@ export const mockDonations = {
       .filter((d) => d.donorId === donorId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
+  /** Campanha cancelada: estorna as doações pagas dela (evento "Doação Estornada"). */
+  refundCampaign(campaignId: string): void {
+    const all = read();
+    for (const donation of Object.values(all)) {
+      if (donation.campaignId === campaignId && donation.status === 'Received') {
+        all[donation.id] = { ...donation, status: 'Refunded', statusReason: null };
+      }
+    }
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  },
   save(donation: MockDonation): void {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...read(), [donation.id]: donation }));
   },

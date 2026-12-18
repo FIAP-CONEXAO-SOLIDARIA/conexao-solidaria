@@ -73,7 +73,7 @@
 | 2. Arquitetura | Diagrama, divisão em serviços, escolha de bancos e broker, ADRs | 🟡 Em andamento (Identidade decidida) |
 | Protótipos do frontend | Telas desktop e mobile, design system no Figma | ✅ Telas prontas (falta a navegação clicável) |
 | Design system em código | Workspace Angular, tokens, componentes base e Storybook | 🟡 Núcleo pronto (demais componentes entram com as telas) |
-| Telas do frontend | App `web` a partir dos protótipos, com mocks de API (MSW) | 🟡 Em andamento (telas do doador prontas; faltam as do gestor) |
+| Telas do frontend | App `web` a partir dos protótipos, com mocks de API (MSW) | 🟡 Em andamento (telas do doador e Gestão de campanhas prontas; faltam Nova e Editar campanha) |
 | 3. Fundação | Solução .NET, estrutura de projetos, Docker, CI | ⚪ Pendente |
 | 4. Funcionalidades | RF1 a RF5 | ⚪ Pendente |
 | 5. Infra | Kubernetes (.yaml), broker, bancos | ⚪ Pendente |
@@ -172,6 +172,7 @@
 | 2026-12-16 | Detalhe + doar: o **visitante vê a campanha e o painel pede login** ("Entrar para doar"); o doador escolhe valor (sugestões 20/50/100/200, mínimo R$ 1,00) e Pix ou Cartão no controle segmentado; **dados do cartão só na tela de pagamento**. Envio: `PUT /donors/me` (só na 1ª doação) → `POST /donations` (`202 Accepted`) → `/doacoes/{id}/pagamento` | Intenção leve, sem dado sensível; o pagamento é a próxima etapa |
 | 2026-12-16 | **Pagamento com cartão tokenizado no navegador**: o formulário manda os dados ao SDK do gateway (`CardTokenizer`) e a API recebe só o token em `POST /donations/{id}/card-payment`; o QR Code do Pix é desenhado no front a partir do copia e cola (`pix.copyPasteCode`). A tela consulta `GET /donations/{id}` a cada 2 s enquanto `Pending` e os motivos de recusa vêm como código (`statusReason`) | Número e CVV nunca passam pelo nosso backend; o backend não precisa gerar imagem; texto da tela fica no front |
 | 2026-12-16 | **Animações fluidas só com recursos nativos**: tokens de movimento (`--ease-smooth`, molas em `linear()`, durações) e classes `cs-enter`/`cs-leave`/`cs-reveal`/`cs-pressable` no `theme.css`; `animate.enter`/`animate.leave` do Angular para entrar e sair do DOM; View Transitions no router. Sem `@angular/animations` (descontinuado) e sem bibliotecas como Motion. Bounce só em toque físico; "reduzir movimento" vira fade curto | Sensação fluida (toque imediato, molas, transições) sem dependência nova; o Motion só faria diferença em gestos com inércia, que o MVP quase não tem |
+| 2026-12-18 | **Gestão de campanhas** em `/gestao/campanhas`, só para `GestorONG` (guard no front, 401/403 na API). Ações de status por rota própria, `POST /management/campaigns/{id}/{activate\|deactivate\|pause\|resume\|complete\|cancel}`, com o motivo no corpo de concluir e cancelar; regra violada volta `409` com a mensagem para a tela. "Inativar" só aparece em campanha ativa sem doações. Concluir e cancelar abrem um **modal com motivo** (`<dialog>` nativo, `ReasonDialog` na lib `ui`); pausar, retomar, ativar e inativar são diretos. Login simulado entra como gestora quando o destino é `/gestao/...`; doador logado vê "acesso negado" | Um comando por ação deixa a regra de cada transição no backend e combina com os comandos do Event Storming; ações reversíveis não pedem confirmação |
 | 2026-12-16 | **Contrato de mensagem só no tooltip do ícone, em JSON indentado**; sai o cartão roxo (balão) acima da mensagem no board. Regra na skill `arquiteto-drawio` e no `board.js` do kit | O balão poluía o desenho; o tooltip em JSON é legível e fica junto da mensagem |
 
 ## 7. Diário de bordo
@@ -290,6 +291,13 @@
   - [ ] Telas do gestor: Gestão de campanhas, Nova campanha e Editar campanha (R2/R3 com motivo)
   - [ ] Tema do Keycloak
 
+### 2026-12-18: Gestão de campanhas
+- **Feito:** tela `features/campaign-management/` (`/gestao/campanhas`): resumo (quantidade e total arrecadado, sem as canceladas), filtro Todas/Ativas/Pausadas/Inativas/Encerradas no controle segmentado, busca sem diferenciar acentos, tabela no desktop e cartões no celular, ações por status (Editar, Ativar, Inativar, Pausar, Retomar, Concluir, Cancelar, Ver histórico) e mensagem depois de cada ação. Modal com motivo (`ReasonDialog`) e selo "Gestão" no menu (`Navbar` com `badge`) na lib `ui`. Rotas `/acesso-negado` e guard `managerGuard`. Mocks: gestora de teste, campanhas com status mutável no `sessionStorage` (o painel público reflete), campanha inativa de exemplo e estorno das doações no cancelamento. Contratos em [`contratos-api.md`](docs/arquitetura/contratos-api.md).
+- **Próximos passos:**
+  - [ ] Nova campanha (`/gestao/campanhas/nova`)
+  - [ ] Editar campanha (R2/R3 com motivo)
+  - [ ] Tema do Keycloak
+
 ## 8. Glossário (linguagem ubíqua)
 
 > Preencher durante o Event Storming. Usar exatamente estes termos no código.
@@ -321,6 +329,7 @@
 | Design system | Conjunto de tokens e componentes reutilizáveis da interface (lib `ui` em `frontend/`) |
 | MSW (Mock Service Worker) | Biblioteca que responde as chamadas da API no navegador com dados simulados, enquanto o backend não existe |
 | Tokenização do cartão | O SDK do gateway troca os dados do cartão por um token no navegador; a plataforma só recebe e guarda o token |
+| Área de gestão | Parte do app só para `GestorONG` (`/gestao/...`), com a lista de campanhas e as ações de status |
 | Token (de design) | Valor nomeado do visual (cor, fonte, raio) guardado como variável CSS e usado por todos os componentes |
 
 ## 9. Mapeamento PT → EN (código)

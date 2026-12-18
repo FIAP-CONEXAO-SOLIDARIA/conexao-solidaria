@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { managerGuard } from './core/auth/manager.guard';
 
 export const routes: Routes = [
   {
@@ -23,6 +24,25 @@ export const routes: Routes = [
     path: 'minhas-doacoes',
     title: 'Minhas doações | Conexão Solidária',
     loadComponent: () => import('./features/my-donations/my-donations').then((m) => m.MyDonations),
+  },
+  {
+    path: 'gestao',
+    pathMatch: 'full',
+    redirectTo: 'gestao/campanhas',
+  },
+  {
+    path: 'gestao/campanhas',
+    title: 'Gestão de campanhas | Conexão Solidária',
+    canActivate: [managerGuard],
+    loadComponent: () =>
+      import('./features/campaign-management/campaign-management').then(
+        (m) => m.CampaignManagement,
+      ),
+  },
+  {
+    path: 'acesso-negado',
+    title: 'Acesso negado | Conexão Solidária',
+    loadComponent: () => import('./features/forbidden/forbidden').then((m) => m.Forbidden),
   },
   {
     path: 'entrar',

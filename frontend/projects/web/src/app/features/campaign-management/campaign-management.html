@@ -1,0 +1,130 @@
+<div class="mx-auto max-w-[1200px] px-5 pt-10 pb-30 md:px-6 md:pt-16">
+  <header class="flex flex-wrap items-end justify-between gap-6">
+    <div>
+      <h1 class="text-title-1 font-bold md:text-[2.75rem] md:leading-tight md:tracking-tight">
+        Campanhas
+      </h1>
+      @if (campaigns.hasValue()) {
+        <p class="text-muted-foreground mt-2 text-[17px] tabular-nums">{{ summary() }}</p>
+      }
+    </div>
+    <a hlmBtn size="lg" routerLink="/gestao/campanhas/nova">
+      <ng-icon name="lucidePlus" size="18" aria-hidden="true" />
+      Nova campanha
+    </a>
+  </header>
+
+  <div aria-live="polite" class="empty:hidden mt-6">
+    @if (feedback(); as message) {
+      <p
+        animate.enter="cs-enter"
+        class="rounded-field border px-4 py-3 text-[15px]"
+        [class]="
+          message.kind === 'error'
+            ? 'border-destructive/30 text-destructive bg-destructive/5'
+            : 'border-border bg-card'
+        "
+      >
+        {{ message.text }}
+      </p>
+    }
+  </div>
+
+  @if (campaigns.hasValue()) {
+    @if (campaigns.value().length === 0) {
+      <cs-empty-state
+        class="mt-10"
+        icon="inbox"
+        title="Nenhuma campanha ainda"
+        description="Crie a primeira campanha. Ela pode nascer inativa e ser publicada depois."
+      >
+        <a hlmBtn routerLink="/gestao/campanhas/nova">Nova campanha</a>
+      </cs-empty-state>
+    } @else {
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <!-- No celular os cinco filtros não cabem: a faixa rola na horizontal. -->
+        <div
+          class="-mx-5 max-w-[calc(100%+2.5rem)] overflow-x-auto px-5 sm:mx-0 sm:max-w-full sm:px-0"
+        >
+          <cs-segmented-control
+            class="min-w-max"
+            legend="Filtrar campanhas por status"
+            [options]="filterOptions"
+            [(value)]="filter"
+          />
+        </div>
+        <div class="relative w-full sm:w-80">
+          <ng-icon
+            name="lucideSearch"
+            size="18"
+            aria-hidden="true"
+            class="text-muted-foreground pointer-events-none absolute start-4 top-1/2 -translate-y-1/2"
+          />
+          <input
+            hlmInput
+            type="search"
+            class="ps-11"
+            placeholder="Buscar campanha"
+            aria-label="Buscar campanha"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <section class="mt-6" aria-labelledby="campaign-list-title">
+        <h2 id="campaign-list-title" class="sr-only">Lista de campanhas</h2>
+        @if (visible().length) {
+          <cs-campaign-table
+            animate.enter="cs-enter"
+            [campaigns]="visible()"
+            [caption]="caption()"
+            [busyId]="busyId()"
+            (act)="onAction($event)"
+          />
+        } @else {
+          <cs-empty-state
+            icon="search"
+            title="Nenhuma campanha encontrada"
+            description="Troque o filtro ou o termo da busca."
+          />
+        }
+      </section>
+
+      <p class="text-muted-foreground mt-5 text-[15px]">
+        Concluir e cancelar pedem um motivo. Cancelar estorna automaticamente todas as doações
+        pagas.
+      </p>
+    }
+  } @else if (campaigns.error()) {
+    <cs-empty-state
+      class="mt-10"
+      icon="alert"
+      title="Não foi possível carregar as campanhas"
+      description="Verifique sua conexão e tente de novo."
+    >
+      <button hlmBtn variant="secondary" type="button" (click)="campaigns.reload()">
+        Tentar de novo
+      </button>
+    </cs-empty-state>
+  } @else {
+    <div class="mt-10" aria-busy="true">
+      <p class="sr-only" role="status">Carregando campanhas…</p>
+      <div aria-hidden="true">
+        <div class="bg-secondary h-11 w-full max-w-[520px] rounded-full"></div>
+        <div class="bg-card border-border rounded-card mt-6 h-96 border"></div>
+      </div>
+    </div>
+  }
+
+  <cs-reason-dialog
+    [(open)]="dialogOpen"
+    [heading]="dialogCopy().heading"
+    [description]="dialogCopy().description"
+    [confirmLabel]="dialogCopy().confirm"
+    [destructive]="dialogCopy().destructive"
+    [busy]="busyId() !== null"
+    [serverError]="dialogError()"
+    (confirmed)="onReason($event)"
+  />
+</div>

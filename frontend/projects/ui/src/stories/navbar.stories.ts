@@ -30,6 +30,19 @@ export const Doador = meta.story({
   },
 });
 
+/** Área de gestão: selo "Gestão" ao lado do logo. */
+export const Gestao = meta.story({
+  args: {
+    links: [
+      { label: 'Campanhas', route: '/gestao/campanhas' },
+      { label: 'Painel público', route: '/' },
+      { label: 'Sair', href: '#sair' },
+    ],
+    user: { name: 'Ana Ribeiro' },
+    badge: 'Gestão',
+  },
+});
+
 /** Em 390 px, os links vão para o painel do botão hambúrguer. */
 export const Celular = meta.story({
   args: Visitante.input.args,
