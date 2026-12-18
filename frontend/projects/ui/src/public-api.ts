@@ -25,3 +25,4 @@ export * from './lib/navbar/navbar';
 export * from './lib/footer/footer';
 export * from './lib/empty-state/empty-state';
 export * from './lib/reason-dialog/reason-dialog';
+export * from './lib/image-upload/image-upload';

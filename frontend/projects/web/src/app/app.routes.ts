@@ -40,6 +40,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'gestao/campanhas/nova',
+    title: 'Nova campanha | Conexão Solidária',
+    canActivate: [managerGuard],
+    loadComponent: () =>
+      import('./features/campaign-create/campaign-create').then((m) => m.CampaignCreate),
+  },
+  {
     path: 'acesso-negado',
     title: 'Acesso negado | Conexão Solidária',
     loadComponent: () => import('./features/forbidden/forbidden').then((m) => m.Forbidden),

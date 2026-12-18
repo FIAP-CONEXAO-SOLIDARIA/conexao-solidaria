@@ -18,6 +18,7 @@ export interface MockCampaign extends TransparencyPanelCampaign {
 }
 
 const STORAGE_KEY = 'cs-mock-campaigns';
+const CREATED_KEY = 'cs-mock-campaigns-created';
 
 /** Estornado no exemplo do protótipo (a campanha 08 já nasce cancelada). */
 const SEED_REFUNDED: Record<string, number> = { '6f1c2a4e-0b7d-4c1e-9a52-1d2f3a4b5c08': 2350 };
@@ -29,7 +30,7 @@ const SEED_REFUNDED: Record<string, number> = { '6f1c2a4e-0b7d-4c1e-9a52-1d2f3a4
 export const mockCampaignStore = {
   all(now = new Date()): MockCampaign[] {
     const changes = read();
-    return mockCampaigns.map((seed) => {
+    return [...mockCampaigns, ...readCreated()].map((seed) => {
       const change = changes[seed.id];
       const status = change?.status ?? seed.status;
       const totalRaised =
@@ -53,6 +54,10 @@ export const mockCampaignStore = {
   get(id: string): MockCampaign | undefined {
     return this.all().find((c) => c.id === id);
   },
+  /** Campanha nova criada pela gestão (comando `CreateCampaign`). */
+  create(campaign: TransparencyPanelCampaign): void {
+    sessionStorage.setItem(CREATED_KEY, JSON.stringify([...readCreated(), campaign]));
+  },
   /** Muda o status. No cancelamento, estorna as doações pagas e guarda o valor estornado. */
   setStatus(id: string, status: CampaignStatus, closingReason: string | null = null): void {
     const current = this.get(id);
@@ -68,6 +73,10 @@ export const mockCampaignStore = {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...read(), [id]: change }));
   },
 };
+
+function readCreated(): TransparencyPanelCampaign[] {
+  return JSON.parse(sessionStorage.getItem(CREATED_KEY) ?? '[]') as TransparencyPanelCampaign[];
+}
 
 function read(): Record<string, CampaignChange> {
   return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, CampaignChange>;
