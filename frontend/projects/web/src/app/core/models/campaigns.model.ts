@@ -84,3 +84,25 @@ export type CampaignStatusAction =
 export interface CloseCampaignRequest {
   reason: string;
 }
+
+/** Status escolhido na criação: publicar agora ou deixar guardada até ativar. */
+export type NewCampaignStatus = 'Active' | 'Inactive';
+
+/** Corpo do `POST /management/campaigns` (comando `CreateCampaign`). */
+export interface CreateCampaignRequest {
+  title: string;
+  description: string;
+  financialGoal: number;
+  /** ISO 8601 (UTC): início do dia no fuso de Brasília. */
+  startDate: string;
+  /** ISO 8601 (UTC): fim do dia no fuso de Brasília. Não pode estar no passado. */
+  endDate: string;
+  status: NewCampaignStatus;
+  /** URL devolvida pelo `POST /management/cover-images`; `null` usa a capa padrão. */
+  coverImageUrl: string | null;
+}
+
+/** Resposta do `POST /management/cover-images` (upload da imagem de capa). */
+export interface CoverImageUploaded {
+  url: string;
+}

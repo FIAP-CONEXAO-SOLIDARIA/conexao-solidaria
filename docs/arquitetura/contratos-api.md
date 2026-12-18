@@ -108,6 +108,30 @@ Read model `ListManagerCampaigns`: **todas** as campanhas, inclusive `Inactive`,
 
 **Usado por:** Gestão de campanhas (`/gestao/campanhas`).
 
+### `POST /api/management/campaigns`
+
+Comando `CreateCampaign` (RF2). Corpo JSON:
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `title` | string | Obrigatório, até 120 caracteres |
+| `description` | string | Obrigatório, até 2000 caracteres |
+| `financialGoal` | number | Maior que zero |
+| `startDate` | string (ISO 8601) | Início do dia em Brasília (ex.: `2027-02-01T03:00:00.000Z`) |
+| `endDate` | string (ISO 8601) | Fim do dia em Brasília (ex.: `2027-07-01T02:59:59.000Z`); **não pode estar no passado** nem antes do início |
+| `status` | `Active` \| `Inactive` | Publicar agora ou deixar guardada (a tela começa em `Active`) |
+| `coverImageUrl` | string \| null | URL devolvida pelo upload abaixo; `null` usa a capa padrão |
+
+Resposta `201` com a `ManagerCampaign` criada (`totalRaised` 0). Erros: `400` com o `detail` da regra que falhou (ex.: "A data de fim não pode estar no passado.").
+
+**Usado por:** Nova campanha (`/gestao/campanhas/nova`).
+
+### `POST /api/management/cover-images`
+
+Upload da imagem de capa, `multipart/form-data` com o campo `file`. Aceita JPG, PNG ou WebP até 5 MB. Resposta `201`: `{ "url": "https://..." }`, a URL pública que vai no `coverImageUrl`. Erros: `400` tipo ou tamanho inválido. Onde a imagem fica guardada (blob/MinIO) vai para um ADR.
+
+A tela só envia a imagem ao salvar a campanha, então uma imagem escolhida e trocada antes de salvar não vira upload.
+
 ### `POST /api/management/campaigns/{id}/{action}`
 
 Muda o status da campanha. Resposta `200` com a `ManagerCampaign` atualizada.

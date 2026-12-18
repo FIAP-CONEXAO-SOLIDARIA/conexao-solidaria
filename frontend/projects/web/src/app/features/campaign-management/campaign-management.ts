@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EmptyState, formatBrl, ReasonDialog, SegmentedControl, SegmentedOption } from '@cs/ui';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
@@ -24,6 +24,20 @@ const FILTER_CAPTION: Record<ManagementFilter, string> = {
   inactive: 'Campanhas inativas',
   closed: 'Campanhas encerradas',
 };
+
+/** Mensagem quando a pessoa chega aqui depois de criar uma campanha (estado da navegação). */
+function createdFeedback(): Feedback | null {
+  const state = inject(Router).currentNavigation()?.extras.state;
+  const title = state?.['created'];
+  if (typeof title !== 'string') {
+    return null;
+  }
+  const where =
+    state?.['status'] === 'Inactive'
+      ? 'Ela está inativa: ative quando quiser publicar.'
+      : 'Ela já aparece no painel.';
+  return { kind: 'success', text: `Campanha “${title}” criada. ${where}` };
+}
 
 interface Feedback {
   kind: 'success' | 'error';
@@ -72,7 +86,7 @@ export class CampaignManagement {
 
   /** Campanha com ação em andamento. */
   protected readonly busyId = signal<string | null>(null);
-  protected readonly feedback = signal<Feedback | null>(null);
+  protected readonly feedback = signal<Feedback | null>(createdFeedback());
 
   /** Ação que espera o motivo (concluir ou cancelar). */
   protected readonly pending = signal<CampaignActionRequest | null>(null);

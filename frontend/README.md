@@ -31,7 +31,7 @@ Enquanto o backend não existe, o app roda com o **[MSW](https://mswjs.io)** (Mo
 - Liga sozinho no `npm start` (`useMockApi: true` em `src/environments/environment.development.ts`). No build de produção ele nem entra no pacote.
 - Para usar o backend real, troque `useMockApi` para `false`.
 - Cenários pela URL, para ver os estados da tela: `?cenario=vazio`, `?cenario=erro`, `?cenario=lento` e, na tela de pagamento, `?cenario=pix-expirado` (o Pix vence em 20 s).
-- **Login simulado:** enquanto o Keycloak não está no ar, "Entrar" loga direto como a doadora de teste (Maria Alves) e volta para a página de onde veio; "Sair" desloga. Para a **área de gestão**, abra `/gestao/campanhas` (ou "Área da ONG" no rodapé) sem estar logado: o login simulado entra como a gestora de teste (Ana Ribeiro). Logado como doador, a gestão mostra "acesso negado" com a opção de entrar com outra conta. As ações da gestão (pausar, cancelar…) ficam guardadas até fechar a aba e aparecem no painel público. A implementação fica atrás de `AuthSession` (`core/auth`), para trocar pelo Keycloak sem mexer nas telas.
+- **Login simulado:** enquanto o Keycloak não está no ar, "Entrar" loga direto como a doadora de teste (Maria Alves) e volta para a página de onde veio; "Sair" desloga. Para a **área de gestão**, abra `/gestao/campanhas` (ou "Área da ONG" no rodapé) sem estar logado: o login simulado entra como a gestora de teste (Ana Ribeiro). Logado como doador, a gestão mostra "acesso negado" com a opção de entrar com outra conta. As ações da gestão (criar, pausar, cancelar…) ficam guardadas até fechar a aba e aparecem no painel público; a capa enviada no mock vale só enquanto a página não é recarregada. A implementação fica atrás de `AuthSession` (`core/auth`), para trocar pelo Keycloak sem mexer nas telas.
 - **CPF da primeira doação:** a doadora de teste começa sem CPF. O CPF informado fica guardado até fechar a aba. Use `529.982.247-25` para ver o erro de CPF já usado por outra conta; qualquer outro CPF válido (ex.: `111.444.777-35`) é aceito.
 - **Pagamento simulado:** o Pix de teste é "pago" sozinho 15 s depois de criado, e a doação entra no total da campanha. No cartão, o gateway simulado (`MockCardTokenizer`, atrás de `CardTokenizer` em `core/payments`) aprova qualquer número válido (ex.: `4111 1111 1111 1111`) e recusa o `4000 0000 0000 0002`. As doações ficam guardadas até fechar a aba; Minhas doações começa com o histórico de exemplo do protótipo.
 - Os contratos que o backend precisa seguir estão em [`docs/arquitetura/contratos-api.md`](../docs/arquitetura/contratos-api.md). Mudou um contrato? Atualize o documento, o model (`core/models`) e o handler (`core/mocks`).
@@ -107,9 +107,10 @@ Já animados: botão (toque com mola), card (sobe no hover), controle segmentado
 | Rodapé | `Footer` de `@cs/ui` | |
 | Estado vazio | `EmptyState` de `@cs/ui` | Ícone, título, texto e ação opcional (vazio ou erro) |
 | Data | `formatDate` de `@cs/ui` | ISO → `dd/mm/aaaa` no fuso de Brasília |
+| Upload de imagem | `ImageUpload` de `@cs/ui` | Arrastar ou escolher; confere JPG/PNG/WebP até 5 MB e mostra a prévia com Trocar e Remover |
 | Modal com motivo | `ReasonDialog` de `@cs/ui` | `<dialog>` nativo (foco preso, Esc fecha); pede o motivo de concluir/cancelar; `destructive` deixa o botão vermelho |
 
-Upload da capa, toast e bloco do Pix entram junto com as telas que os usam (`ng g @spartan-ng/cli:ui <nome>` adiciona o componente base em `projects/ui/src/helm`).
+Toast e bloco do Pix entram junto com as telas que os usam (`ng g @spartan-ng/cli:ui <nome>` adiciona o componente base em `projects/ui/src/helm`).
 
 ### Acessibilidade
 

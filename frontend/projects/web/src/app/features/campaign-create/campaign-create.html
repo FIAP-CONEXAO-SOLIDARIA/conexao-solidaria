@@ -1,0 +1,180 @@
+<div class="mx-auto max-w-[880px] px-5 pt-8 pb-30 md:px-6 md:pt-12">
+  <a
+    routerLink="/gestao/campanhas"
+    class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded-md text-[15px] font-medium"
+  >
+    <ng-icon name="lucideChevronLeft" size="16" aria-hidden="true" />
+    Campanhas
+  </a>
+  <h1 class="text-title-1 mt-3 font-bold md:text-[2.75rem] md:leading-tight md:tracking-tight">
+    Nova campanha
+  </h1>
+  <p class="text-muted-foreground mt-2 text-[17px]">
+    Você pode publicar agora ou deixar inativa para revisar antes.
+  </p>
+
+  <form novalidate class="mt-8" (submit)="onSubmit($event)">
+    <div class="bg-card border-border rounded-card divide-border divide-y border">
+      <section class="grid gap-6 p-6 md:grid-cols-[1fr_2fr] md:p-8" aria-labelledby="about-title">
+        <div>
+          <h2 id="about-title" class="text-title-3">Sobre</h2>
+          <p class="text-muted-foreground mt-1 text-[15px]">O que o doador vê no painel.</p>
+        </div>
+        <div class="flex flex-col gap-6">
+          <hlm-field>
+            <label hlmFieldLabel for="campaign-title">Título</label>
+            <input
+              hlmInput
+              id="campaign-title"
+              autocomplete="off"
+              [formField]="campaignForm.title"
+              [forceInvalid]="titleError() !== null"
+              [attr.aria-describedby]="titleError() ? 'campaign-title-error' : null"
+            />
+            @if (titleError(); as message) {
+              <hlm-field-error id="campaign-title-error" forceShow>{{ message }}</hlm-field-error>
+            }
+          </hlm-field>
+
+          <hlm-field>
+            <label hlmFieldLabel for="campaign-description">Descrição</label>
+            <textarea
+              hlmInput
+              id="campaign-description"
+              rows="5"
+              class="h-auto min-h-32 resize-y py-2.5"
+              placeholder="Conte o objetivo da campanha, quem será beneficiado e como os recursos serão aplicados."
+              [formField]="campaignForm.description"
+              [forceInvalid]="descriptionError() !== null"
+              aria-describedby="campaign-description-help"
+            ></textarea>
+            @if (descriptionError(); as message) {
+              <hlm-field-error id="campaign-description-help" forceShow>{{
+                message
+              }}</hlm-field-error>
+            } @else {
+              <p hlmFieldDescription id="campaign-description-help">
+                {{ descriptionLength() }}/{{ descriptionMax }} caracteres
+              </p>
+            }
+          </hlm-field>
+        </div>
+      </section>
+
+      <section class="grid gap-6 p-6 md:grid-cols-[1fr_2fr] md:p-8" aria-labelledby="goal-title">
+        <div>
+          <h2 id="goal-title" class="text-title-3">Meta e período</h2>
+          <p class="text-muted-foreground mt-1 text-[15px]">
+            A data de fim não pode estar no passado.
+          </p>
+        </div>
+        <div class="flex flex-col gap-6">
+          <hlm-field>
+            <label hlmFieldLabel for="campaign-goal">Meta financeira</label>
+            <div class="relative">
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground pointer-events-none absolute start-4 top-1/2 -translate-y-1/2"
+                >R$</span
+              >
+              <input
+                hlmInput
+                csMoneyMask
+                id="campaign-goal"
+                class="ps-11 tabular-nums"
+                placeholder="0,00"
+                [formField]="campaignForm.financialGoal"
+                [forceInvalid]="goalError() !== null"
+                aria-describedby="campaign-goal-help"
+              />
+            </div>
+            @if (goalError(); as message) {
+              <hlm-field-error id="campaign-goal-help" forceShow>{{ message }}</hlm-field-error>
+            } @else {
+              <p hlmFieldDescription id="campaign-goal-help">Precisa ser maior que zero.</p>
+            }
+          </hlm-field>
+
+          <div class="grid gap-6 sm:grid-cols-2">
+            <hlm-field>
+              <label hlmFieldLabel for="campaign-start">Início</label>
+              <input
+                hlmInput
+                type="date"
+                id="campaign-start"
+                [formField]="campaignForm.startDate"
+                [forceInvalid]="startError() !== null"
+                [attr.aria-describedby]="startError() ? 'campaign-start-error' : null"
+              />
+              @if (startError(); as message) {
+                <hlm-field-error id="campaign-start-error" forceShow>{{ message }}</hlm-field-error>
+              }
+            </hlm-field>
+            <hlm-field>
+              <label hlmFieldLabel for="campaign-end">Fim</label>
+              <input
+                hlmInput
+                type="date"
+                id="campaign-end"
+                [min]="today"
+                [formField]="campaignForm.endDate"
+                [forceInvalid]="endError() !== null"
+                [attr.aria-describedby]="endError() ? 'campaign-end-error' : null"
+              />
+              @if (endError(); as message) {
+                <hlm-field-error id="campaign-end-error" forceShow>{{ message }}</hlm-field-error>
+              }
+            </hlm-field>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid gap-6 p-6 md:grid-cols-[1fr_2fr] md:p-8" aria-labelledby="cover-title">
+        <div>
+          <h2 id="cover-title" class="text-title-3">Imagem de capa</h2>
+          <p class="text-muted-foreground mt-1 text-[15px]">
+            Opcional. Sem imagem, o painel usa uma capa padrão.
+          </p>
+        </div>
+        <cs-image-upload label="Imagem de capa" [(file)]="cover" />
+      </section>
+
+      <section class="grid gap-6 p-6 md:grid-cols-[1fr_2fr] md:p-8">
+        <div>
+          <h2 id="publish-title" class="text-title-3">Publicação</h2>
+        </div>
+        <div role="radiogroup" aria-labelledby="publish-title" class="flex flex-col gap-3">
+          @for (option of publishOptions; track option.value) {
+            <label
+              class="border-border has-[:checked]:border-primary has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:focus-visible]:outline-ring rounded-field flex cursor-pointer items-start gap-3 border px-4 py-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+            >
+              <input
+                type="radio"
+                name="campaign-status"
+                class="accent-primary mt-1 size-4 shrink-0"
+                [value]="option.value"
+                [checked]="status() === option.value"
+                (change)="status.set(option.value)"
+              />
+              <span>
+                <span class="block text-[15px] font-semibold">{{ option.label }}</span>
+                <span class="text-muted-foreground block text-sm">{{ option.hint }}</span>
+              </span>
+            </label>
+          }
+        </div>
+      </section>
+    </div>
+
+    @if (submitError(); as message) {
+      <p role="alert" class="text-destructive mt-5 text-sm">{{ message }}</p>
+    }
+
+    <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <a hlmBtn variant="ghost" size="lg" routerLink="/gestao/campanhas">Cancelar</a>
+      <button hlmBtn type="submit" size="lg" [disabled]="campaignForm().submitting()">
+        {{ campaignForm().submitting() ? 'Criando…' : 'Criar campanha' }}
+      </button>
+    </div>
+  </form>
+</div>
