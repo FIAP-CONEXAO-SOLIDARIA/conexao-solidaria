@@ -76,3 +76,19 @@ export interface DonationDetails {
 export interface CardPaymentRequest {
   cardToken: string;
 }
+
+/**
+ * Item do `GET /donations` (read model `MyDonations`): as doações do doador logado, da mais nova
+ * para a mais antiga. O doador vem do JWT.
+ */
+export interface MyDonation {
+  id: string;
+  campaignId: string;
+  campaignTitle: string;
+  amount: number;
+  paymentMethod: PaymentMethod;
+  status: DonationStatus;
+  statusReason: DonationStatusReason | null;
+  /** ISO 8601 (UTC). */
+  createdAt: string;
+}

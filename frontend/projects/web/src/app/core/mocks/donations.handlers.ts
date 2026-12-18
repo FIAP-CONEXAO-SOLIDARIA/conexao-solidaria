@@ -4,6 +4,7 @@ import {
   CardPaymentRequest,
   DonationDetails,
   DonationIntentAccepted,
+  MyDonation,
   RegisterDonationIntentRequest,
 } from '../models/donations.model';
 import { unauthorized } from './auth-guard';
@@ -75,6 +76,28 @@ export const donationsHandlers = [
       status: 202,
       headers: { Location: apiUrl(`/donations/${id}`) },
     });
+  }),
+
+  http.get(apiUrl('/donations'), async ({ request }) => {
+    await networkDelay();
+    const denied = unauthorized(request);
+    if (denied) {
+      return denied;
+    }
+    const scenario = currentScenario();
+    if (scenario === 'erro') {
+      return problemResponse();
+    }
+    const now = Date.now();
+    const body: MyDonation[] =
+      scenario === 'vazio'
+        ? []
+        : mockDonations.byDonor(MOCK_DONOR.id).map((stored) => {
+            const donation = advance(stored, now);
+            mockDonations.save(donation);
+            return toMyDonation(donation);
+          });
+    return HttpResponse.json(body);
   }),
 
   http.get(apiUrl('/donations/:id'), async ({ request, params }) => {
@@ -173,6 +196,19 @@ function advance(donation: MockDonation, now: number): MockDonation {
       : { ...donation, status: 'Received' };
   }
   return donation;
+}
+
+function toMyDonation(donation: MockDonation): MyDonation {
+  return {
+    id: donation.id,
+    campaignId: donation.campaignId,
+    campaignTitle: donation.campaignTitle,
+    amount: donation.amount,
+    paymentMethod: donation.paymentMethod,
+    status: donation.status,
+    statusReason: donation.statusReason,
+    createdAt: donation.createdAt,
+  };
 }
 
 function toDetails(donation: MockDonation): DonationDetails {
