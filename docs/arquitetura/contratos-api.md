@@ -85,6 +85,48 @@ Erros: `404` se a campanha não existe ou está `Inactive` (o público não vê 
 
 **Usado por:** Detalhe da campanha (`/campanhas/:id`).
 
+## Campaigns: gestão (`GestorONG`)
+
+Rotas da área de gestão. Exigem `Authorization: Bearer <JWT>` com a role `GestorONG` (RF1): sem token `401`, com outra role `403`.
+
+### `GET /api/management/campaigns`
+
+Read model `ListManagerCampaigns`: **todas** as campanhas, inclusive `Inactive`, da mais nova (pela `startDate`) para a mais antiga. Resposta `200`: lista de `ManagerCampaign`.
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | string (UUID) | |
+| `title` | string | |
+| `coverImageUrl` | string \| null | |
+| `status` | `Inactive` \| `Active` \| `Paused` \| `Completed` \| `Cancelled` | |
+| `financialGoal` | number | |
+| `totalRaised` | number | Doações recebidas; na cancelada, o total no momento do cancelamento |
+| `refundedTotal` | number | Soma estornada no cancelamento; `0` nos outros casos |
+| `hasReceivedDonations` | boolean | Já recebeu doação paga: decide se pode inativar e as regras de edição R2/R3 |
+| `startDate`, `endDate` | string (ISO 8601) | |
+| `closingReason` | string \| null | Motivo da conclusão ou do cancelamento |
+
+**Usado por:** Gestão de campanhas (`/gestao/campanhas`).
+
+### `POST /api/management/campaigns/{id}/{action}`
+
+Muda o status da campanha. Resposta `200` com a `ManagerCampaign` atualizada.
+
+| `action` | Comando | De | Para | Corpo |
+|---|---|---|---|---|
+| `activate` | `ActivateCampaign` | `Inactive` | `Active` | — |
+| `deactivate` | `DeactivateCampaign` | `Active` **sem doações** | `Inactive` | — |
+| `pause` | `PauseCampaign` | `Active` | `Paused` | — |
+| `resume` | `ResumeCampaign` | `Paused` (com `endDate` no futuro) | `Active` | — |
+| `complete` | `CompleteCampaign` | `Active`, `Paused` | `Completed` | `{ "reason": "..." }` |
+| `cancel` | `CancelCampaign` | `Active`, `Paused`, `Inactive` | `Cancelled` | `{ "reason": "..." }` |
+
+- `reason` é obrigatório em `complete` e `cancel` (até 500 caracteres) e vira o `closingReason`.
+- `cancel` dispara o **estorno automático** de todas as doações pagas (evento "Doação Estornada"); a resposta já traz o `refundedTotal`.
+- Erros: `400` sem motivo; `404` campanha ou ação inexistente; `409` quando a regra não deixa (status mudou, campanha com doações não pode ser inativada, `endDate` já passou ao retomar). O `detail` vem pronto para a tela, ex.: "Campanha com doações não pode ser inativada. Pause, conclua ou cancele."
+
+**Usado por:** Gestão de campanhas (botões Ativar, Inativar, Pausar, Retomar, Concluir e Cancelar).
+
 ## Identity (perfil do doador)
 
 Login, cadastro e senha ficam no Keycloak (ver [ADR 0001](adr/0001-keycloak-identidade.md)). Estas rotas exigem `Authorization: Bearer <JWT>` com a role `Doador`; o doador é o `sub` do token. Sem token: `401`.

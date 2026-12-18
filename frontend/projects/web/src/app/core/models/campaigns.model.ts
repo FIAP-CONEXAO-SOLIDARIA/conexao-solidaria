@@ -53,3 +53,34 @@ export interface CampaignDetails extends TransparencyPanelCampaign {
   /** Quantidade de doações recebidas (pagamento aprovado) nesta campanha. */
   donationsCount: number;
 }
+
+/**
+ * Item do `GET /management/campaigns` (read model `ListManagerCampaigns`): todas as campanhas,
+ * inclusive `Inactive`, para a tela de gestão. Só para `GestorONG`.
+ */
+export interface ManagerCampaign {
+  id: string;
+  title: string;
+  coverImageUrl: string | null;
+  status: CampaignStatus;
+  financialGoal: number;
+  totalRaised: number;
+  /** Soma estornada aos doadores quando a campanha foi cancelada; `0` nos outros casos. */
+  refundedTotal: number;
+  /** Já recebeu doação paga: define se pode inativar (R1) e as regras de edição R2/R3. */
+  hasReceivedDonations: boolean;
+  /** ISO 8601 (UTC). */
+  startDate: string;
+  /** ISO 8601 (UTC). */
+  endDate: string;
+  closingReason: string | null;
+}
+
+/** Ações de status da gestão (`POST /management/campaigns/{id}/{action}`). */
+export type CampaignStatusAction =
+  'activate' | 'deactivate' | 'pause' | 'resume' | 'complete' | 'cancel';
+
+/** Corpo de `complete` e `cancel`: o motivo é obrigatório. */
+export interface CloseCampaignRequest {
+  reason: string;
+}

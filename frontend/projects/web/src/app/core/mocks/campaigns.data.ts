@@ -125,6 +125,20 @@ export const mockCampaigns: TransparencyPanelCampaign[] = [
     acceptsDonations: false,
     closingReason: 'Parque fechado para reforma',
   },
+  {
+    // Inativa: só a gestão vê (não aparece no painel nem pelo id).
+    id: '6f1c2a4e-0b7d-4c1e-9a52-1d2f3a4b5c09',
+    title: 'Mutirão de leitura 2027',
+    description: 'Livros e rodas de leitura nas férias para as turmas do contraturno.',
+    coverImageUrl: null,
+    status: 'Inactive',
+    financialGoal: 15000,
+    totalRaised: 0,
+    startDate: '2027-02-01T03:00:00Z',
+    endDate: '2027-07-01T02:59:59Z',
+    acceptsDonations: false,
+    closingReason: null,
+  },
 ];
 
 /** Quantidade de doações recebidas nos mocks (no backend real vem do contexto Campaigns, por evento). */

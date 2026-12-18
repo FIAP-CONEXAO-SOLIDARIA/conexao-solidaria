@@ -6,8 +6,8 @@ import {
   TransparencyPanelScope,
   TransparencyPanelSummary,
 } from '../models/campaigns.model';
-import { mockCampaigns, mockDonationsCount } from './campaigns.data';
-import { mockDonations } from './donations.data';
+import { mockDonationsCount } from './campaigns.data';
+import { mockCampaignStore } from './campaigns.store';
 import { currentScenario, networkDelay, problemResponse } from './mock-scenario';
 
 const ongoing = new Set(['Active', 'Paused']);
@@ -63,13 +63,14 @@ export const campaignsHandlers = [
 ];
 
 /**
- * Campanhas visíveis ao público (Inativa não aparece). O total já inclui as doações pagas nesta aba,
- * como faria o Worker ao consumir "Doação Recebida".
+ * Campanhas visíveis ao público (Inativa não aparece). Vêm do "banco" do mock, que já soma as
+ * doações pagas nesta aba e reflete as mudanças de status feitas na gestão.
  */
 function publicCampaigns(): TransparencyPanelCampaign[] {
-  return mockCampaigns
+  return mockCampaignStore
+    .all()
     .filter((c) => c.status !== 'Inactive')
-    .map((c) => ({ ...c, totalRaised: c.totalRaised + mockDonations.receivedTotal(c.id) }));
+    .map(({ refundedTotal: _refunded, hasReceivedDonations: _has, ...campaign }) => campaign);
 }
 
 /** Campanha visível ao público pelo id (Inativa não aparece, nem pelo id). */

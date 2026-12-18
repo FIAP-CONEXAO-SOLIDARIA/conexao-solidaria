@@ -38,9 +38,16 @@ export interface NavUser {
   },
   template: `
     <div class="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-3.5 md:px-6">
-      <a [routerLink]="homeRoute()" class="rounded-lg" aria-label="Conexão Solidária, página inicial">
-        <cs-logo />
-      </a>
+      <div class="flex items-center gap-3">
+        <a [routerLink]="homeRoute()" class="rounded-lg" aria-label="Conexão Solidária, página inicial">
+          <cs-logo />
+        </a>
+        @if (badge()) {
+          <span class="bg-secondary text-foreground rounded-full px-2.5 py-0.5 text-[13px] font-medium">
+            {{ badge() }}
+          </span>
+        }
+      </div>
 
       <nav aria-label="Principal" class="hidden items-center gap-7 text-sm font-medium md:flex">
         <ng-container *ngTemplateOutlet="linkList; context: { $implicit: false }" />
@@ -106,6 +113,8 @@ export class Navbar {
   /** Usuário logado (mostra as iniciais). Vazio para o visitante. */
   readonly user = input<NavUser | null>(null);
   readonly homeRoute = input('/');
+  /** Selo ao lado do logo para indicar a área (ex.: "Gestão"). */
+  readonly badge = input('');
 
   protected readonly initials = computed(() => {
     const parts = (this.user()?.name ?? '').trim().split(/\s+/).filter(Boolean);
